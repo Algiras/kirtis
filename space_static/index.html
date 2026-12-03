@@ -232,7 +232,10 @@ kirtis serve --mode auto</pre>
       const status = document.getElementById("py-status");
       try {
         pyodide = await loadPyodide();
-        const resp = await fetch("./kirtis-0.1.0-py3-none-any.whl");
+        try {
+          await pyodide.loadPackage("sqlite3");
+        } catch (_) {}
+        const resp = await fetch("./kirtis-0.1.0-py3-none-any.whl?v=2");
         if (!resp.ok) throw new Error("Failed to fetch wheel: " + resp.status);
         const buf = new Uint8Array(await resp.arrayBuffer());
         pyodide.FS.writeFile("/tmp/kirtis.whl", buf);

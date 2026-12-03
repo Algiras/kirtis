@@ -6,11 +6,15 @@ import heapq
 import json
 import math
 import os
-import sqlite3
 import threading
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, cast
+
+try:
+    import sqlite3
+except ImportError:  # pragma: no cover - Pyodide / minimal WebAssembly Python
+    sqlite3 = None  # type: ignore[assignment]
 
 from .phonology import (
     ACUTE,
@@ -445,13 +449,13 @@ class MorphLexicon:
 
     @property
     def available(self) -> bool:
-        return self.db_path.is_file()
+        return sqlite3 is not None and self.db_path.is_file()
 
     def _ensure_conn(self) -> sqlite3.Connection | None:
         conn: sqlite3.Connection | None = getattr(self._local, "conn", None)
         if conn is not None:
             return conn
-        if not self.db_path.is_file():
+        if sqlite3 is None or not self.db_path.is_file():
             return None
         uri = f"{self.db_path.resolve().as_uri()}?mode=ro"
         conn = sqlite3.connect(uri, uri=True)
@@ -466,7 +470,7 @@ class MorphLexicon:
             for conn in self._conns:
                 try:
                     conn.close()
-                except sqlite3.Error:
+                except Exception:
                     pass
             self._conns.clear()
             self._local = threading.local()
