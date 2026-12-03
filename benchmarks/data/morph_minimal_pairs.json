@@ -225,6 +225,42 @@
       "expected_a": ["kasà"],
       "sent_b": "Kieme mažas šuo uoliai kasa gilią duobę.",
       "expected_b": ["kãsa"]
+    },
+    {
+      "pair_id": "voc_vaike",
+      "category": "vocative_vs_case",
+      "word": "vaike",
+      "sent_a": "Neliūdėk, mažas vaike!",
+      "expected_a": ["vaĩke"],
+      "sent_b": "Šiame mažame vaike slypi didelė drąsa.",
+      "expected_b": ["vaikè"]
+    },
+    {
+      "pair_id": "adj_inf_balti",
+      "category": "adj_vs_infinitive",
+      "word": "balti",
+      "sent_a": "Pavasario žiedai buvo balti.",
+      "expected_a": ["baltì"],
+      "sent_b": "Prieš audrą laukai pradėjo balti.",
+      "expected_b": ["bálti"]
+    },
+    {
+      "pair_id": "adj_inf_salti",
+      "category": "adj_vs_infinitive",
+      "word": "šalti",
+      "sent_a": "Šiandien pūtė labai šalti vėjai.",
+      "expected_a": ["šaltì"],
+      "sent_b": "Rankos pradėjo šalti nuo sniego.",
+      "expected_b": ["šálti"]
+    },
+    {
+      "pair_id": "neut_pamirsta",
+      "category": "participle_fem_vs_neut",
+      "word": "pamiršta",
+      "sent_a": "Pirmoji daina buvo greitai pamiršta.",
+      "expected_a": ["pamirštà"],
+      "sent_b": "Tą vakarą buvo visai pamiršta, kad lauke sninga.",
+      "expected_b": ["pàmiršta"]
     }
   ],
   "complex_sentences": [
@@ -259,6 +295,47 @@
         {"word": "dar", "accepted": ["dár", "dar̃"]},
         {"word": "nebuvo", "accepted": ["nebùvo"]},
         {"word": "pasirašyti", "accepted": ["pasirašýti"]}
+      ]
+    },
+    {
+      "id": "cmp_03",
+      "text": "Pas senelį vaikai nešė pintinę, o jis neneša sunkaus krepšio ir nežino, kur šventajai nakčiai skirta baltoji gėlė.",
+      "tokens": [
+        {"word": "Pas", "accepted": ["Pàs"]},
+        {"word": "senelį", "accepted": ["senẽlį"]},
+        {"word": "vaikai", "accepted": ["vaikaĩ"]},
+        {"word": "nešė", "accepted": ["nẽšė"]},
+        {"word": "pintinę", "accepted": ["piñtinę", "pintìnę"]},
+        {"word": "o", "accepted": ["õ"]},
+        {"word": "jis", "accepted": ["jìs"]},
+        {"word": "neneša", "accepted": ["nèneša"]},
+        {"word": "sunkaus", "accepted": ["sunkaũs"]},
+        {"word": "krepšio", "accepted": ["krẽpšio"]},
+        {"word": "ir", "accepted": ["ir̃"]},
+        {"word": "nežino", "accepted": ["nežìno"]},
+        {"word": "kur", "accepted": ["kur̃"]},
+        {"word": "šventajai", "accepted": ["šventãjai"]},
+        {"word": "nakčiai", "accepted": ["nãkčiai"]},
+        {"word": "skirta", "accepted": ["skirtà"]},
+        {"word": "baltoji", "accepted": ["baltóji"]},
+        {"word": "gėlė", "accepted": ["gėlė̃"]}
+      ]
+    },
+    {
+      "id": "cmp_04",
+      "text": "Mama dar negrįžo iš miško, bet iki vakaro viskas bus sutvarkyta.",
+      "tokens": [
+        {"word": "Mama", "accepted": ["Mamà"]},
+        {"word": "dar", "accepted": ["dár", "dar̃"]},
+        {"word": "negrįžo", "accepted": ["negrį̃žo"]},
+        {"word": "iš", "accepted": ["ìš"]},
+        {"word": "miško", "accepted": ["mìško"]},
+        {"word": "bet", "accepted": ["bèt"]},
+        {"word": "iki", "accepted": ["ikì"]},
+        {"word": "vakaro", "accepted": ["vãkaro"]},
+        {"word": "viskas", "accepted": ["vìskas"]},
+        {"word": "bus", "accepted": ["bùs"]},
+        {"word": "sutvarkyta", "accepted": ["sutvarkýta"]}
       ]
     }
   ]

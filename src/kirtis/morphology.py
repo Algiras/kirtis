@@ -262,6 +262,23 @@ def score_morph_variants(
     top_sum = sum(p for _, p in top_idx_vals) or 1.0
     top_tags = [(parsed_labels[idx][0], parsed_labels[idx][1], p / top_sum) for idx, p in top_idx_vals]
 
+    best_tag = top_tags[0] if top_tags else None
+    if (
+        best_tag is not None
+        and best_tag[0] == "VERB"
+        and best_tag[1].get("VerbForm") == "Part"
+        and best_tag[1].get("Voice") == "Pass"
+        and best_tag[1].get("Gender") == "Neut"
+        and best_tag[2] >= 0.70
+    ):
+        has_neut_sig = any(
+            isinstance(sig[1], dict) and sig[1].get("Gender") == "Neut"
+            for var in variants
+            for sig in (var.get("sigs") or [])
+        )
+        if not has_neut_sig:
+            return {}, [], 0.0, None
+
     raw_scores: list[float] = []
     for var in variants:
         sigs = var.get("sigs") or []
@@ -351,6 +368,8 @@ def oov_morph_prior(word: str, upos: str, feats: dict[str, str], pos_conf: float
     # Reflexive stems (apsi-, pasi-, nusi-...) keep stress near/on the root (`apsisprę́sta`), not on `ap-`.
     if w.endswith("ta") and feats.get("Gender") == "Neut" and len(w) >= 6:
         if w.startswith(REFLEXIVE_VERB_PREFIXES):
+            return None
+        if any(v in stem[-3:] for v in ("ą", "ę", "į", "ų", "ū")):
             return None
         if w.startswith("per"):
             cell = (1, ACUTE)
@@ -486,6 +505,59 @@ class MorphLexicon:
             for r in rows
         ]
 
+    def paradigm(self, lemma: str, *, limit: int = 100) -> dict[str, Any] | None:
+        """Return VLKK accent class (kirčiuotė) and inflected stressed paradigm forms for `lemma`."""
+        conn = self._ensure_conn()
+        if conn is None:
+            return None
+        lem_key = word_key(lemma)
+        if not lem_key:
+            return None
+
+        lemma_entries: list[dict[str, str]] = []
+        has_lemmas = conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='lemmas'"
+        ).fetchone()
+        if has_lemmas:
+            lrows = conn.execute(
+                "SELECT upos, accent_class, canonical_form FROM lemmas WHERE lemma = ?",
+                (lem_key,),
+            ).fetchall()
+            lemma_entries = [
+                {
+                    "upos": str(r["upos"]),
+                    "accent_class": str(r["accent_class"]),
+                    "canonical_form": str(r["canonical_form"]),
+                }
+                for r in lrows
+            ]
+
+        wrows = conn.execute(
+            "SELECT word, is_homograph, total_count, default_form, variants_json "
+            "FROM words WHERE default_lemma = ? ORDER BY total_count DESC LIMIT ?",
+            (lem_key, int(limit)),
+        ).fetchall()
+        if not wrows and not lemma_entries:
+            return None
+
+        forms: list[dict[str, Any]] = []
+        for r in wrows:
+            variants = json.loads(r["variants_json"])
+            forms.append(
+                {
+                    "word": str(r["word"]),
+                    "default_form": str(r["default_form"]),
+                    "is_homograph": bool(r["is_homograph"]),
+                    "total_count": int(r["total_count"]),
+                    "variants": variants,
+                }
+            )
+        return {
+            "lemma": lem_key,
+            "accent_classes": lemma_entries,
+            "forms": forms,
+        }
+
     def stats(self) -> dict[str, Any]:
         """Return metadata and row counts from the compiled SQLite database."""
         conn = self._ensure_conn()
@@ -500,11 +572,18 @@ class MorphLexicon:
             meta = {str(r["key"]): str(r["value"]) for r in meta_rows}
         total = conn.execute("SELECT COUNT(*) FROM words").fetchone()[0]
         homs = conn.execute("SELECT COUNT(*) FROM words WHERE is_homograph = 1").fetchone()[0]
+        lemma_classes = 0
+        has_lemmas = conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='lemmas'"
+        ).fetchone()
+        if has_lemmas:
+            lemma_classes = conn.execute("SELECT COUNT(*) FROM lemmas").fetchone()[0]
         return {
             "available": True,
             "db_path": str(self.db_path),
             "unique_words": int(total),
             "homographs": int(homs),
+            "lemmas_with_accent_class": int(lemma_classes),
             "meta": meta,
         }
 

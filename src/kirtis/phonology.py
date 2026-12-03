@@ -34,8 +34,6 @@ VOICING_PAIRS_TO_VOICED = {
     "k": "g",
     "s": "z",
     "š": "ž",
-    "c": "d͡z",
-    "č": "d͡ʒ",
 }
 VOICING_PAIRS_TO_VOICELESS = {
     "b": "p",
@@ -112,6 +110,10 @@ TOKEN_RE = re.compile(
 )
 WORD_TOKEN_RE = re.compile(r"[^\W\d_]+", re.UNICODE)
 SENT_SPLIT_RE = re.compile(r"(?<=[.!?…])\s+")
+URL_OR_EMAIL_RE = re.compile(
+    r"(?:https?://|www\.)\S+|\b[\w.+-]+@[\w-]+\.[\w.-]+\b",
+    re.IGNORECASE,
+)
 
 
 def normalize_kirtis(text: str) -> str:
@@ -132,9 +134,20 @@ normalize_lt_kirtis = normalize_kirtis
 
 
 def strip_kirtis(text: str) -> str:
-    """Remove Lithuanian stress marks (grave/acute/tilde) while preserving ąčęėįšųūž."""
+    """Remove Lithuanian stress marks (grave/acute/tilde) while preserving ąčęėįšųūž and foreign consonant acutes."""
     nfd = unicodedata.normalize("NFD", normalize_kirtis(text))
-    return unicodedata.normalize("NFC", "".join(c for c in nfd if c not in STRESS_SET))
+    out: list[str] = []
+    last_base = ""
+    stress_bases = VOW | SON
+    for c in nfd:
+        if unicodedata.combining(c) == 0:
+            last_base = c
+            out.append(c)
+        elif c in STRESS_SET and last_base.lower() in stress_bases:
+            continue
+        else:
+            out.append(c)
+    return unicodedata.normalize("NFC", "".join(out))
 
 
 def word_key(text: str) -> str:
@@ -274,9 +287,7 @@ def valid_stress_cell(word: str, pos: int, mark: str) -> bool:
     if ch in "iu" and prev not in VOW and nxt not in VOW:
         if nxt in SON and nxt_nxt not in VOW:
             return mark == GRAVE
-        if ch == "i":
-            return mark == GRAVE
-        return mark != ACUTE
+        return mark == GRAVE
     return True
 
 
@@ -428,28 +439,31 @@ def _consonant_units(cluster: str, base_start: int) -> list[tuple[int, str]]:
     return units
 
 
-def syllabify(word: str) -> list[str]:
-    """Syllabify a Lithuanian word while preserving diacritics and stress marks.
+def _prefix_hiatus_cut(clean_lower: str) -> int | None:
+    """Detect unambiguous Lithuanian morphological prefix-hiatus syllable boundaries."""
+    w = clean_lower
+    if len(w) < 5:
+        return None
+    if w.startswith("pa") and w[2:].startswith(("im", "į", "iešk", "ei", "uo", "ūm", "au")):
+        # Avoid false split on standalone roots like `paukšt...` (`pa` + `au`, not `aukšt`)
+        if not w.startswith("paukšt"):
+            return 2
+    if w.startswith("nu") and w[2:].startswith(("im", "į", "ei", "au", "ū")):
+        return 2
+    for pref in ("iš", "už", "at", "ap"):
+        if w.startswith(pref) and len(w) > len(pref) + 2 and w[len(pref)] in VOW:
+            return len(pref)
+    if w.startswith("per") and len(w) > 5 and w[3] in VOW:
+        return 3
+    return None
 
-    Follows Lithuanian onset maximization with indivisible affricates/digraphs (`ch`, `dz`, `dž`),
-    preserved diphthongs and `i`+back-vowel palatalized nuclei (`žã-lias`, `Líe-tu-va`), and
-    closed mixed-diphthong codas when stressed sonorant marks appear (`rañ-kos`, `pir̃-kio-je`).
-    """
-    norm = normalize_kirtis(word.strip())
-    if not norm:
-        return []
-    clusters = _split_nfc_clusters(norm)
-    clean = strip_kirtis(norm)
-    low = clean.lower()
-    if len(clusters) != len(clean):
-        return [norm]
+
+def _syllabify_clusters(clusters: list[str], low: str, st: tuple[int, str] | None) -> list[str]:
     vspans = _vowel_syllable_spans(low)
     if len(vspans) <= 1:
-        return [norm]
+        return ["".join(clusters)] if clusters else []
 
-    st = stress_of(norm)
     stress_pos = st[0] if st is not None else -1
-
     split_points: list[int] = [0]
     for k in range(1, len(vspans)):
         c_start = vspans[k - 1][1]
@@ -461,7 +475,6 @@ def syllabify(word: str) -> list[str]:
         units = _consonant_units(cons, c_start)
         min_split = stress_pos + 1 if c_start <= stress_pos < c_end else c_start
 
-        # Find longest legal Lithuanian onset at the right edge of the cluster
         chosen = units[-1][0]
         if len(units) >= 3:
             last3 = units[-3][1] + units[-2][1] + units[-1][1]
@@ -477,9 +490,41 @@ def syllabify(word: str) -> list[str]:
             chosen = min_split
         split_points.append(chosen)
     split_points.append(len(clusters))
+    return ["".join(clusters[split_points[i] : split_points[i + 1]]) for i in range(len(vspans)) if split_points[i] < split_points[i + 1]]
 
-    syllables = ["".join(clusters[split_points[i] : split_points[i + 1]]) for i in range(len(vspans))]
-    return [s for s in syllables if s]
+
+def syllabify(word: str) -> list[str]:
+    """Syllabify a Lithuanian word while preserving diacritics and stress marks.
+
+    Follows Lithuanian onset maximization with prefix-boundary hiatus (`pa-im-ti`, `iš-ei-ti`),
+    indivisible affricates/digraphs (`ch`, `dz`, `dž`), preserved diphthongs and `i`+back-vowel
+    palatalized nuclei (`žã-lias`), and closed mixed-diphthong codas (`rañ-kos`, `pir̃-kio-je`).
+    """
+    norm = normalize_kirtis(word.strip())
+    if not norm:
+        return []
+    if "-" in norm:
+        parts: list[str] = []
+        for part in norm.split("-"):
+            if part:
+                parts.extend(syllabify(part))
+        return parts
+    clusters = _split_nfc_clusters(norm)
+    clean = strip_kirtis(norm)
+    low = clean.lower()
+    if len(clusters) != len(clean):
+        return [norm]
+
+    st = stress_of(norm)
+    pref_cut = _prefix_hiatus_cut(low)
+    if pref_cut is not None and 0 < pref_cut < len(clusters):
+        st_left = st if (st is not None and st[0] < pref_cut) else None
+        st_right = (st[0] - pref_cut, st[1]) if (st is not None and st[0] >= pref_cut) else None
+        left = _syllabify_clusters(clusters[:pref_cut], low[:pref_cut], st_left)
+        right = _syllabify_clusters(clusters[pref_cut:], low[pref_cut:], st_right)
+        return [s for s in left + right if s]
+
+    return [s for s in _syllabify_clusters(clusters, low, st) if s]
 
 
 def kirtis_to_tts_hint(accented: str) -> str:
@@ -576,7 +621,7 @@ def _phonemize_syllable(
     stress_mark: str | None,
     narrow: bool,
 ) -> str:
-    """Convert one Lithuanian syllable (preserving internal cues) to IPA."""
+    """Convert one Lithuanian syllable (with regressive onset palatalization) to IPA."""
     low = strip_kirtis(syl).casefold()
     if not low:
         return ""
@@ -584,9 +629,30 @@ def _phonemize_syllable(
     st = stress_of(syl) if is_stressed else None
     acc_name = MARK_TO_ACC.get(stress_mark or "", "")
 
+    # Precompute which consonant positions trigger regressive palatalization spread
+    # (every consonant in the contiguous cluster immediately preceding a front vowel or `i`+back vowel)
+    n = len(assim)
+    pal_mask = [False] * n
+    for pos in range(n):
+        if assim[pos] in VOW:
+            triggers_pal = assim[pos] in FRONT_VOW
+            if (
+                not triggers_pal
+                and pos > 0
+                and assim[pos - 1] == "i"
+                and assim[pos] in GLIDE_VOW
+            ):
+                triggers_pal = True
+            if triggers_pal:
+                back = pos - 1
+                while back >= 0 and assim[back] not in VOW:
+                    if assim[back] != "j":
+                        pal_mask[back] = True
+                    back -= 1
+            break
+
     out: list[str] = []
     i = 0
-    n = len(assim)
     while i < n:
         ch = assim[i]
         nxt = assim[i + 1] if i + 1 < n else ""
@@ -619,7 +685,7 @@ def _phonemize_syllable(
 
         # Palatalization glide `i` after a consonant before back vowel (ia, ią, io, iu, ių, iū)
         if ch == "i" and i > 0 and assim[i - 1] not in VOW and nxt in GLIDE_VOW:
-            # Already expressed as `ʲ` on the preceding consonant
+            # Already expressed as `ʲ` on the preceding consonant cluster
             i += 1
             continue
 
@@ -660,8 +726,7 @@ def _phonemize_syllable(
         if i + 1 < n and ch + nxt in ("ch", "dz", "dž"):
             pair = ch + nxt
             base = {"ch": "x", "dz": "d͡z", "dž": "d͡ʒ"}[pair]
-            after = assim[i + 2] if i + 2 < n else ""
-            if after in FRONT_VOW or (after in GLIDE_VOW and i + 2 < n and assim[i + 1] == "i"):
+            if pal_mask[i] or pal_mask[i + 1]:
                 base += "ʲ"
             out.append(base)
             i += 2
@@ -673,14 +738,7 @@ def _phonemize_syllable(
         else:
             c_ipa = _BASE_CONSONANT_IPA.get(ch, ch)
 
-        # Palatalization before front vowel or `i` + back vowel (except `j` which is inherently palatal)
-        palatalized = False
-        if ch != "j":
-            if nxt in FRONT_VOW:
-                palatalized = True
-            elif i + 2 < n and nxt == "i" and assim[i + 2] in GLIDE_VOW:
-                palatalized = True
-        if palatalized:
+        if pal_mask[i]:
             c_ipa += "ʲ"
         out.append(c_ipa)
         i += 1
@@ -693,6 +751,9 @@ def word_to_ipa(word: str, *, narrow: bool = False) -> str:
     clean = strip_kirtis(norm)
     if not clean:
         return ""
+    if "-" in norm:
+        parts = [word_to_ipa(part, narrow=narrow) for part in norm.split("-") if part]
+        return "-".join(parts)
     if any(ch not in LT_ALPHA for ch in clean.casefold()):
         return clean
 
@@ -739,12 +800,13 @@ def text_to_ipa(text: str, *, narrow: bool = False) -> str:
     """Transcribe Lithuanian text (words + punctuation) to slash-free IPA string."""
     if not text:
         return ""
+    protected_spans = [sp.span() for sp in URL_OR_EMAIL_RE.finditer(text)]
     out: list[str] = []
     pos = 0
     for m in WORD_OR_NUM_RE.finditer(text):
         out.append(text[pos : m.start()])
         tok = m.group(0)
-        if any(c.isdigit() for c in tok):
+        if any(c.isdigit() for c in tok) or any(ps <= m.start() and m.end() <= pe for ps, pe in protected_spans):
             out.append(tok)
         else:
             out.append(word_to_ipa(tok, narrow=narrow))

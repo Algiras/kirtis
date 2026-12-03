@@ -185,8 +185,8 @@ def run_suite_1(adv: dict[str, Any], predictors: list[tuple[str, PredictorFn]]) 
     return {"systems": results}
 
 
-def fetch_heldout_meldynamics(heldout_n: int = 200) -> list[dict[str, Any]]:
-    """Load strictly held-out rows (`>= 100,000`) from `meldynamics/lt-stressed-corpus`."""
+def fetch_heldout_meldynamics(heldout_n: int = 200) -> tuple[list[dict[str, Any]], int]:
+    """Load strictly held-out, deduplicated rows (`>= 100,000`) from `meldynamics/lt-stressed-corpus`."""
     try:
         import pyarrow.parquet as pq
         from huggingface_hub import hf_hub_download
@@ -198,7 +198,10 @@ def fetch_heldout_meldynamics(heldout_n: int = 200) -> list[dict[str, Any]]:
             local_files_only=True,
         )
         pf = pq.ParquetFile(pq_path)
+        train_plain: set[str] = set()
+        seen_eval_plain: set[str] = set()
         rows: list[dict[str, Any]] = []
+        dups_skipped = 0
         seen = 0
         for batch in pf.iter_batches(batch_size=4096, columns=["source_dataset", "stressed_text_unicode", "tokens"]):
             for sd, stxt, toks in zip(
@@ -206,22 +209,35 @@ def fetch_heldout_meldynamics(heldout_n: int = 200) -> list[dict[str, Any]]:
                 batch.column("stressed_text_unicode").to_pylist(),
                 batch.column("tokens").to_pylist(), strict=False,
             ):
-                if seen >= 100_000:
+                stressed = str(stxt or "").strip()
+                plain_norm = strip_kirtis(stressed).strip()
+                if seen < 100_000:
+                    if plain_norm:
+                        train_plain.add(plain_norm)
+                else:
                     orig = " ".join(str(t.get("form") or "") for t in (toks or []) if t.get("form"))
-                    stressed = str(stxt or "").strip()
                     if orig and stressed and len(orig.split()) >= 4:
-                        rows.append({"source_dataset": sd, "original_text": orig, "stressed_text_unicode": stressed})
-                        if len(rows) >= heldout_n:
-                            return rows
+                        if plain_norm in train_plain or plain_norm in seen_eval_plain:
+                            dups_skipped += 1
+                        else:
+                            seen_eval_plain.add(plain_norm)
+                            rows.append(
+                                {"source_dataset": sd, "original_text": orig, "stressed_text_unicode": stressed}
+                            )
+                            if len(rows) >= heldout_n:
+                                return rows, dups_skipped
                 seen += 1
+        if rows:
+            return rows, dups_skipped
     except Exception:
         pass
 
-    cache_file = default_cache_dir() / f"meldynamics_heldout_{heldout_n}.json"
+    cache_file = default_cache_dir() / f"meldynamics_heldout_dedup_{heldout_n}.json"
     if cache_file.is_file():
-        return json.loads(cache_file.read_text(encoding="utf-8"))
+        return json.loads(cache_file.read_text(encoding="utf-8")), 0
 
     rows = []
+    seen_plain: set[str] = set()
     offset = 100_000
     while len(rows) < heldout_n:
         url = (
@@ -238,20 +254,48 @@ def fetch_heldout_meldynamics(heldout_n: int = 200) -> list[dict[str, Any]]:
             row = item.get("row") or {}
             orig = str(row.get("original_text") or "").strip()
             stressed = str(row.get("stressed_text_unicode") or "").strip()
-            if orig and stressed and len(orig.split()) >= 4:
+            plain_norm = strip_kirtis(stressed).strip()
+            if orig and stressed and len(orig.split()) >= 4 and plain_norm not in seen_plain:
+                seen_plain.add(plain_norm)
                 rows.append({"source_dataset": row.get("source_dataset"), "original_text": orig, "stressed_text_unicode": stressed})
                 if len(rows) >= heldout_n:
                     break
         offset += 100
     cache_file.parent.mkdir(parents=True, exist_ok=True)
     cache_file.write_text(json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8")
-    return rows
+    return rows, 0
 
 
-def run_suite_2(predictors: list[tuple[str, PredictorFn]], heldout_n: int = 200) -> dict[str, Any]:
-    """Zero-leakage external evaluation on `meldynamics/lt-stressed-corpus` rows >= 100,000."""
+def _compute_ece(conf_correct_pairs: list[tuple[float, bool]], n_bins: int = 10) -> float:
+    """10-bin Expected Calibration Error."""
+    if not conf_correct_pairs:
+        return 0.0
+    total = len(conf_correct_pairs)
+    ece = 0.0
+    for b in range(n_bins):
+        lo = b / n_bins
+        hi = (b + 1) / n_bins
+        bucket = [
+            (c, ok)
+            for c, ok in conf_correct_pairs
+            if (lo <= c <= hi if b == n_bins - 1 else lo <= c < hi)
+        ]
+        if not bucket:
+            continue
+        acc = sum(1 for _c, ok in bucket if ok) / len(bucket)
+        avg_conf = sum(c for c, _ok in bucket) / len(bucket)
+        ece += (len(bucket) / total) * abs(acc - avg_conf)
+    return round(ece, 4)
+
+
+def run_suite_2(
+    predictors: list[tuple[str, PredictorFn]],
+    engine: KirtisEngine,
+    heldout_n: int = 200,
+) -> dict[str, Any]:
+    """Zero-leakage, deduplicated & stratified evaluation on `meldynamics/lt-stressed-corpus` (>= 100k)."""
     try:
-        rows = fetch_heldout_meldynamics(heldout_n)
+        rows, dups_skipped = fetch_heldout_meldynamics(heldout_n)
     except Exception as exc:
         return {"error": str(exc), "systems": []}
 
@@ -263,19 +307,49 @@ def run_suite_2(predictors: list[tuple[str, PredictorFn]], heldout_n: int = 200)
         if len(orig_w) == len(gold_w) and len(orig_w) >= 3 and all(word_key(o) == word_key(g) for o, g in zip(orig_w, gold_w, strict=False)):
             aligned_rows.append((row["original_text"], orig_w, gold_w))
 
+    token_strata: list[list[str]] = []
+    hom_tot_ref = oov_tot_ref = 0
+    for _orig_txt, orig_w, _gold_w in aligned_rows:
+        row_s: list[str] = []
+        for ow in orig_w:
+            me = engine.morph_lexicon.lookup(ow)
+            if me is None:
+                row_s.append("oov")
+                oov_tot_ref += 1
+            elif me.get("is_homograph"):
+                row_s.append("homograph")
+                hom_tot_ref += 1
+            else:
+                row_s.append("unambig_lex")
+        token_strata.append(row_s)
+
     results = []
     sys_preds: dict[str, list[list[str]]] = {}
     for sys_name, fn in predictors:
         tot = exact = pos_ok = sent_ok = 0
+        hom_tot = hom_ok = oov_tot = oov_ok = 0
+        cal_pairs: list[tuple[float, bool]] = []
         per_sent: list[list[str]] = []
         t0 = time.perf_counter()
-        for orig_txt, orig_w, gold_w in aligned_rows:
-            p_strs = [normalize_kirtis(str(p["kirtis"])) for p in fn(orig_txt, orig_w)]
+        for (orig_txt, orig_w, gold_w), strata in zip(aligned_rows, token_strata, strict=False):
+            preds = fn(orig_txt, orig_w)
+            p_strs = [normalize_kirtis(str(p["kirtis"])) for p in preds]
             per_sent.append(p_strs)
             s_good = True
-            for ow, gw, pw in zip(orig_w, gold_w, p_strs, strict=False):
+            for ow, gw, p_item, pw, st_cls in zip(orig_w, gold_w, preds, p_strs, strata, strict=False):
                 tot += 1
-                if pw == gw:
+                is_exact = pw == gw
+                conf = float(p_item.get("conf", p_item.get("confidence", 1.0)))
+                cal_pairs.append((max(0.0, min(1.0, conf)), is_exact))
+                if st_cls == "homograph":
+                    hom_tot += 1
+                    if is_exact:
+                        hom_ok += 1
+                elif st_cls == "oov":
+                    oov_tot += 1
+                    if is_exact:
+                        oov_ok += 1
+                if is_exact:
                     exact += 1
                     pos_ok += 1
                 else:
@@ -284,6 +358,7 @@ def run_suite_2(predictors: list[tuple[str, PredictorFn]], heldout_n: int = 200)
                         pos_ok += 1
             if s_good:
                 sent_ok += 1
+        elapsed_s = max(1e-6, time.perf_counter() - t0)
         sys_preds[sys_name] = per_sent
         results.append(
             {
@@ -295,7 +370,15 @@ def run_suite_2(predictors: list[tuple[str, PredictorFn]], heldout_n: int = 200)
                 "sent_exact": sent_ok,
                 "sent_total": len(aligned_rows),
                 "sent_pct": round(100.0 * sent_ok / max(1, len(aligned_rows)), 2),
-                "ms": round((time.perf_counter() - t0) * 1000.0, 1),
+                "homograph_exact": hom_ok,
+                "homograph_total": hom_tot,
+                "homograph_pct": round(100.0 * hom_ok / max(1, hom_tot), 2) if hom_tot else None,
+                "oov_exact": oov_ok,
+                "oov_total": oov_tot,
+                "oov_pct": round(100.0 * oov_ok / max(1, oov_tot), 2) if oov_tot else None,
+                "ece": _compute_ece(cal_pairs),
+                "tok_per_sec": round(tot / elapsed_s, 1),
+                "ms": round(elapsed_s * 1000.0, 1),
             }
         )
 
@@ -310,6 +393,9 @@ def run_suite_2(predictors: list[tuple[str, PredictorFn]], heldout_n: int = 200)
 
     return {
         "sentences_used": len(aligned_rows),
+        "duplicates_skipped": dups_skipped,
+        "homograph_tokens": hom_tot_ref,
+        "oov_tokens": oov_tot_ref,
         "systems": results,
         "kirtis_fixed_banano": fixed_vs_banano,
         "kirtis_broke_banano": broke_vs_banano,
@@ -488,7 +574,7 @@ def main(argv: list[str] | None = None) -> int:
     if "1" in suite_ids:
         report["suite_1"] = run_suite_1(adv, predictors)
     if "2" in suite_ids:
-        report["suite_2"] = run_suite_2(predictors, heldout_n=args.heldout_n)
+        report["suite_2"] = run_suite_2(predictors, engine=engine, heldout_n=args.heldout_n)
     if "4" in suite_ids:
         report["suite_4"] = run_suite_4(engine, adv)
     if "5" in suite_ids:

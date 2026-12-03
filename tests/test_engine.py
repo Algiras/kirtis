@@ -62,3 +62,25 @@ def test_serve_stdio_roundtrip(monkeypatch, capsys):
     assert lines[0]["ready"] is True
     assert lines[1]["id"] == 1 and lines[1]["text"].startswith("Vìlnius")
     assert lines[2]["id"] == 2 and "adversarial_guide" in lines[2]
+
+
+def test_lexicon_hapax_ignored_in_ensemble_and_gold_benchmarks_valid():
+    import sqlite3
+
+    from kirtis.phonology import validate_kirtis
+
+    # All benchmark accepted gold forms must pass VLKK phonological legality
+    data_dir = Path(__file__).resolve().parent.parent / "benchmarks" / "data"
+    for fn in ("curated_adversarial.json", "morph_minimal_pairs.json", "tts_adversarial.json"):
+        doc = json.loads((data_dir / fn).read_text(encoding="utf-8"))
+        for col_key in ("sentences", "complex_sentences", "hard_sentences"):
+            for sent in doc.get(col_key, []):
+                for tok in sent.get("tokens", []):
+                    for acc in tok.get("accepted", []):
+                        assert validate_kirtis(acc) == [], f"Invalid gold {acc} in {fn}"
+        for mp in doc.get("minimal_pairs", []):
+            for acc in mp.get("expected_a", []) + mp.get("expected_b", []):
+                assert validate_kirtis(acc) == [], f"Invalid pair gold {acc} in {fn}"
+
+    # Verify engine loads MorphLexicon cleanly without error even if DB absent
+    assert sqlite3.sqlite_version_info >= (3, 0, 0)

@@ -11,18 +11,23 @@ from kirtis.corpus.builder import (
 
 
 def test_parse_kaikki_and_duplicate_guard():
+    from kirtis.corpus.builder import _extract_kaikki_lemma_accent_meta
+
     entry = {
         "word": "šilas",
         "pos": "noun",
         "forms": [
-            {"form": "ši\u0300las", "tags": ["nominative", "singular", "masculine"]},
+            {"form": "ši\u0300las", "tags": ["canonical", "masculine", "stress-pattern-4"]},
             {"form": "ši\u0300lo", "tags": ["genitive", "singular", "masculine"]},
+            {"form": "kõmpiùteriù", "tags": ["genitive", "plural"]},  # invalid double-stress must be rejected
             {"form": "bogus", "tags": ["dialectal"]},
         ],
     }
     rows = parse_kaikki_entry(entry)
     assert any(r[0] == "šilo" and r[1] == "šìlo" and r[3] == "NOUN" for r in rows)
-    assert all(r[1] != "bogus" for r in rows)
+    assert all(r[1] != "bogus" and "kompiuteriu" not in r[0] for r in rows)
+    lmeta = _extract_kaikki_lemma_accent_meta(entry)
+    assert lmeta == ("šilas", "NOUN", "4", "šìlas")
 
 
 def test_ingest_kaikki_skips_duplicate_morph_signature(tmp_path: Path):

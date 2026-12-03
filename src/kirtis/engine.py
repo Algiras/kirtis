@@ -26,6 +26,7 @@ from .phonology import (
     MARK_TO_ACC,
     SENT_SPLIT_RE,
     TOKEN_RE,
+    URL_OR_EMAIL_RE,
     apply_stress,
     kirtis_to_tts_hint,
     match_case,
@@ -243,6 +244,11 @@ class KirtisEngine:
         for sent in sentences:
             matches = list(TOKEN_RE.finditer(sent))
             tokens = [m.group(0) for m in matches]
+            protected_spans = [sp.span() for sp in URL_OR_EMAIL_RE.finditer(sent)]
+            protected_flags = [
+                any(ps <= m.start() and m.end() <= pe for ps, pe in protected_spans)
+                for m in matches
+            ]
             if use_ensemble:
                 assert self._litlat is not None and self._banano is not None
                 lit_out = self._litlat.predict_tokens(tokens)
@@ -255,9 +261,31 @@ class KirtisEngine:
             sent_out_parts: list[str] = []
             last_end = 0
 
-            for m, tok, l_res, b_res in zip(matches, tokens, lit_out, ban_out, strict=False):
+            for m, tok, is_prot, l_res, b_res in zip(
+                matches, tokens, protected_flags, lit_out, ban_out, strict=False
+            ):
                 sent_out_parts.append(sent[last_end : m.start()])
                 last_end = m.end()
+                if is_prot:
+                    sent_out_parts.append(tok)
+                    if tok and tok[0].isalpha():
+                        clean_tok = strip_kirtis(tok)
+                        token_records.append(
+                            TokenStress(
+                                word=clean_tok,
+                                kirtis=tok,
+                                key=word_key(clean_tok),
+                                changed=False,
+                                source="skip_unadapted",
+                                confidence=1.0,
+                                agreed=True,
+                                tts_hint=tok,
+                                syllables=[tok],
+                                ipa=tok,
+                                lemma=clean_tok,
+                            )
+                        )
+                    continue
                 if not tok or not tok[0].isalpha():
                     sent_out_parts.append(tok)
                     continue
@@ -348,7 +376,7 @@ class KirtisEngine:
                             morph_top = m_top
                             morph_weight = 1.8
                             morph_source = "sqlite_morph"
-                    if not morph_probs and (morph_entry is None or not morph_entry["is_homograph"]):
+                    if not morph_probs:
                         oov_cell = oov_morph_prior(clean, upos, feats, float(l_res.get("pos_conf", 0.0)))
                         if oov_cell is not None:
                             morph_probs = {oov_cell: 0.90}

@@ -52,6 +52,9 @@ def test_sqlite_morph_scoring_and_lookup(tmp_path: Path):
         "CREATE TABLE words (word TEXT PRIMARY KEY, is_homograph INTEGER, total_count INTEGER, "
         "default_form TEXT, default_lemma TEXT, variants_json TEXT)"
     )
+    conn.execute(
+        "CREATE TABLE lemmas (lemma TEXT NOT NULL, upos TEXT NOT NULL, accent_class TEXT NOT NULL, canonical_form TEXT NOT NULL, PRIMARY KEY (lemma, upos))"
+    )
     variants = [
         {"form": "nãmo", "lemma": "namas", "count": 50, "sigs": [["NOUN", {"Case": "Gen", "Number": "Sing"}, 50]]},
         {"form": "namõ", "lemma": "namo", "count": 40, "sigs": [["ADV", {}, 40]]},
@@ -60,6 +63,7 @@ def test_sqlite_morph_scoring_and_lookup(tmp_path: Path):
         "INSERT INTO words VALUES (?, ?, ?, ?, ?, ?)",
         ("namo", 1, 90, "nãmo", "namas", json.dumps(variants, ensure_ascii=False)),
     )
+    conn.execute("INSERT INTO lemmas VALUES (?, ?, ?, ?)", ("namas", "NOUN", "4", "nãmas"))
     conn.commit()
     conn.close()
 
@@ -69,11 +73,23 @@ def test_sqlite_morph_scoring_and_lookup(tmp_path: Path):
     assert entry is not None and entry["is_homograph"]
     assert has_distinguishable_morph(entry["variants"])
     stats = lex.stats()
-    assert stats["unique_words"] == 1 and stats["homographs"] == 1
+    assert stats["unique_words"] == 1 and stats["homographs"] == 1 and stats["lemmas_with_accent_class"] == 1
+    par = lex.paradigm("namas")
+    assert par is not None and par["accent_classes"][0]["accent_class"] == "4"
+    assert len(par["forms"]) == 1 and par["forms"][0]["word"] == "namo"
 
     parsed = [parse_pos_label("ADV"), parse_pos_label("NOUN|Case=Gen|Number=Sing")]
     cells, ranked_vars, top_p, lemma = score_morph_variants("namo", entry["variants"], parsed, [0.98, 0.02])
     assert ranked_vars[0]["kirtis"] == "namõ"
     assert lemma == "namo"
     assert top_p > 0.8 and cells
+
+    # Partial-paradigm guard: when Gender=Neut passive participle is predicted and DB lacks Neut variants, abstain
+    pamir_vars = [
+        {"form": "pamìršta", "lemma": "pamirti", "count": 11, "sigs": [["VERB", {"VerbForm": "Fin", "Tense": "Pres"}, 11]]},
+        {"form": "pamirštà", "lemma": "pamiršti", "count": 1, "sigs": [["VERB", {"VerbForm": "Part", "Voice": "Pass", "Gender": "Fem"}, 1]]},
+    ]
+    p_neut = [parse_pos_label("VERB|Gender=Neut|VerbForm=Part|Voice=Pass"), parse_pos_label("VERB|VerbForm=Fin")]
+    ncells, nvars, ntop, nlem = score_morph_variants("pamiršta", pamir_vars, p_neut, [0.99, 0.01])
+    assert (ncells, nvars, ntop, nlem) == ({}, [], 0.0, None)
     lex.close()

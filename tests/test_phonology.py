@@ -58,6 +58,9 @@ def test_syllabification_and_cues():
     assert syllabify("rañkos") == ["rañ", "kos"]
     assert syllabify("pir̃kioje") == ["pir̃", "kio", "je"]
     assert syllabify("džiaũgsmas") == ["džiaũg", "smas"]
+    # Prefix-boundary hiatus
+    assert syllabify("paimti") == ["pa", "im", "ti"]
+    assert syllabify("išeiti") == ["iš", "ei", "ti"]
 
     assert syllable_caps_cue("pir̃kioje") == "PIR-kio-je"
     assert kirtis_to_tts_hint("Kaũkas") == "Kauukas"
@@ -71,6 +74,11 @@ def test_ipa_phonemizer():
     narrow = word_to_ipa("bė́gti", narrow=True)
     # Regressive devoicing `g` -> `k` before `t` + falling acute contour
     assert "k" in narrow and "˥˩" in narrow
+    # Regressive palatalization spread across consonant onset clusters (`šv` before `e`, `tr` before `e`)
+    assert word_to_ipa("šventãjai").startswith("ʃʲʋʲɛn.")
+    assert word_to_ipa("Trẽčias").startswith("ˈtʲrʲɛː.")
+    # Mixed diphthong with tilde on sonorant keeps short vowel (`kal̃bos`)
+    assert word_to_ipa("kal̃bos") == "ˈkal.boːs"
     assert "t͡ʃ" in word_to_ipa("čìa")
     sent_ipa = text_to_ipa("nãmas, 2026")
     assert "2026" in sent_ipa and "ˈnaː" in sent_ipa

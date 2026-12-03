@@ -3,10 +3,26 @@
 from __future__ import annotations
 
 import html as html_lib
+import math
 from pathlib import Path
 from typing import Any
 
 from .._types import AudioVerifyResult
+
+
+def _safe_float(val: Any, default: float = 0.0) -> float:
+    try:
+        f = float(val if val is not None else default)
+    except (TypeError, ValueError):
+        return default
+    return f if math.isfinite(f) else default
+
+
+def _safe_int(val: Any, default: int = 0) -> int:
+    try:
+        return int(val if val is not None else default)
+    except (TypeError, ValueError):
+        return default
 
 
 def render_verify_html(
@@ -19,8 +35,8 @@ def render_verify_html(
     src = audio_src or Path(str(data.get("audio_path") or "")).name
     summary = data.get("summary") or {}
     passed = bool(data.get("passed", True))
-    mismatch_cnt = int(summary.get("mismatch", 0))
-    sus_cnt = int(summary.get("suspicious", 0))
+    mismatch_cnt = _safe_int(summary.get("mismatch"), 0)
+    sus_cnt = _safe_int(summary.get("suspicious"), 0)
     status_cls = "ok" if passed else "bad"
     status_txt = "PASS" if passed else f"FAIL ({mismatch_cnt} mismatch)"
 
@@ -28,10 +44,10 @@ def render_verify_html(
     for w in data.get("words") or []:
         st = str(w.get("status") or "ok")
         vcls = "ok" if st in ("ok", "monosyllabic") else ("warn" if st == "suspicious" else "bad")
-        start_s = float(w.get("start") or 0.0)
-        end_s = float(w.get("end") or 0.0)
+        start_s = _safe_float(w.get("start"), 0.0)
+        end_s = _safe_float(w.get("end"), 0.0)
         ac = w.get("acoustic") or {}
-        margin = float(ac.get("prominence_margin_db") or 0.0)
+        margin = _safe_float(ac.get("prominence_margin_db"), 0.0)
         ac_status = str(ac.get("acoustic_status") or "-")
         j_issue = w.get("judge_issue") or {}
         heard = j_issue.get("heard") or w.get("ctc_heard") or "ok"
@@ -62,7 +78,7 @@ def render_verify_html(
 </style></head><body>
 <h1>kirtis · Kirčiavimo &amp; Garso Patikra</h1>
 <div class="card">
-  <p>Status: <b class="{status_cls}">{status_txt}</b> · Align: <b>{html_lib.escape(str(data.get('alignment_method')))}</b> · CTC CER: <b>{data.get('ctc_cer')}</b> · Suspicious: <b>{sus_cnt}</b></p>
+  <p>Status: <b class="{status_cls}">{status_txt}</b> · Align: <b>{html_lib.escape(str(data.get('alignment_method')))}</b> · CTC CER: <b>{html_lib.escape(str(data.get('ctc_cer'))) if data.get('ctc_cer') is None else f"{_safe_float(data.get('ctc_cer')):.4f}"}</b> · Suspicious: <b>{sus_cnt}</b></p>
   <audio id="player" controls src="{html_lib.escape(src)}" style="width:100%"></audio>
   <p><b>Accented text:</b> {html_lib.escape(str(data.get('accented_text') or ''))}</p>
 </div>

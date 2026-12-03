@@ -142,7 +142,7 @@
     {
       "id": "hard_neut_02",
       "category": "neuter_participles",
-      "text": "Knyga pateikta vaikui, o jam buvo pateikta ir šilta pasaka.",
+      "text": "Knyga pateikta vaikui, o jam buvo pateikta ir daug šiltų pasakų.",
       "tokens": [
         {
           "word": "Knyga",
@@ -193,15 +193,21 @@
           ]
         },
         {
-          "word": "šilta",
+          "word": "daug",
           "accepted": [
-            "šiltà"
+            "daũg"
           ]
         },
         {
-          "word": "pasaka",
+          "word": "šiltų",
           "accepted": [
-            "pãsaka"
+            "šiltų̃"
+          ]
+        },
+        {
+          "word": "pasakų",
+          "accepted": [
+            "pãsakų"
           ]
         }
       ]

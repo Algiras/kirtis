@@ -9,6 +9,7 @@ Sources:
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 import time
 import urllib.request
@@ -23,7 +24,7 @@ from ..phonology import (
     should_skip_stress,
     stress_of,
     strip_kirtis,
-    valid_stress_cell,
+    validate_kirtis,
     word_key,
 )
 
@@ -153,6 +154,60 @@ def _kaikki_tags_to_feats(tags: list[str], default_gender: str = "") -> tuple[tu
     return tuple((k, feat_map[k]) for k in STRESS_FEAT_KEYS if k in feat_map)
 
 
+_STRESS_PATTERN_TAG_RE = re.compile(r"^stress-pattern-([1-4][ab]?)$")
+_STRESS_PATTERN_EXP_RE = re.compile(r"stress pattern ([1-4][ab]?)\b", re.IGNORECASE)
+
+
+def _extract_kaikki_lemma_accent_meta(entry: dict[str, Any]) -> tuple[str, str, str, str] | None:
+    """Extract `(lemma, upos, accent_class, canonical_form)` from a Kaikki entry if tagged."""
+    upos = KAIKKI_POS_TO_UPOS.get(str(entry.get("pos") or "").strip().lower())
+    if not upos:
+        return None
+    head_word = strip_kirtis(str(entry.get("word") or "")).strip()
+    if not head_word or " " in head_word or "-" in head_word or not head_word[0].isalpha():
+        return None
+    lemma = head_word.casefold()
+    forms = entry.get("forms")
+    if not isinstance(forms, list):
+        return None
+
+    accent_class = ""
+    canonical_form = ""
+    for f in forms:
+        if not isinstance(f, dict):
+            continue
+        tags = [str(t).strip().lower() for t in (f.get("tags") or [])]
+        if "canonical" in tags:
+            cand = normalize_kirtis(str(f.get("form") or "").strip()).casefold()
+            if cand and word_key(cand) == lemma and not validate_kirtis(cand):
+                canonical_form = cand
+            for t in tags:
+                m = _STRESS_PATTERN_TAG_RE.match(t)
+                if m:
+                    accent_class = m.group(1)
+                    break
+            if accent_class:
+                break
+
+    if not accent_class:
+        for ht in entry.get("head_templates") or []:
+            if not isinstance(ht, dict):
+                continue
+            m = _STRESS_PATTERN_EXP_RE.search(str(ht.get("expansion") or ""))
+            if m:
+                accent_class = m.group(1).lower()
+                break
+            args = ht.get("args") or {}
+            if not canonical_form and isinstance(args, dict) and args.get("head"):
+                cand = normalize_kirtis(str(args.get("head")).strip()).casefold()
+                if cand and word_key(cand) == lemma and not validate_kirtis(cand):
+                    canonical_form = cand
+
+    if not accent_class and not canonical_form:
+        return None
+    return (lemma, upos, accent_class, canonical_form or lemma)
+
+
 def parse_kaikki_entry(
     entry: dict[str, Any],
 ) -> list[tuple[str, str, str, str, tuple[tuple[str, str], ...]]]:
@@ -196,8 +251,7 @@ def parse_kaikki_entry(
         w = word_key(st_norm)
         if not w or not w.isalpha() or len(w) > 30 or should_skip_stress(w):
             continue
-        st = stress_of(st_norm)
-        if st is None or not valid_stress_cell(w, st[0], st[1]):
+        if stress_of(st_norm) is None or validate_kirtis(st_norm):
             continue
         feats = _kaikki_tags_to_feats(tags, default_gender=default_gender if upos in ("NOUN", "PROPN") else "")
         sig = (w, st_norm, upos, feats)
@@ -222,8 +276,13 @@ def ensure_kaikki_jsonl(cache_path: Path | None = None, *, allow_download: bool 
     return target
 
 
-def ingest_kaikki(agg: dict[str, dict[str, dict[str, Any]]], jsonl_path: Path) -> dict[str, int]:
-    """Merge Kaikki Lithuanian inflectional paradigms into `agg` with duplicate-signature guard."""
+def ingest_kaikki(
+    agg: dict[str, dict[str, dict[str, Any]]],
+    jsonl_path: Path,
+    *,
+    lemma_meta: dict[tuple[str, str], dict[str, str]] | None = None,
+) -> dict[str, int]:
+    """Merge Kaikki Lithuanian inflectional paradigms and optional accent classes into `agg`."""
     entries_read = 0
     oov_forms_added = 0
     enriched_existing = 0
@@ -244,6 +303,16 @@ def ingest_kaikki(agg: dict[str, dict[str, dict[str, Any]]], jsonl_path: Path) -
             except json.JSONDecodeError:
                 continue
             entries_read += 1
+            if lemma_meta is not None:
+                linfo = _extract_kaikki_lemma_accent_meta(entry)
+                if linfo is not None:
+                    lem, upos, acc_cls, can_form = linfo
+                    cur = lemma_meta.get((lem, upos))
+                    if cur is None or (acc_cls and not cur.get("accent_class")):
+                        lemma_meta[(lem, upos)] = {
+                            "accent_class": acc_cls,
+                            "canonical_form": can_form,
+                        }
             for w, st_norm, lemma, upos, feats in parse_kaikki_entry(entry):
                 if w not in agg:
                     slot = agg[w][st_norm]
@@ -277,6 +346,7 @@ def ingest_kaikki(agg: dict[str, dict[str, dict[str, Any]]], jsonl_path: Path) -
         "kaikki_oov_forms_added": oov_forms_added,
         "kaikki_existing_sigs_enriched": enriched_existing,
         "kaikki_new_morph_variants": new_morph_variants,
+        "kaikki_lemma_classes": len(lemma_meta) if lemma_meta is not None else 0,
     }
 
 
@@ -331,8 +401,7 @@ def decode_liepa3_stress(word: str, phonemes: str) -> str | None:
     syl_idx, kind = stressed[0]
     acc = "short" if kind == "short_or_mixed" else kind
     cand = mark_word(w, syl_idx, acc).casefold()
-    st = stress_of(cand)
-    if st is None or not valid_stress_cell(w, st[0], st[1]):
+    if stress_of(cand) is None or validate_kirtis(cand):
         return None
     return cand
 
@@ -473,11 +542,10 @@ def build_lexicon(
                 st_norm = normalize_kirtis(stressed_raw).casefold()
                 if word_key(st_norm) != w:
                     continue
-                st = stress_of(st_norm)
-                if st is None or not valid_stress_cell(w, st[0], st[1]):
+                if stress_of(st_norm) is None or validate_kirtis(st_norm):
                     continue
 
-                lemma_raw = strip_kirtis(str(tok.get("lemma") or w))
+                lemma_raw = strip_kirtis(str(tok.get("lemma") or w)).casefold()
                 upos = str(tok.get("upos") or "X")
                 feats = parse_feats(tok.get("feats"))
 
@@ -489,11 +557,12 @@ def build_lexicon(
         if rows_seen >= max_rows:
             break
 
+    lemma_meta: dict[tuple[str, str], dict[str, str]] = {}
     kaikki_stats: dict[str, Any] = {}
     if use_kaikki:
         kpath = ensure_kaikki_jsonl(src_root / "kaikki-lt.jsonl", allow_download=download_sources)
         if kpath is not None:
-            kaikki_stats = ingest_kaikki(agg, kpath)
+            kaikki_stats = ingest_kaikki(agg, kpath, lemma_meta=lemma_meta)
         else:
             kaikki_stats = {"kaikki_skipped": f"not cached at {src_root / 'kaikki-lt.jsonl'}"}
 
@@ -518,6 +587,17 @@ def build_lexicon(
             default_form TEXT NOT NULL,
             default_lemma TEXT NOT NULL,
             variants_json TEXT NOT NULL
+        )
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE lemmas (
+            lemma TEXT NOT NULL,
+            upos TEXT NOT NULL,
+            accent_class TEXT NOT NULL,
+            canonical_form TEXT NOT NULL,
+            PRIMARY KEY (lemma, upos)
         )
         """
     )
@@ -558,10 +638,21 @@ def build_lexicon(
         "VALUES (?, ?, ?, ?, ?, ?)",
         batch_rows,
     )
+    conn.execute("CREATE INDEX idx_words_lemma ON words(default_lemma)")
+    lemma_rows = [
+        (lem, upos, info["accent_class"], info["canonical_form"])
+        for (lem, upos), info in lemma_meta.items()
+        if info.get("accent_class")
+    ]
+    conn.executemany(
+        "INSERT INTO lemmas (lemma, upos, accent_class, canonical_form) VALUES (?, ?, ?, ?)",
+        lemma_rows,
+    )
     meta_pairs = [
         ("train_row_limit", str(max_rows)),
         ("unique_words", str(len(batch_rows))),
         ("homographs", str(homograph_count)),
+        ("lemmas_with_accent_class", str(len(lemma_rows))),
         ("built_at_utc", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())),
     ]
     conn.executemany("INSERT INTO meta (key, value) VALUES (?, ?)", meta_pairs)
@@ -576,6 +667,7 @@ def build_lexicon(
         "tokens_kept": tokens_kept,
         "unique_words": len(batch_rows),
         "multi_stress_homographs": homograph_count,
+        "lemmas_with_accent_class": len(lemma_rows),
         "db_path": str(target_db),
         "db_mb": round(target_db.stat().st_size / (1024 * 1024), 2),
         "elapsed_s": elapsed,

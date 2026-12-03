@@ -53,6 +53,11 @@ def main(argv: list[str] | None = None) -> int:
     p_lk.add_argument("word")
     p_lk.add_argument("--lexicon-db", type=Path)
 
+    p_par = sub.add_parser("paradigm", help="Look up full inflected paradigm & VLKK kirčiuotė class for a lemma")
+    p_par.add_argument("lemma")
+    p_par.add_argument("--lexicon-db", type=Path)
+    p_par.add_argument("--limit", type=int, default=40)
+
     p_ver = sub.add_parser("verify", help="Verify text stress marks against an audio recording")
     p_ver.add_argument("--audio", type=Path, required=True)
     p_ver.add_argument("--text", type=str, default="")
@@ -66,6 +71,7 @@ def main(argv: list[str] | None = None) -> int:
 
     p_cb = sub.add_parser("corpus-build", help="Compile the 328k Lithuanian SQLite morphological lexicon")
     p_cb.add_argument("--out", type=Path)
+    p_cb.add_argument("--sources-dir", type=Path)
     p_cb.add_argument("--download", action="store_true", help="Download Kaikki JSONL + HuggingFace sources")
     p_cb.add_argument("--no-kaikki", action="store_true")
     p_cb.add_argument("--no-g2p", action="store_true")
@@ -107,11 +113,21 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"word": args.word, "found": True, **entry}, ensure_ascii=False, indent=2))
         return 0
 
+    if args.cmd == "paradigm":
+        lex = MorphLexicon(args.lexicon_db)
+        par = lex.paradigm(args.lemma, limit=args.limit)
+        if not par:
+            print(json.dumps({"lemma": args.lemma, "found": False, "db_available": lex.available}))
+            return 1
+        print(json.dumps({"found": True, **par}, ensure_ascii=False, indent=2))
+        return 0
+
     if args.cmd == "corpus-build":
         from .corpus import build_lexicon
 
         stats = build_lexicon(
             out_db=args.out,
+            sources_dir=args.sources_dir,
             max_rows=args.max_rows,
             use_kaikki=not args.no_kaikki,
             use_g2p=not args.no_g2p,
