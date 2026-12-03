@@ -14,9 +14,10 @@ from pathlib import Path
 
 import pytest
 
+from kirtis.adversarial import build_adversarial_audit, strip_tts_tags
 from kirtis.audio.html_report import render_verify_html
 from kirtis.audio.verify import verify_audio
-from kirtis.engine import KirtisEngine, serve_stdio
+from kirtis.engine import KirtisEngine, UserLexicon, serve_stdio
 from kirtis.morphology import MorphLexicon, oov_morph_prior
 from kirtis.phonology import (
     kirtis_to_tts_hint,
@@ -256,3 +257,162 @@ def test_audio_verify_edge_cases(tmp_path: Path) -> None:
     bad_json.write_text('[{"word": "Labas", "start": 0.8, "end": 0.2}, {"word": "rytas", "start": NaN, "end": 1.0}]', encoding="utf-8")
     fallback_rep = verify_audio("Labas rytas.", toned_wav, engine=engine, align_mode="words_json", words_json=bad_json)
     assert fallback_rep.alignment_method == "voiced_energy"
+
+
+def test_strip_tts_tags_ssml_and_citations() -> None:
+    s1 = '<break time="500ms"/> Labas <short pause> rytas [whisper] !'
+    assert strip_tts_tags(s1) == "Labas rytas!"
+
+    s2 = "<emphasis>Lietuva</emphasis> [1] paskelbė [pvz., 2026] nepriklausomybę [pause]."
+    assert strip_tts_tags(s2) == "Lietuva [1] paskelbė [pvz., 2026] nepriklausomybę."
+
+
+def test_same_sentence_dual_homograph_audit() -> None:
+    class _StubAccRes:
+        def __init__(self, payload: dict[str, object]) -> None:
+            self._payload = payload
+
+        def to_dict(self) -> dict[str, object]:
+            return self._payload
+
+    class _StubEngine:
+        def accentuate(self, sent: str) -> _StubAccRes:
+            return _StubAccRes(
+                {
+                    "text": "Trẽčias nãmo aũkštas, grį̃žome namõ.",
+                    "tokens": [
+                        {
+                            "word": "Trečias",
+                            "kirtis": "Trẽčias",
+                            "key": "trečias",
+                            "tts_hint": "Treečias",
+                            "homograph": False,
+                            "agreed": True,
+                            "confidence": 0.99,
+                            "source": "dual_consensus",
+                            "variants": [],
+                        },
+                        {
+                            "word": "namo",
+                            "kirtis": "nãmo",
+                            "key": "namo",
+                            "tts_hint": "naamo",
+                            "homograph": True,
+                            "agreed": True,
+                            "confidence": 0.99,
+                            "source": "curated_morph",
+                            "variants": [
+                                {"kirtis": "nãmo", "meaning": "daikt.", "prob": 0.99},
+                                {"kirtis": "namõ", "meaning": "priev.", "prob": 0.01},
+                            ],
+                        },
+                        {
+                            "word": "aukštas",
+                            "kirtis": "aũkštas",
+                            "key": "aukštas",
+                            "tts_hint": "auukštas",
+                            "homograph": True,
+                            "agreed": True,
+                            "confidence": 0.99,
+                            "source": "curated_morph",
+                            "variants": [
+                                {"kirtis": "aũkštas", "meaning": "daikt.", "prob": 0.99},
+                                {"kirtis": "áukštas", "meaning": "būdv.", "prob": 0.01},
+                            ],
+                        },
+                        {
+                            "word": "grįžome",
+                            "kirtis": "grį̃žome",
+                            "key": "grįžome",
+                            "tts_hint": "grįįžome",
+                            "homograph": False,
+                            "agreed": True,
+                            "confidence": 0.99,
+                            "source": "dual_consensus",
+                            "variants": [],
+                        },
+                        {
+                            "word": "namo",
+                            "kirtis": "namõ",
+                            "key": "namo",
+                            "tts_hint": "namoo",
+                            "homograph": True,
+                            "agreed": True,
+                            "confidence": 0.99,
+                            "source": "curated_morph",
+                            "variants": [
+                                {"kirtis": "namõ", "meaning": "priev.", "prob": 0.99},
+                                {"kirtis": "nãmo", "meaning": "daikt.", "prob": 0.01},
+                            ],
+                        },
+                    ],
+                }
+            )
+
+    plan_lt = build_adversarial_audit(["Trečias namo aukštas, grįžome namo."], _StubEngine(), language="lt")  # type: ignore[arg-type]
+    assert "namo" not in plan_lt.sentence_stress_hints[0]
+    assert plan_lt.sentence_stress_hints[0]["aukštas"] == "auukštas"
+    assert '[kontekstas: "Trẽčias nãmo aũkštas"]' in plan_lt.adversarial_guide
+    assert '[kontekstas: "grį̃žome namõ"]' in plan_lt.adversarial_guide
+
+    plan_en = build_adversarial_audit(["Trečias namo aukštas, grįžome namo."], _StubEngine(), language="en")  # type: ignore[arg-type]
+    assert '[in: "Trẽčias nãmo aũkštas"]' in plan_en.adversarial_guide
+    assert '[in: "grį̃žome namõ"]' in plan_en.adversarial_guide
+
+
+def test_user_lexicon_and_serve_stdio_hostile_inputs(monkeypatch, tmp_path: Path) -> None:  # type: ignore[no-untyped-def]
+    list_p = tmp_path / "list.json"
+    list_p.write_text('["not", "a", "dict"]', encoding="utf-8")
+    assert len(UserLexicon(list_p)) == 0
+
+    bad_p = tmp_path / "corrupt.json"
+    bad_p.write_text("{not valid json", encoding="utf-8")
+    assert len(UserLexicon(bad_p)) == 0
+
+    illegal_p = tmp_path / "illegal.json"
+    illegal_p.write_text('{"plytų": "pĺytų", "užti": "ũžti", "namas": "nãmas"}', encoding="utf-8")
+    ul = UserLexicon(illegal_p)
+    assert len(ul) == 1
+    assert ul.get("namas") is not None
+    assert ul.get("plytų") is None
+    assert ul.get("užti") is None
+
+    engine = KirtisEngine(mode="lexicon", lexicon_db=tmp_path / "none.sqlite")
+    stdin_data = "[]\n123\nnull\n\"hello\"\n"
+    buf = io.StringIO()
+    monkeypatch.setattr("sys.stdin", io.StringIO(stdin_data))
+    with redirect_stdout(buf):
+        serve_stdio(engine)
+    lines = [json.loads(line) for line in buf.getvalue().strip().splitlines()]
+    assert lines[0]["ready"] is True
+    for resp in lines[1:]:
+        assert resp["error"] == "Request must be a JSON object."
+
+
+def test_verify_audio_fails_on_high_ctc_cer(monkeypatch, tmp_path: Path) -> None:  # type: ignore[no-untyped-def]
+    np = pytest.importorskip("numpy")
+    wav_p = tmp_path / "speech.wav"
+    samples = [12000 if (i // 20) % 2 == 0 else -12000 for i in range(16000)]
+    with wave.open(str(wav_p), "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(16000)
+        wf.writeframes(struct.pack("<" + "h" * len(samples), *samples))
+
+    def _fake_align(*_args, **_kwargs):
+        return {
+            "method": "wav2vec2_ctc",
+            "duration_s": 1.0,
+            "spans": [(0.0, 0.5), (0.5, 1.0)],
+            "audio_16k": np.zeros(16000, dtype=np.float32),
+            "ctc_cer": 0.85,
+            "heard_text": "neteisingas garsas",
+            "ctc_mismatches": [{"word": "labas", "expected": "labas", "heard": "neteisingas", "severity": "high"}],
+        }
+
+    monkeypatch.setattr("kirtis.audio.verify.align_words_to_audio", _fake_align)
+    engine = KirtisEngine(mode="lexicon", lexicon_db=tmp_path / "none.sqlite")
+    rep = verify_audio("Labas rytas.", wav_p, engine=engine, max_ctc_cer=0.35)
+    assert rep.passed is False
+    assert rep.summary["ctc_cer_exceeded"] is True
+    assert rep.words[0].status == "mismatch"

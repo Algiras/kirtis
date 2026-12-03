@@ -39,6 +39,7 @@ from .phonology import (
     syllabify,
     valid_stress_cell,
     valid_stress_cells,
+    validate_kirtis,
     word_key,
     word_to_ipa,
 )
@@ -119,10 +120,15 @@ class UserLexicon:
             p = Path(source).expanduser()
             if not p.is_file():
                 return
-            data = json.loads(p.read_text(encoding="utf-8"))
+            try:
+                data = json.loads(p.read_text(encoding="utf-8"))
+            except json.JSONDecodeError:
+                return
         elif isinstance(source, dict):
             data = source
         else:
+            return
+        if not isinstance(data, dict):
             return
 
         forms: dict[str, dict[str, str]] = {}
@@ -140,7 +146,13 @@ class UserLexicon:
                     kirtis = str(val.get("kirtis") if isinstance(val, dict) else val or "").strip()
                     clean = word_key(raw_w)
                     norm_k = normalize_kirtis(kirtis)
-                    if clean and norm_k and stress_of(norm_k) is not None and word_key(norm_k) == clean:
+                    if (
+                        clean
+                        and norm_k
+                        and stress_of(norm_k) is not None
+                        and word_key(norm_k) == clean
+                        and not validate_kirtis(norm_k)
+                    ):
                         forms[clean] = {"kirtis": norm_k, "lemma": lemma or raw_w, "note": note}
         else:
             for raw_w, val in data.items():
@@ -154,9 +166,18 @@ class UserLexicon:
                     note = ""
                 clean = word_key(raw_w)
                 norm_k = normalize_kirtis(kirtis)
-                if clean and norm_k and stress_of(norm_k) is not None and word_key(norm_k) == clean:
+                if (
+                    clean
+                    and norm_k
+                    and stress_of(norm_k) is not None
+                    and word_key(norm_k) == clean
+                    and not validate_kirtis(norm_k)
+                ):
                     forms[clean] = {"kirtis": norm_k, "lemma": lemma, "note": note}
         self._forms = forms
+
+    def __len__(self) -> int:
+        return len(self._forms)
 
     def get(self, key: str) -> dict[str, str] | None:
         return self._forms.get(word_key(key))
@@ -580,6 +601,8 @@ def serve_stdio(engine: KirtisEngine) -> None:
         req_id = None
         try:
             req = json.loads(line)
+            if not isinstance(req, dict):
+                raise ValueError("Request must be a JSON object.")
             req_id = req.get("id")
             action = str(req.get("action") or "accentuate")
             if action == "adversarial_tts_audit":

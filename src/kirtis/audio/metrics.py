@@ -214,9 +214,17 @@ def analyze_word_acoustic_stress(
 
     w_key = word_key(word)
     bin_weights: list[float] = []
+    intrinsic_adjs: list[float] = []
     for g in groups:
         ch0 = w_key[g[0]] if g[0] < len(w_key) else "a"
+        ch1 = w_key[g[1]] if len(g) >= 2 and g[1] < len(w_key) else ""
         bin_weights.append(1.25 if (len(g) >= 2 or ch0 in LONG_VOW) else 1.0)
+        if ch0 in ("i", "y", "į", "u", "ū", "ų") and ch1 not in ("a", "ą", "e", "ę", "o", "u"):
+            intrinsic_adjs.append(1.5)
+        elif ch0 in ("a", "ą", "o", "e", "ę"):
+            intrinsic_adjs.append(-1.5)
+        else:
+            intrinsic_adjs.append(0.0)
     tot_bw = sum(bin_weights) or 1.0
 
     scores: list[float] = []
@@ -229,7 +237,7 @@ def analyze_word_acoustic_stress(
         rms = float(np.sqrt(np.mean(sub**2) + 1e-12)) if len(sub) else 1e-6
         db = 20.0 * float(np.log10(max(rms, 1e-6)))
         f0_s = _estimate_f0_score(sub, sr)
-        scores.append(db + 6.0 * f0_s)
+        scores.append(db + intrinsic_adjs[idx] + 6.0 * f0_s)
 
     ranked = sorted(enumerate(scores), key=lambda x: -x[1])
     peak_syl, peak_val = ranked[0]

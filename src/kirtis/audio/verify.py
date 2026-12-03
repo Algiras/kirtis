@@ -48,6 +48,7 @@ def verify_audio(
     judge: AudioJudgeFn | None = None,
     custom_words: list[str] | None = None,
     language: str = "lt",
+    max_ctc_cer: float = 0.35,
 ) -> AudioVerifyResult:
     """Match expected SOTA accents against spoken audio using alignment, acoustics, and optional judge."""
     wav = Path(audio_path)
@@ -78,6 +79,9 @@ def verify_audio(
     mis_cnt = 0
     mono_cnt = 0
 
+    ctc_cer_raw = align_res.get("ctc_cer")
+    ctc_cer_failed = ctc_cer_raw is not None and float(ctc_cer_raw) > max_ctc_cer
+
     for idx, tok in enumerate(acc_res.tokens):
         start_s, end_s = spans[idx] if idx < len(spans) else (0.0, 0.0)
         ac = analyze_word_acoustic_stress(audio_16k, 16000, tok.word, tok.kirtis, start_s, end_s)
@@ -85,7 +89,7 @@ def verify_audio(
         c_it = ctc_by_idx.get(idx)
         j_sev = str(j_it.get("severity") or "") if j_it else ""
 
-        if j_sev == "high":
+        if j_sev == "high" or (ctc_cer_failed and c_it and c_it.get("severity") == "high"):
             status = "mismatch"
             mis_cnt += 1
         elif j_sev == "low" or (c_it and c_it.get("severity") == "high") or ac["acoustic_status"] in ("suspect", "silent"):
@@ -119,14 +123,14 @@ def verify_audio(
         )
 
     empty_audio_fail = len(verdicts) > 0 and float(align_res["duration_s"]) <= 0.0
-    passed = bool(judge_res.get("passed", True)) and mis_cnt == 0 and not empty_audio_fail
+    passed = bool(judge_res.get("passed", True)) and mis_cnt == 0 and not empty_audio_fail and not ctc_cer_failed
     return AudioVerifyResult(
         text=clean_text,
         accented_text=acc_res.text,
         audio_path=str(wav),
         duration_sec=float(align_res["duration_s"]),
         alignment_method=str(align_res["method"]),
-        ctc_cer=align_res.get("ctc_cer"),
+        ctc_cer=ctc_cer_raw,
         ctc_transcript=str(align_res.get("heard_text") or ""),
         passed=passed,
         summary={
@@ -135,6 +139,7 @@ def verify_audio(
             "monosyllabic": mono_cnt,
             "suspicious": sus_cnt,
             "mismatch": mis_cnt,
+            "ctc_cer_exceeded": ctc_cer_failed,
         },
         words=verdicts,
         judge=judge_res if judge is not None else None,
