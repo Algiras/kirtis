@@ -17,7 +17,7 @@ from kirtis import (
     validate_kirtis,
     verify_audio,
 )
-from kirtis.phonology import SENT_SPLIT_RE
+from kirtis.phonology import split_sentences
 
 try:
     import gradio as gr
@@ -121,7 +121,7 @@ def handle_adversarial(text: str, language: str = "lt") -> tuple[str, str]:
     sents = [
         s.strip()
         for line in text.splitlines()
-        for s in SENT_SPLIT_RE.split(line.strip())
+        for s in split_sentences(line)
         if s.strip()
     ]
     if not sents:
@@ -191,7 +191,9 @@ def build_demo() -> Any:
     with gr.Blocks(title="kirtis — Lithuanian Accentuation & Audio Stress QA") as app:
         gr.Markdown(
             "# `kirtis` — Lithuanian Accentuation (*kirčiavimas*), IPA & Audio Stress QA\n"
-            "Zero-dependency VLKK phonology core + dual-neural morphology ensemble (`99.47%` token accuracy on held-out text). "
+            "Zero-dependency VLKK phonology core + dual-neural morphology ensemble. Measured: `99.58%` token agreement "
+            "(95% CI `99.53–99.62`) with the automatic stress marks of an 80,222-token parliamentary-transcript slice; "
+            "not a human-gold accuracy figure. "
             "[GitHub](https://github.com/Algiras/kirtis) · "
             "[Benchmarks Dataset](https://huggingface.co/datasets/Algimantas/kirtis-benchmarks)"
         )

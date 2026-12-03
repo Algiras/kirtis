@@ -21,7 +21,7 @@ def _read_text_arg(text: str, file_path: Path | None, ap: argparse.ArgumentParse
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="kirtis", description="SOTA Lithuanian accentuation and language toolkit")
+    ap = argparse.ArgumentParser(prog="kirtis", description="Lithuanian accentuation and language toolkit")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     for name, help_txt in (
@@ -34,6 +34,8 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--text", type=str, default="")
         p.add_argument("--file", type=Path)
         p.add_argument("--mode", choices=("auto", "ensemble", "lexicon"), default="auto")
+        p.add_argument("--model", type=str, default=None, help="Backbone HF model ID or local path (e.g. Algimantas/kirtis-v1)")
+        p.add_argument("--fusion-profile", choices=("auto", "default", "kirtis", "banano"), default="auto")
         p.add_argument("--lexicon-db", type=Path)
         p.add_argument("--user-lexicon", type=Path)
         p.add_argument("--lang", choices=("lt", "en"), default="lt")
@@ -65,7 +67,11 @@ def main(argv: list[str] | None = None) -> int:
     p_ver.add_argument("--words-json", type=Path)
     p_ver.add_argument("--align", choices=("auto", "words_json", "ctc", "energy"), default="auto")
     p_ver.add_argument("--mode", choices=("auto", "ensemble", "lexicon"), default="auto")
+    p_ver.add_argument("--model", type=str, default=None, help="Backbone HF model ID or local path (e.g. Algimantas/kirtis-v1)")
+    p_ver.add_argument("--fusion-profile", choices=("auto", "default", "kirtis", "banano"), default="auto")
     p_ver.add_argument("--lexicon-db", type=Path)
+    p_ver.add_argument("--judge", choices=("none", "gemini"), default="none")
+    p_ver.add_argument("--judge-model", type=str, default="gemini-2.5-flash")
     p_ver.add_argument("--html", type=Path)
     p_ver.add_argument("--json", action="store_true")
 
@@ -79,6 +85,8 @@ def main(argv: list[str] | None = None) -> int:
 
     p_srv = sub.add_parser("serve", help="Run persistent JSON-lines stdio IPC server")
     p_srv.add_argument("--mode", choices=("auto", "ensemble", "lexicon"), default="auto")
+    p_srv.add_argument("--model", type=str, default=None, help="Backbone HF model ID or local path (e.g. Algimantas/kirtis-v1)")
+    p_srv.add_argument("--fusion-profile", choices=("auto", "default", "kirtis", "banano"), default="auto")
     p_srv.add_argument("--lexicon-db", type=Path)
     p_srv.add_argument("--user-lexicon", type=Path)
 
@@ -138,7 +146,12 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "serve":
         engine = KirtisEngine(
-            mode=args.mode, lexicon_db=args.lexicon_db, user_lexicon=args.user_lexicon, lazy=False
+            mode=args.mode,
+            lexicon_db=args.lexicon_db,
+            user_lexicon=args.user_lexicon,
+            banano_model=args.model,
+            fusion_profile=args.fusion_profile,
+            lazy=False,
         )
         serve_stdio(engine)
         return 0
@@ -146,7 +159,13 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd in ("accent", "predict", "adversarial"):
         inline = args.text or args.positional
         text = _read_text_arg(inline, args.file, ap)
-        engine = KirtisEngine(mode=args.mode, lexicon_db=args.lexicon_db, user_lexicon=args.user_lexicon)
+        engine = KirtisEngine(
+            mode=args.mode,
+            lexicon_db=args.lexicon_db,
+            user_lexicon=args.user_lexicon,
+            banano_model=args.model,
+            fusion_profile=args.fusion_profile,
+        )
         if args.cmd == "accent":
             res = engine.accentuate(text)
             if args.json:
@@ -179,16 +198,23 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     # args.cmd == "verify"
-    from .audio import render_verify_html, verify_audio
+    from .audio import make_gemini_audio_judge, render_verify_html, verify_audio
 
     text = _read_text_arg(args.text, args.file, ap)
-    engine = KirtisEngine(mode=args.mode, lexicon_db=args.lexicon_db)
+    engine = KirtisEngine(
+        mode=args.mode,
+        lexicon_db=args.lexicon_db,
+        banano_model=args.model,
+        fusion_profile=args.fusion_profile,
+    )
+    judge_fn = make_gemini_audio_judge(model=args.judge_model) if args.judge == "gemini" else None
     rep = verify_audio(
         text,
         args.audio,
         engine=engine,
         words_json=args.words_json,
         align_mode=args.align,
+        judge=judge_fn,
     )
     if args.html:
         args.html.parent.mkdir(parents=True, exist_ok=True)

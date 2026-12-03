@@ -9,7 +9,13 @@ from typing import Any
 from .._types import AudioVerifyResult, WordAudioVerdict
 from ..adversarial import strip_tts_tags
 from ..engine import KirtisEngine
-from ..phonology import SENT_SPLIT_RE, kirtis_to_tts_hint, strip_kirtis, syllable_caps_cue, word_key
+from ..phonology import (
+    kirtis_to_tts_hint,
+    split_sentences,
+    strip_kirtis,
+    syllable_caps_cue,
+    word_key,
+)
 from .align import align_words_to_audio
 from .metrics import analyze_word_acoustic_stress
 
@@ -50,7 +56,7 @@ def verify_audio(
     language: str = "lt",
     max_ctc_cer: float = 0.35,
 ) -> AudioVerifyResult:
-    """Match expected SOTA accents against spoken audio using alignment, acoustics, and optional judge."""
+    """Match expected accents against spoken audio using alignment, acoustics, and optional judge."""
     wav = Path(audio_path)
     if not wav.is_file():
         raise FileNotFoundError(f"Audio file not found: {wav}")
@@ -58,7 +64,7 @@ def verify_audio(
     eng = engine or KirtisEngine(mode="auto")
     clean_text = strip_tts_tags(strip_kirtis(text))
     acc_res = eng.accentuate(clean_text)
-    sents = [s for s in SENT_SPLIT_RE.split(clean_text) if s.strip()] or [clean_text]
+    sents = split_sentences(clean_text) or [clean_text]
     adv_plan = eng.build_adversarial_audit(sents, custom_words=custom_words, language=language)
 
     plain_words = [t.word for t in acc_res.tokens]

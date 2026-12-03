@@ -1,0 +1,1291 @@
+{
+  "engine_mode": "ensemble",
+  "fusion_profile": "default",
+  "lexicon_stats": {
+    "available": true,
+    "db_path": "lt_morph_lexicon.sqlite",
+    "unique_words": 327980,
+    "homographs": 6076,
+    "lemmas_with_accent_class": 5362,
+    "meta": {
+      "train_row_limit": "100000",
+      "unique_words": "327980",
+      "homographs": "6076",
+      "lemmas_with_accent_class": "5362",
+      "built_at_utc": "2026-12-03T08:18:23Z"
+    }
+  },
+  "suite_1": {
+    "systems": [
+      {
+        "system": "Lexicon-Only",
+        "token_exact": 189,
+        "token_total": 204,
+        "token_pct": 92.65,
+        "pos_pct": 95.59,
+        "sent_exact": 7,
+        "sent_total": 15,
+        "sent_pct": 46.67,
+        "pair_exact": 0,
+        "pair_total": 13,
+        "pair_pct": 0.0,
+        "ms": 76.5,
+        "errors": [
+          {
+            "id": "adv_hom_01",
+            "word": "namo",
+            "pred": "namõ",
+            "accepted": [
+              "nãmo"
+            ]
+          },
+          {
+            "id": "adv_hom_01",
+            "word": "aukštas",
+            "pred": "áukštas",
+            "accepted": [
+              "aũkštas"
+            ]
+          },
+          {
+            "id": "adv_hom_02",
+            "word": "dienos",
+            "pred": "dienõs",
+            "accepted": [
+              "diẽnos"
+            ]
+          },
+          {
+            "id": "adv_hom_03",
+            "word": "aukštos",
+            "pred": "aukštõs",
+            "accepted": [
+              "áukštos"
+            ]
+          },
+          {
+            "id": "adv_hom_03",
+            "word": "šakos",
+            "pred": "šakõs",
+            "accepted": [
+              "šãkos"
+            ]
+          },
+          {
+            "id": "adv_pref_02",
+            "word": "pintinėlę",
+            "pred": "pintinė́lę",
+            "accepted": [
+              "pintinė̃lę"
+            ]
+          },
+          {
+            "id": "adv_oov_01",
+            "word": "žibintėlis",
+            "pred": "žibintė́lis",
+            "accepted": [
+              "žibintė̃lis"
+            ]
+          },
+          {
+            "id": "adv_oov_01",
+            "word": "aitvarėlis",
+            "pred": "aitvarė́lis",
+            "accepted": [
+              "aitvarė̃lis"
+            ]
+          },
+          {
+            "id": "adv_oov_01",
+            "word": "eglutėlės",
+            "pred": "eglutė́lės",
+            "accepted": [
+              "eglutė̃lės"
+            ]
+          },
+          {
+            "id": "adv_oov_02",
+            "word": "Pirkelėje",
+            "pred": "Pirkelė́je",
+            "accepted": [
+              "Pirkẽlėje"
+            ]
+          },
+          {
+            "id": "adv_oov_02",
+            "word": "staltiesėle",
+            "pred": "staltiesė́le",
+            "accepted": [
+              "staltiesėlè"
+            ]
+          },
+          {
+            "id": "adv_oov_02",
+            "word": "kūčiukai",
+            "pred": "kūčiúkai",
+            "accepted": [
+              "kūčiùkai"
+            ]
+          },
+          {
+            "id": "adv_voc_01",
+            "word": "mama",
+            "pred": "mamà",
+            "accepted": [
+              "mãma"
+            ]
+          },
+          {
+            "id": "adv_long_01",
+            "word": "pintinėlę",
+            "pred": "pintinė́lę",
+            "accepted": [
+              "pintinė̃lę"
+            ]
+          },
+          {
+            "id": "adv_long_01",
+            "word": "durų",
+            "pred": "durų̃",
+            "accepted": [
+              "dùrų"
+            ]
+          }
+        ]
+      },
+      {
+        "system": "LitLat-BERT ONNX",
+        "token_exact": 192,
+        "token_total": 204,
+        "token_pct": 94.12,
+        "pos_pct": 95.1,
+        "sent_exact": 6,
+        "sent_total": 15,
+        "sent_pct": 40.0,
+        "pair_exact": 10,
+        "pair_total": 13,
+        "pair_pct": 76.92,
+        "ms": 957.7,
+        "errors": [
+          {
+            "id": "adv_hom_01",
+            "word": "šiltai",
+            "pred": "šil̃tai",
+            "accepted": [
+              "šiltaĩ"
+            ]
+          },
+          {
+            "id": "adv_hom_03",
+            "word": "siūbavo",
+            "pred": "siū́bavo",
+            "accepted": [
+              "siūbãvo"
+            ]
+          },
+          {
+            "id": "adv_oov_02",
+            "word": "šventiniai",
+            "pred": "šventìniai",
+            "accepted": [
+              "šveñtiniai"
+            ]
+          },
+          {
+            "id": "adv_oov_03",
+            "word": "vidurnakčio",
+            "pred": "vidur̃nakčio",
+            "accepted": [
+              "vidùrnakčio"
+            ]
+          },
+          {
+            "id": "adv_voc_01",
+            "word": "Prašom",
+            "pred": "Prašõm",
+            "accepted": [
+              "Prãšom"
+            ]
+          },
+          {
+            "id": "adv_voc_01",
+            "word": "ačiū",
+            "pred": "ačiū̃",
+            "accepted": [
+              "ãčiū"
+            ]
+          },
+          {
+            "id": "adv_voc_02",
+            "word": "Dėkui",
+            "pred": "Dė́kui",
+            "accepted": [
+              "Dė̃kui"
+            ]
+          },
+          {
+            "id": "adv_mix_01",
+            "word": "pirkioje",
+            "pred": "pirkiojè",
+            "accepted": [
+              "pir̃kioje"
+            ]
+          },
+          {
+            "id": "adv_for_02",
+            "word": "Labas",
+            "pred": "Labàs",
+            "accepted": [
+              "Lãbas"
+            ]
+          },
+          {
+            "id": "adv_long_01",
+            "word": "vidurnaktį",
+            "pred": "vidur̃naktį",
+            "accepted": [
+              "vidùrnaktį"
+            ]
+          },
+          {
+            "id": "adv_long_01",
+            "word": "pirkioje",
+            "pred": "pirkiojè",
+            "accepted": [
+              "pir̃kioje"
+            ]
+          },
+          {
+            "id": "adv_long_01",
+            "word": "raudonais",
+            "pred": "raudõnais",
+            "accepted": [
+              "raudónais"
+            ]
+          }
+        ]
+      },
+      {
+        "system": "Banano-kirtis-v2",
+        "token_exact": 203,
+        "token_total": 204,
+        "token_pct": 99.51,
+        "pos_pct": 99.51,
+        "sent_exact": 14,
+        "sent_total": 15,
+        "sent_pct": 93.33,
+        "pair_exact": 10,
+        "pair_total": 13,
+        "pair_pct": 76.92,
+        "ms": 1294.4,
+        "errors": [
+          {
+            "id": "adv_voc_02",
+            "word": "labanakt",
+            "pred": "labanakt",
+            "accepted": [
+              "labãnakt",
+              "labànakt"
+            ]
+          }
+        ]
+      },
+      {
+        "system": "kirtis-v1 (standalone)",
+        "token_exact": 201,
+        "token_total": 204,
+        "token_pct": 98.53,
+        "pos_pct": 98.53,
+        "sent_exact": 13,
+        "sent_total": 15,
+        "sent_pct": 86.67,
+        "pair_exact": 10,
+        "pair_total": 13,
+        "pair_pct": 76.92,
+        "ms": 1133.7,
+        "errors": [
+          {
+            "id": "adv_voc_02",
+            "word": "labanakt",
+            "pred": "labanakt",
+            "accepted": [
+              "labãnakt",
+              "labànakt"
+            ]
+          },
+          {
+            "id": "adv_long_01",
+            "word": "pirkioje",
+            "pred": "pirkiojè",
+            "accepted": [
+              "pir̃kioje"
+            ]
+          },
+          {
+            "id": "adv_long_01",
+            "word": "durų",
+            "pred": "durų̃",
+            "accepted": [
+              "dùrų"
+            ]
+          }
+        ]
+      },
+      {
+        "system": "kirtis Ensemble",
+        "token_exact": 204,
+        "token_total": 204,
+        "token_pct": 100.0,
+        "pos_pct": 100.0,
+        "sent_exact": 15,
+        "sent_total": 15,
+        "sent_pct": 100.0,
+        "pair_exact": 13,
+        "pair_total": 13,
+        "pair_pct": 100.0,
+        "ms": 64.9,
+        "errors": []
+      },
+      {
+        "system": "kirtis Ensemble (kirtis-v1)",
+        "token_exact": 203,
+        "token_total": 204,
+        "token_pct": 99.51,
+        "pos_pct": 99.51,
+        "sent_exact": 14,
+        "sent_total": 15,
+        "sent_pct": 93.33,
+        "pair_exact": 13,
+        "pair_total": 13,
+        "pair_pct": 100.0,
+        "ms": 64.0,
+        "errors": [
+          {
+            "id": "adv_long_01",
+            "word": "durų",
+            "pred": "durų̃",
+            "accepted": [
+              "dùrų"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "suite_2": {
+    "reference_notes": [
+      "Reference stress marks in meldynamics/lt-stressed-corpus are automatic (mostly the former VDU Kirtis service), not human-verified: every figure is agreement with that layer, not accuracy.",
+      "Rows >= 100,000 are five Seimas-transcript documents (MATAS ste-001..003): one genre. Document ste-001-doc1 also has 234 sentences below row 100,000, i.e. inside the lexicon and fine-tuning data.",
+      "kristijonas/banano-kirtis-v2 was trained on 108,324 of the corpus's 111,719 sentences, so most of this slice is training data for it and for anything fine-tuned from it. Only the lexicon and the kirtis-v1 fine-tuning step are held out here.",
+      "The fusion weights and curated homograph rules were adjusted while looking at the first 492 sentences of this slice; documents other than ste-001-doc1 were not used for that."
+    ],
+    "sentences_used": 7138,
+    "tokens_used": 80222,
+    "duplicates_skipped": 646,
+    "docs": {
+      "ste-001-doc1": {
+        "sentences": 1797,
+        "tokens": 19366
+      },
+      "ste-001-doc2": {
+        "sentences": 1368,
+        "tokens": 14707
+      },
+      "ste-001-doc3": {
+        "sentences": 1546,
+        "tokens": 14864
+      },
+      "ste-002-doc1": {
+        "sentences": 1106,
+        "tokens": 13989
+      },
+      "ste-003-doc1": {
+        "sentences": 1321,
+        "tokens": 17296
+      }
+    },
+    "token_classes": {
+      "regular": 79031,
+      "all_caps": 87,
+      "unmarked": 1104
+    },
+    "homograph_tokens": 6650,
+    "oov_tokens": 2500,
+    "systems": [
+      {
+        "system": "Lexicon-Only",
+        "token_exact": 78058,
+        "token_total": 80222,
+        "token_pct": 97.3,
+        "token_ci95": [
+          97.19,
+          97.41
+        ],
+        "token_errors": 2164,
+        "pos_pct": 97.49,
+        "sent_exact": 5406,
+        "sent_total": 7138,
+        "sent_pct": 75.74,
+        "sent_ci95": [
+          74.73,
+          76.72
+        ],
+        "homograph_exact": 5899,
+        "homograph_total": 6650,
+        "homograph_pct": 88.71,
+        "oov_exact": 1298,
+        "oov_total": 2500,
+        "oov_pct": 51.92,
+        "ece": 0.0514,
+        "error_kinds": {
+          "missing_mark": 13,
+          "spurious_mark": 81,
+          "wrong_syllable": 1718,
+          "wrong_tone": 351,
+          "other": 1
+        },
+        "by_class": {
+          "regular": {
+            "exact": 76958,
+            "total": 79031,
+            "pct": 97.38,
+            "ci95": [
+              97.26,
+              97.49
+            ]
+          },
+          "all_caps": {
+            "exact": 77,
+            "total": 87,
+            "pct": 88.51,
+            "ci95": [
+              80.12,
+              93.64
+            ]
+          },
+          "unmarked": {
+            "exact": 1023,
+            "total": 1104,
+            "pct": 92.66,
+            "ci95": [
+              90.97,
+              94.06
+            ]
+          }
+        },
+        "by_doc": {
+          "ste-001-doc1": {
+            "exact": 18845,
+            "total": 19366,
+            "pct": 97.31,
+            "ci95": [
+              97.07,
+              97.53
+            ]
+          },
+          "ste-001-doc2": {
+            "exact": 14259,
+            "total": 14707,
+            "pct": 96.95,
+            "ci95": [
+              96.66,
+              97.22
+            ]
+          },
+          "ste-001-doc3": {
+            "exact": 14477,
+            "total": 14864,
+            "pct": 97.4,
+            "ci95": [
+              97.13,
+              97.64
+            ]
+          },
+          "ste-002-doc1": {
+            "exact": 13645,
+            "total": 13989,
+            "pct": 97.54,
+            "ci95": [
+              97.27,
+              97.78
+            ]
+          },
+          "ste-003-doc1": {
+            "exact": 16832,
+            "total": 17296,
+            "pct": 97.32,
+            "ci95": [
+              97.07,
+              97.55
+            ]
+          }
+        },
+        "tok_per_sec": 6120.7,
+        "ms": 13106.6
+      },
+      {
+        "system": "LitLat-BERT ONNX",
+        "token_exact": 71788,
+        "token_total": 80222,
+        "token_pct": 89.49,
+        "token_ci95": [
+          89.27,
+          89.7
+        ],
+        "token_errors": 8434,
+        "pos_pct": 90.84,
+        "sent_exact": 2609,
+        "sent_total": 7138,
+        "sent_pct": 36.55,
+        "sent_ci95": [
+          35.44,
+          37.67
+        ],
+        "homograph_exact": 5709,
+        "homograph_total": 6650,
+        "homograph_pct": 85.85,
+        "oov_exact": 1839,
+        "oov_total": 2500,
+        "oov_pct": 73.56,
+        "ece": 0.0701,
+        "error_kinds": {
+          "missing_mark": 106,
+          "spurious_mark": 285,
+          "wrong_syllable": 6054,
+          "wrong_tone": 1988,
+          "other": 1
+        },
+        "by_class": {
+          "regular": {
+            "exact": 70969,
+            "total": 79031,
+            "pct": 89.8,
+            "ci95": [
+              89.59,
+              90.01
+            ]
+          },
+          "all_caps": {
+            "exact": 0,
+            "total": 87,
+            "pct": 0.0,
+            "ci95": [
+              0.0,
+              4.23
+            ]
+          },
+          "unmarked": {
+            "exact": 819,
+            "total": 1104,
+            "pct": 74.18,
+            "ci95": [
+              71.52,
+              76.68
+            ]
+          }
+        },
+        "by_doc": {
+          "ste-001-doc1": {
+            "exact": 17435,
+            "total": 19366,
+            "pct": 90.03,
+            "ci95": [
+              89.6,
+              90.44
+            ]
+          },
+          "ste-001-doc2": {
+            "exact": 13125,
+            "total": 14707,
+            "pct": 89.24,
+            "ci95": [
+              88.73,
+              89.73
+            ]
+          },
+          "ste-001-doc3": {
+            "exact": 13371,
+            "total": 14864,
+            "pct": 89.96,
+            "ci95": [
+              89.46,
+              90.43
+            ]
+          },
+          "ste-002-doc1": {
+            "exact": 12429,
+            "total": 13989,
+            "pct": 88.85,
+            "ci95": [
+              88.32,
+              89.36
+            ]
+          },
+          "ste-003-doc1": {
+            "exact": 15428,
+            "total": 17296,
+            "pct": 89.2,
+            "ci95": [
+              88.73,
+              89.65
+            ]
+          }
+        },
+        "tok_per_sec": 412.4,
+        "ms": 194507.4
+      },
+      {
+        "system": "Banano-kirtis-v2",
+        "token_exact": 78628,
+        "token_total": 80222,
+        "token_pct": 98.01,
+        "token_ci95": [
+          97.91,
+          98.11
+        ],
+        "token_errors": 1594,
+        "pos_pct": 98.02,
+        "sent_exact": 5740,
+        "sent_total": 7138,
+        "sent_pct": 80.41,
+        "sent_ci95": [
+          79.48,
+          81.32
+        ],
+        "homograph_exact": 6620,
+        "homograph_total": 6650,
+        "homograph_pct": 99.55,
+        "oov_exact": 2328,
+        "oov_total": 2500,
+        "oov_pct": 93.12,
+        "ece": 0.0169,
+        "error_kinds": {
+          "missing_mark": 133,
+          "spurious_mark": 5,
+          "wrong_syllable": 1358,
+          "wrong_tone": 97,
+          "other": 1
+        },
+        "by_class": {
+          "regular": {
+            "exact": 77529,
+            "total": 79031,
+            "pct": 98.1,
+            "ci95": [
+              98.0,
+              98.19
+            ]
+          },
+          "all_caps": {
+            "exact": 0,
+            "total": 87,
+            "pct": 0.0,
+            "ci95": [
+              0.0,
+              4.23
+            ]
+          },
+          "unmarked": {
+            "exact": 1099,
+            "total": 1104,
+            "pct": 99.55,
+            "ci95": [
+              98.94,
+              99.81
+            ]
+          }
+        },
+        "by_doc": {
+          "ste-001-doc1": {
+            "exact": 18977,
+            "total": 19366,
+            "pct": 97.99,
+            "ci95": [
+              97.78,
+              98.18
+            ]
+          },
+          "ste-001-doc2": {
+            "exact": 14414,
+            "total": 14707,
+            "pct": 98.01,
+            "ci95": [
+              97.77,
+              98.22
+            ]
+          },
+          "ste-001-doc3": {
+            "exact": 14595,
+            "total": 14864,
+            "pct": 98.19,
+            "ci95": [
+              97.96,
+              98.39
+            ]
+          },
+          "ste-002-doc1": {
+            "exact": 13698,
+            "total": 13989,
+            "pct": 97.92,
+            "ci95": [
+              97.67,
+              98.14
+            ]
+          },
+          "ste-003-doc1": {
+            "exact": 16944,
+            "total": 17296,
+            "pct": 97.96,
+            "ci95": [
+              97.74,
+              98.16
+            ]
+          }
+        },
+        "tok_per_sec": 453.9,
+        "ms": 176725.4
+      },
+      {
+        "system": "kirtis-v1 (standalone)",
+        "token_exact": 79909,
+        "token_total": 80222,
+        "token_pct": 99.61,
+        "token_ci95": [
+          99.56,
+          99.65
+        ],
+        "token_errors": 313,
+        "pos_pct": 99.62,
+        "sent_exact": 6840,
+        "sent_total": 7138,
+        "sent_pct": 95.83,
+        "sent_ci95": [
+          95.34,
+          96.27
+        ],
+        "homograph_exact": 6625,
+        "homograph_total": 6650,
+        "homograph_pct": 99.62,
+        "oov_exact": 2334,
+        "oov_total": 2500,
+        "oov_pct": 93.36,
+        "ece": 0.002,
+        "error_kinds": {
+          "missing_mark": 102,
+          "spurious_mark": 5,
+          "wrong_syllable": 144,
+          "wrong_tone": 61,
+          "other": 1
+        },
+        "by_class": {
+          "regular": {
+            "exact": 78810,
+            "total": 79031,
+            "pct": 99.72,
+            "ci95": [
+              99.68,
+              99.75
+            ]
+          },
+          "all_caps": {
+            "exact": 0,
+            "total": 87,
+            "pct": 0.0,
+            "ci95": [
+              0.0,
+              4.23
+            ]
+          },
+          "unmarked": {
+            "exact": 1099,
+            "total": 1104,
+            "pct": 99.55,
+            "ci95": [
+              98.94,
+              99.81
+            ]
+          }
+        },
+        "by_doc": {
+          "ste-001-doc1": {
+            "exact": 19288,
+            "total": 19366,
+            "pct": 99.6,
+            "ci95": [
+              99.5,
+              99.68
+            ]
+          },
+          "ste-001-doc2": {
+            "exact": 14648,
+            "total": 14707,
+            "pct": 99.6,
+            "ci95": [
+              99.48,
+              99.69
+            ]
+          },
+          "ste-001-doc3": {
+            "exact": 14818,
+            "total": 14864,
+            "pct": 99.69,
+            "ci95": [
+              99.59,
+              99.77
+            ]
+          },
+          "ste-002-doc1": {
+            "exact": 13922,
+            "total": 13989,
+            "pct": 99.52,
+            "ci95": [
+              99.39,
+              99.62
+            ]
+          },
+          "ste-003-doc1": {
+            "exact": 17233,
+            "total": 17296,
+            "pct": 99.64,
+            "ci95": [
+              99.53,
+              99.72
+            ]
+          }
+        },
+        "tok_per_sec": 363.7,
+        "ms": 220557.9
+      },
+      {
+        "system": "kirtis Ensemble",
+        "token_exact": 79882,
+        "token_total": 80222,
+        "token_pct": 99.58,
+        "token_ci95": [
+          99.53,
+          99.62
+        ],
+        "token_errors": 340,
+        "pos_pct": 99.59,
+        "sent_exact": 6814,
+        "sent_total": 7138,
+        "sent_pct": 95.46,
+        "sent_ci95": [
+          94.95,
+          95.92
+        ],
+        "homograph_exact": 6612,
+        "homograph_total": 6650,
+        "homograph_pct": 99.43,
+        "oov_exact": 2339,
+        "oov_total": 2500,
+        "oov_pct": 93.56,
+        "ece": 0.0061,
+        "error_kinds": {
+          "missing_mark": 16,
+          "spurious_mark": 46,
+          "wrong_syllable": 191,
+          "wrong_tone": 86,
+          "other": 1
+        },
+        "by_class": {
+          "regular": {
+            "exact": 78743,
+            "total": 79031,
+            "pct": 99.64,
+            "ci95": [
+              99.59,
+              99.68
+            ]
+          },
+          "all_caps": {
+            "exact": 81,
+            "total": 87,
+            "pct": 93.1,
+            "ci95": [
+              85.76,
+              96.8
+            ]
+          },
+          "unmarked": {
+            "exact": 1058,
+            "total": 1104,
+            "pct": 95.83,
+            "ci95": [
+              94.49,
+              96.86
+            ]
+          }
+        },
+        "by_doc": {
+          "ste-001-doc1": {
+            "exact": 19270,
+            "total": 19366,
+            "pct": 99.5,
+            "ci95": [
+              99.4,
+              99.59
+            ]
+          },
+          "ste-001-doc2": {
+            "exact": 14627,
+            "total": 14707,
+            "pct": 99.46,
+            "ci95": [
+              99.32,
+              99.56
+            ]
+          },
+          "ste-001-doc3": {
+            "exact": 14809,
+            "total": 14864,
+            "pct": 99.63,
+            "ci95": [
+              99.52,
+              99.72
+            ]
+          },
+          "ste-002-doc1": {
+            "exact": 13924,
+            "total": 13989,
+            "pct": 99.54,
+            "ci95": [
+              99.41,
+              99.64
+            ]
+          },
+          "ste-003-doc1": {
+            "exact": 17252,
+            "total": 17296,
+            "pct": 99.75,
+            "ci95": [
+              99.66,
+              99.81
+            ]
+          }
+        },
+        "tok_per_sec": 2755.9,
+        "ms": 29109.7
+      },
+      {
+        "system": "kirtis Ensemble (kirtis-v1)",
+        "token_exact": 79949,
+        "token_total": 80222,
+        "token_pct": 99.66,
+        "token_ci95": [
+          99.62,
+          99.7
+        ],
+        "token_errors": 273,
+        "pos_pct": 99.67,
+        "sent_exact": 6872,
+        "sent_total": 7138,
+        "sent_pct": 96.27,
+        "sent_ci95": [
+          95.81,
+          96.69
+        ],
+        "homograph_exact": 6613,
+        "homograph_total": 6650,
+        "homograph_pct": 99.44,
+        "oov_exact": 2343,
+        "oov_total": 2500,
+        "oov_pct": 93.72,
+        "ece": 0.0045,
+        "error_kinds": {
+          "missing_mark": 13,
+          "spurious_mark": 47,
+          "wrong_syllable": 151,
+          "wrong_tone": 61,
+          "other": 1
+        },
+        "by_class": {
+          "regular": {
+            "exact": 78809,
+            "total": 79031,
+            "pct": 99.72,
+            "ci95": [
+              99.68,
+              99.75
+            ]
+          },
+          "all_caps": {
+            "exact": 83,
+            "total": 87,
+            "pct": 95.4,
+            "ci95": [
+              88.77,
+              98.2
+            ]
+          },
+          "unmarked": {
+            "exact": 1057,
+            "total": 1104,
+            "pct": 95.74,
+            "ci95": [
+              94.38,
+              96.78
+            ]
+          }
+        },
+        "by_doc": {
+          "ste-001-doc1": {
+            "exact": 19286,
+            "total": 19366,
+            "pct": 99.59,
+            "ci95": [
+              99.49,
+              99.67
+            ]
+          },
+          "ste-001-doc2": {
+            "exact": 14642,
+            "total": 14707,
+            "pct": 99.56,
+            "ci95": [
+              99.44,
+              99.65
+            ]
+          },
+          "ste-001-doc3": {
+            "exact": 14820,
+            "total": 14864,
+            "pct": 99.7,
+            "ci95": [
+              99.6,
+              99.78
+            ]
+          },
+          "ste-002-doc1": {
+            "exact": 13932,
+            "total": 13989,
+            "pct": 99.59,
+            "ci95": [
+              99.47,
+              99.69
+            ]
+          },
+          "ste-003-doc1": {
+            "exact": 17269,
+            "total": 17296,
+            "pct": 99.84,
+            "ci95": [
+              99.77,
+              99.89
+            ]
+          }
+        },
+        "tok_per_sec": 3422.6,
+        "ms": 23439.2
+      }
+    ],
+    "paired": [
+      {
+        "system": "kirtis Ensemble (kirtis-v1)",
+        "versus": "Lexicon-Only",
+        "only_system_correct": 1999,
+        "only_versus_correct": 108,
+        "diff_pp": 2.357,
+        "diff_ci95_pp": [
+          2.234,
+          2.476
+        ],
+        "mcnemar_p": 0.0
+      },
+      {
+        "system": "kirtis Ensemble (kirtis-v1)",
+        "versus": "LitLat-BERT ONNX",
+        "only_system_correct": 8197,
+        "only_versus_correct": 36,
+        "diff_pp": 10.173,
+        "diff_ci95_pp": [
+          9.952,
+          10.387
+        ],
+        "mcnemar_p": 0.0
+      },
+      {
+        "system": "kirtis Ensemble (kirtis-v1)",
+        "versus": "Banano-kirtis-v2",
+        "only_system_correct": 1416,
+        "only_versus_correct": 95,
+        "diff_pp": 1.647,
+        "diff_ci95_pp": [
+          1.556,
+          1.737
+        ],
+        "mcnemar_p": 1.5131517516857014e-302
+      },
+      {
+        "system": "kirtis Ensemble (kirtis-v1)",
+        "versus": "kirtis-v1 (standalone)",
+        "only_system_correct": 130,
+        "only_versus_correct": 90,
+        "diff_pp": 0.05,
+        "diff_ci95_pp": [
+          0.012,
+          0.085
+        ],
+        "mcnemar_p": 0.008405451752681092
+      },
+      {
+        "system": "kirtis Ensemble (kirtis-v1)",
+        "versus": "kirtis Ensemble",
+        "only_system_correct": 94,
+        "only_versus_correct": 27,
+        "diff_pp": 0.084,
+        "diff_ci95_pp": [
+          0.056,
+          0.11
+        ],
+        "mcnemar_p": 7.135074175145065e-10
+      }
+    ],
+    "kirtis_fixed_banano": 1327,
+    "kirtis_broke_banano": 73
+  },
+  "suite_4": {
+    "idempotency_passed": true,
+    "spelling_passed": true,
+    "legality_passed": true,
+    "quote_wrap_mismatches": 0,
+    "u0307_hygiene_passed": true
+  },
+  "suite_4_alt": {
+    "kirtis Ensemble (kirtis-v1)": {
+      "idempotency_passed": true,
+      "spelling_passed": true,
+      "legality_passed": true,
+      "quote_wrap_mismatches": 0,
+      "u0307_hygiene_passed": true
+    }
+  },
+  "suite_5": {
+    "systems": [
+      {
+        "system": "Lexicon-Only",
+        "pair_exact": 2,
+        "pair_total": 29,
+        "pair_pct": 6.9,
+        "complex_exact": 49,
+        "complex_total": 50,
+        "complex_pct": 98.0,
+        "ms": 78.1
+      },
+      {
+        "system": "LitLat-BERT ONNX",
+        "pair_exact": 11,
+        "pair_total": 29,
+        "pair_pct": 37.93,
+        "complex_exact": 47,
+        "complex_total": 50,
+        "complex_pct": 94.0,
+        "ms": 974.5
+      },
+      {
+        "system": "Banano-kirtis-v2",
+        "pair_exact": 28,
+        "pair_total": 29,
+        "pair_pct": 96.55,
+        "complex_exact": 49,
+        "complex_total": 50,
+        "complex_pct": 98.0,
+        "ms": 1658.2
+      },
+      {
+        "system": "kirtis-v1 (standalone)",
+        "pair_exact": 28,
+        "pair_total": 29,
+        "pair_pct": 96.55,
+        "complex_exact": 49,
+        "complex_total": 50,
+        "complex_pct": 98.0,
+        "ms": 1695.4
+      },
+      {
+        "system": "kirtis Ensemble",
+        "pair_exact": 29,
+        "pair_total": 29,
+        "pair_pct": 100.0,
+        "complex_exact": 49,
+        "complex_total": 50,
+        "complex_pct": 98.0,
+        "ms": 77.5
+      },
+      {
+        "system": "kirtis Ensemble (kirtis-v1)",
+        "pair_exact": 29,
+        "pair_total": 29,
+        "pair_pct": 100.0,
+        "complex_exact": 49,
+        "complex_total": 50,
+        "complex_pct": 98.0,
+        "ms": 77.9
+      }
+    ]
+  },
+  "suite_6": {
+    "trap_legality_passed": true,
+    "tag_cleanliness_passed": true,
+    "per_sentence_homograph_passed": true,
+    "hard_token_exact": 59,
+    "hard_token_total": 61,
+    "hard_token_pct": 96.72,
+    "hard_pos_pct": 96.72,
+    "hard_errors": [
+      {
+        "id": "hard_neut_01",
+        "word": "iškelta",
+        "pred": "iškeltà",
+        "accepted": [
+          "ìškelta"
+        ]
+      },
+      {
+        "id": "hard_def_01",
+        "word": "šventajai",
+        "pred": "šveñtajai",
+        "accepted": [
+          "šventãjai"
+        ]
+      }
+    ]
+  },
+  "suite_6_alt": {
+    "kirtis Ensemble (kirtis-v1)": {
+      "trap_legality_passed": true,
+      "tag_cleanliness_passed": true,
+      "per_sentence_homograph_passed": true,
+      "hard_token_exact": 58,
+      "hard_token_total": 61,
+      "hard_token_pct": 95.08,
+      "hard_pos_pct": 95.08,
+      "hard_errors": [
+        {
+          "id": "hard_neut_01",
+          "word": "iškelta",
+          "pred": "iškeltà",
+          "accepted": [
+            "ìškelta"
+          ]
+        },
+        {
+          "id": "hard_neut_01",
+          "word": "minčių",
+          "pred": "mìnčių",
+          "accepted": [
+            "minčių̃"
+          ]
+        },
+        {
+          "id": "hard_def_01",
+          "word": "šventajai",
+          "pred": "šveñtajai",
+          "accepted": [
+            "šventãjai"
+          ]
+        }
+      ]
+    }
+  }
+}

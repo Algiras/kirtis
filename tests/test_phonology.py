@@ -94,3 +94,26 @@ def test_skip_and_case():
     assert len(nucleus_groups("Lietuva")) == 3
     assert valid_stress_cell("aukštas", 0, ACUTE)
     assert valid_stress_cell("aukštas", 1, TILDE)
+
+
+def test_split_sentences_keeps_initials_and_abbreviations_in_their_sentence():
+    from kirtis.phonology import split_sentence_spans, split_sentences
+
+    assert split_sentences("Kalbėjo A. Kubilius. Posėdis baigtas.") == [
+        "Kalbėjo A. Kubilius.",
+        "Posėdis baigtas.",
+    ]
+    one = "Tai įvyko 2004 m. gegužės 1 d. Vilniuje."
+    assert split_sentences(one) == [one]
+    assert split_sentences("Pirko obuolių, kriaušių ir kt. vaisių.") == ["Pirko obuolių, kriaušių ir kt. vaisių."]
+    assert split_sentences("Kreipėsi į prof. Joną ir dr. Oną.") == ["Kreipėsi į prof. Joną ir dr. Oną."]
+    assert split_sentences("Ar tikrai?  Taip! Gerai… Puiku...\nBaigta.") == [
+        "Ar tikrai?",
+        "Taip!",
+        "Gerai…",
+        "Puiku...",
+        "Baigta.",
+    ]
+    assert split_sentences("  ") == []
+    text = "Pirmas sakinys.\n\nAntras sakinys."
+    assert [text[a:b] for a, b in split_sentence_spans(text)] == ["Pirmas sakinys.", "Antras sakinys."]

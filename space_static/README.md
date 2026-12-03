@@ -13,7 +13,7 @@ short_description: Lithuanian accentuation, VLKK phonology, IPA & benchmarks
 
 Runs the zero-dependency core of [`Algiras/kirtis`](https://github.com/Algiras/kirtis) directly in your browser via Pyodide WebAssembly.
 
-For the full `99.47%` dual-neural ensemble + Wav2Vec2 CTC audio stress verification, install locally:
+For the full dual-neural ensemble (measured results with confidence intervals are in the [README](https://github.com/Algiras/kirtis#benchmarks)) and Wav2Vec2 CTC audio alignment, install locally:
 
 ```bash
 pip install "kirtis[neural,audio]"

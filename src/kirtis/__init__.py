@@ -1,4 +1,4 @@
-"""kirtis: SOTA Lithuanian accentuation (kirčiavimas), phonology, morphology, IPA, and audio stress verification."""
+"""kirtis: Lithuanian accentuation (kirčiavimas), phonology, morphology, IPA, and audio stress verification."""
 
 from __future__ import annotations
 
@@ -13,7 +13,10 @@ from ._types import (
 )
 from .adversarial import build_adversarial_audit, pick_adversarial_trap
 from .audio.verify import verify_audio
-from .engine import KirtisEngine, SotaKirtisEngine, UserLexicon, fuse_stress_distributions
+from .engine import KirtisEngine, UserLexicon, fuse_stress_distributions
+from .engine import (
+    SotaKirtisEngine as SotaKirtisEngine,  # deprecated alias, importable but not advertised
+)
 from .morphology import HOMOGRAPH_PARADIGMS, MorphLexicon, MorphLexiconStore
 from .phonology import (
     ACUTE,
@@ -83,7 +86,6 @@ __all__ = [
     "KirtisEngine",
     "MorphLexicon",
     "MorphLexiconStore",
-    "SotaKirtisEngine",
     "TokenStress",
     "UserLexicon",
     "ValidationIssue",
