@@ -5,6 +5,9 @@
 [![CI](https://img.shields.io/badge/CI-GitHub_Actions-2088FF?style=flat-square)](.github/workflows/ci.yml)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB?style=flat-square)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=flat-square)](LICENSE)
+[![GitHub](https://img.shields.io/badge/GitHub-Algiras%2Fkirtis-181717?style=flat-square&logo=github)](https://github.com/Algiras/kirtis)
+[![HF Space](https://img.shields.io/badge/%F0%9F%A4%97%20Space-Algimantas%2Fkirtis-FFD21E?style=flat-square)](https://huggingface.co/spaces/Algimantas/kirtis)
+[![HF Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Benchmarks-Algimantas%2Fkirtis--benchmarks-FFD21E?style=flat-square)](https://huggingface.co/datasets/Algimantas/kirtis-benchmarks)
 
 Lithuanian is a free-stress, pitch-accent language (`\u0300` grave/short *kairinis*, `\u0301` acute *dešininis*, `\u0303` tilde *riestinis*) where thousands of word forms change stress position or tone across grammatical cases, numbers, parts of speech, and syntactic contexts (*kalbõs* vs *kal̃bos*, *nãmo* vs *namõ*, *iškeltà* vs *ìškelta*).
 
