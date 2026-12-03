@@ -1,0 +1,34 @@
+# Byte-compiled / packaging
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.installed.cfg
+*.egg
+build/
+dist/
+wheels/
+
+# Virtual environments
+.venv/
+venv/
+.uv/
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Compiled local corpora, models, and generated reports
+/data/
+*.sqlite
+*.sqlite3
+*.parquet
+*.jsonl
+*.tsv
+*.wav
+*.mp3
+/out/
+.DS_Store

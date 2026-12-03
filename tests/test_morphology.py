@@ -1,0 +1,79 @@
+import json
+import sqlite3
+from pathlib import Path
+
+from kirtis.morphology import (
+    MorphLexicon,
+    describe_pos_lt,
+    has_distinguishable_morph,
+    oov_morph_prior,
+    parse_pos_label,
+    resolve_homograph_by_morph,
+    score_morph_variants,
+)
+from kirtis.phonology import ACUTE, GRAVE
+
+
+def test_parse_pos_label_and_describe():
+    upos, feats = parse_pos_label("VERB|VerbForm=Part|Voice=Pass|Gender=Fem|Case=Nom|Number=Sing")
+    assert upos == "VERB"
+    assert feats["Gender"] == "Fem"
+    assert describe_pos_lt("NOUN", {"Number": "Sing", "Case": "Gen"}) == "daiktavardis vns. kilm."
+
+
+def test_oov_morph_prior_and_reflexive_guard():
+    # Feminine passive participle: -tà
+    assert oov_morph_prior("pateikta", "VERB", {"VerbForm": "Part", "Voice": "Pass", "Case": "Nom", "Gender": "Fem", "Number": "Sing"}, 0.92) == (7, GRAVE)
+    # Neuter prefixed non-reflexive participle retracts to prefix
+    assert oov_morph_prior("iškelta", "VERB", {"VerbForm": "Part", "Voice": "Pass", "Gender": "Neut"}, 0.90) == (0, GRAVE)
+    assert oov_morph_prior("perkelta", "VERB", {"VerbForm": "Part", "Voice": "Pass", "Gender": "Neut"}, 0.90) == (1, ACUTE)
+    # Reflexive participle (apsispręsta) MUST NOT retract to `ap-`
+    assert oov_morph_prior("apsispręsta", "VERB", {"VerbForm": "Part", "Voice": "Pass", "Gender": "Neut"}, 0.95) is None
+    assert oov_morph_prior("pasiskelbta", "VERB", {"VerbForm": "Part", "Voice": "Pass", "Gender": "Neut"}, 0.95) is None
+
+
+def test_homograph_paradigm_disambiguation():
+    labels = [parse_pos_label("NOUN|Case=Gen|Number=Sing"), parse_pos_label("NOUN|Case=Nom|Number=Plur")]
+    cells_gen, vars_gen, top_gen = resolve_homograph_by_morph("kalbos", labels, [0.95, 0.05])
+    assert top_gen > 0.9
+    assert vars_gen[0]["kirtis"] == "kalbõs"
+    assert len(cells_gen) >= 1
+
+    cells_nom, vars_nom, _ = resolve_homograph_by_morph("kalbos", labels, [0.05, 0.95])
+    assert vars_nom[0]["kirtis"] == "kal̃bos"
+    assert cells_nom != cells_gen
+
+
+def test_sqlite_morph_scoring_and_lookup(tmp_path: Path):
+    db_path = tmp_path / "morph.sqlite"
+    conn = sqlite3.connect(str(db_path))
+    conn.execute("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+    conn.execute(
+        "CREATE TABLE words (word TEXT PRIMARY KEY, is_homograph INTEGER, total_count INTEGER, "
+        "default_form TEXT, default_lemma TEXT, variants_json TEXT)"
+    )
+    variants = [
+        {"form": "nãmo", "lemma": "namas", "count": 50, "sigs": [["NOUN", {"Case": "Gen", "Number": "Sing"}, 50]]},
+        {"form": "namõ", "lemma": "namo", "count": 40, "sigs": [["ADV", {}, 40]]},
+    ]
+    conn.execute(
+        "INSERT INTO words VALUES (?, ?, ?, ?, ?, ?)",
+        ("namo", 1, 90, "nãmo", "namas", json.dumps(variants, ensure_ascii=False)),
+    )
+    conn.commit()
+    conn.close()
+
+    lex = MorphLexicon(db_path)
+    assert lex.available
+    entry = lex.lookup("Namo")
+    assert entry is not None and entry["is_homograph"]
+    assert has_distinguishable_morph(entry["variants"])
+    stats = lex.stats()
+    assert stats["unique_words"] == 1 and stats["homographs"] == 1
+
+    parsed = [parse_pos_label("ADV"), parse_pos_label("NOUN|Case=Gen|Number=Sing")]
+    cells, ranked_vars, top_p, lemma = score_morph_variants("namo", entry["variants"], parsed, [0.98, 0.02])
+    assert ranked_vars[0]["kirtis"] == "namõ"
+    assert lemma == "namo"
+    assert top_p > 0.8 and cells
+    lex.close()

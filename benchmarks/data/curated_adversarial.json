@@ -1,0 +1,446 @@
+{
+  "description": "Curated 6-category adversarial Lithuanian stress (kirtis) test suite + explicit minimal-pair contrast checks.",
+  "minimal_pairs": [
+    {
+      "pair_id": "mp_aukstas",
+      "word": "aukštas",
+      "sent_a": "Tai buvo labai aukštas kalnas prie jūros.",
+      "idx_a": 3,
+      "expected_a": ["áukštas"],
+      "sent_b": "Tai buvo trečias namo aukštas su balkonu.",
+      "idx_b": 4,
+      "expected_b": ["aũkštas"]
+    },
+    {
+      "pair_id": "mp_kalbos",
+      "word": "kalbos",
+      "sent_a": "Šios kalbos žodynas yra turtingas.",
+      "idx_a": 1,
+      "expected_a": ["kalbõs"],
+      "sent_b": "Visos kalbos skamba švelniai.",
+      "idx_b": 1,
+      "expected_b": ["kal̃bos"]
+    },
+    {
+      "pair_id": "mp_namo",
+      "word": "namo",
+      "sent_a": "Jis išėjo iš seno medinio namo ryte.",
+      "idx_a": 5,
+      "expected_a": ["nãmo"],
+      "sent_b": "Vaikas vakare greitai parbėgo namo.",
+      "idx_b": 4,
+      "expected_b": ["namõ"]
+    },
+    {
+      "pair_id": "mp_mano",
+      "word": "mano",
+      "sent_a": "Tai yra mano senas draugas.",
+      "idx_a": 2,
+      "expected_a": ["màno"],
+      "sent_b": "Mokytojas mano, kad vaikas gerai mokosi.",
+      "idx_b": 1,
+      "expected_b": ["mãno"]
+    },
+    {
+      "pair_id": "mp_sunus",
+      "word": "sūnus",
+      "sent_a": "Vyresnis sūnus atidarė sunkias duris.",
+      "idx_a": 1,
+      "expected_a": ["sūnùs"],
+      "sent_b": "Motina apkabino abu savo sūnus.",
+      "idx_b": 4,
+      "expected_b": ["sū́nus"]
+    },
+    {
+      "pair_id": "mp_kasa",
+      "word": "kasa",
+      "sent_a": "Prie parduotuvės kasa jau stovėjo eilė.",
+      "idx_a": 2,
+      "expected_a": ["kasà"],
+      "sent_b": "Šuo kieme giliai kasa duobę.",
+      "idx_b": 3,
+      "expected_b": ["kãsa"]
+    },
+    {
+      "pair_id": "mp_gele",
+      "word": "gėlė",
+      "sent_a": "Aštri bitė skaudžiai gėlė vaikui į pirštą.",
+      "idx_a": 3,
+      "expected_a": ["gė́lė"],
+      "sent_b": "Ant šiltos palangės žydėjo balta gėlė.",
+      "idx_b": 5,
+      "expected_b": ["gėlė̃"]
+    },
+    {
+      "pair_id": "mp_ziemos",
+      "word": "žiemos",
+      "sent_a": "Šios žiemos pūga užklojo visą kaimą.",
+      "idx_a": 1,
+      "expected_a": ["žiemõs"],
+      "sent_b": "Pastarosios žiemos buvo labai šaltos.",
+      "idx_b": 1,
+      "expected_b": ["žiẽmos"]
+    },
+    {
+      "pair_id": "mp_galvos",
+      "word": "galvos",
+      "sent_a": "Išmintingos galvos mintys visada aiškios.",
+      "idx_a": 1,
+      "expected_a": ["galvõs"],
+      "sent_b": "Visų vaikų galvos pakilo į žvaigždes.",
+      "idx_b": 2,
+      "expected_b": ["gal̃vos"]
+    },
+    {
+      "pair_id": "mp_keli",
+      "word": "keli",
+      "sent_a": "Miško taku ėjo keli linksmi nykštukai.",
+      "idx_a": 3,
+      "expected_a": ["kelì"],
+      "sent_b": "Kodėl taip anksti keli vaiką iš lovos?",
+      "idx_b": 3,
+      "expected_b": ["kẽli"]
+    },
+    {
+      "pair_id": "mp_mama",
+      "word": "mama",
+      "sent_a": "Šį vakarą mano mama skaito pasaką.",
+      "idx_a": 3,
+      "expected_a": ["mamà"],
+      "sent_b": "Labas, mama, aš jau grįžau!",
+      "idx_b": 1,
+      "expected_b": ["mãma"]
+    },
+    {
+      "pair_id": "mp_dienos",
+      "word": "dienos",
+      "sent_a": "Ilgos žiemos dienos pabaiga buvo rami.",
+      "idx_a": 2,
+      "expected_a": ["dienõs"],
+      "sent_b": "Paskutinės gruodžio dienos bėgo greitai.",
+      "idx_b": 2,
+      "expected_b": ["diẽnos"]
+    },
+    {
+      "pair_id": "mp_sakos",
+      "word": "šakos",
+      "sent_a": "Senos eglės šakos galiukas nulūžo vėjyje.",
+      "idx_a": 2,
+      "expected_a": ["šakõs"],
+      "sent_b": "Aukštos eglės šakos siūbavo vėjyje.",
+      "idx_b": 2,
+      "expected_b": ["šãkos"]
+    }
+  ],
+  "sentences": [
+    {
+      "id": "adv_hom_01",
+      "category": "homograph_minimal_pairs",
+      "text": "Aukštas kalnas stovėjo tolumoje, o trečias namo aukštas švietė šiltai.",
+      "tokens": [
+        {"word": "Aukštas", "accepted": ["Áukštas"]},
+        {"word": "kalnas", "accepted": ["kálnas"]},
+        {"word": "stovėjo", "accepted": ["stovė́jo"]},
+        {"word": "tolumoje", "accepted": ["tolumojè"]},
+        {"word": "o", "accepted": ["õ"]},
+        {"word": "trečias", "accepted": ["trẽčias"]},
+        {"word": "namo", "accepted": ["nãmo"]},
+        {"word": "aukštas", "accepted": ["aũkštas"]},
+        {"word": "švietė", "accepted": ["šviẽtė"]},
+        {"word": "šiltai", "accepted": ["šiltaĩ"]}
+      ]
+    },
+    {
+      "id": "adv_hom_02",
+      "category": "homograph_minimal_pairs",
+      "text": "Išmintingos galvos mintis lėmė, kad šios dienos pabaigoje paskutinės dienos atnešė ramybę.",
+      "tokens": [
+        {"word": "Išmintingos", "accepted": ["Išmintìngos"]},
+        {"word": "galvos", "accepted": ["galvõs"]},
+        {"word": "mintis", "accepted": ["mintìs"]},
+        {"word": "lėmė", "accepted": ["lė́mė"]},
+        {"word": "kad", "accepted": ["kàd"]},
+        {"word": "šios", "accepted": ["šiõs"]},
+        {"word": "dienos", "accepted": ["dienõs"]},
+        {"word": "pabaigoje", "accepted": ["pabaigojè"]},
+        {"word": "paskutinės", "accepted": ["paskutìnės"]},
+        {"word": "dienos", "accepted": ["diẽnos"]},
+        {"word": "atnešė", "accepted": ["àtnešė"]},
+        {"word": "ramybę", "accepted": ["ramýbę"]}
+      ]
+    },
+    {
+      "id": "adv_hom_03",
+      "category": "homograph_minimal_pairs",
+      "text": "Senos šakos galiukas nulūžo, kai aukštos šakos siūbavo po langu.",
+      "tokens": [
+        {"word": "Senos", "accepted": ["Senõs", "Sẽnos"]},
+        {"word": "šakos", "accepted": ["šakõs"]},
+        {"word": "galiukas", "accepted": ["galiùkas"]},
+        {"word": "nulūžo", "accepted": ["nulū́žo"]},
+        {"word": "kai", "accepted": ["kaĩ"]},
+        {"word": "aukštos", "accepted": ["áukštos"]},
+        {"word": "šakos", "accepted": ["šãkos"]},
+        {"word": "siūbavo", "accepted": ["siūbãvo"]},
+        {"word": "po", "accepted": ["põ"]},
+        {"word": "langu", "accepted": ["lángu"]}
+      ]
+    },
+    {
+      "id": "adv_pref_01",
+      "category": "prefix_retraction_reflexives",
+      "text": "Senelis paėmė žibintą, atnešė šieno ir atsargiai padavė vaikui.",
+      "tokens": [
+        {"word": "Senelis", "accepted": ["Senẽlis"]},
+        {"word": "paėmė", "accepted": ["pàėmė"]},
+        {"word": "žibintą", "accepted": ["žibiñtą"]},
+        {"word": "atnešė", "accepted": ["àtnešė"]},
+        {"word": "šieno", "accepted": ["šiẽno"]},
+        {"word": "ir", "accepted": ["ir̃"]},
+        {"word": "atsargiai", "accepted": ["atsargiaĩ"]},
+        {"word": "padavė", "accepted": ["pàdavė"]},
+        {"word": "vaikui", "accepted": ["vaĩkui"]}
+      ]
+    },
+    {
+      "id": "adv_pref_02",
+      "category": "prefix_retraction_reflexives",
+      "text": "Mažasis Kaukas priėmė dovaną, atsinešė pintinėlę, bet nieko nesuprato ir nebežino kelio.",
+      "tokens": [
+        {"word": "Mažasis", "accepted": ["Mažàsis"]},
+        {"word": "Kaukas", "accepted": ["Kaũkas", "Káukas"]},
+        {"word": "priėmė", "accepted": ["prìėmė"]},
+        {"word": "dovaną", "accepted": ["dóvaną"]},
+        {"word": "atsinešė", "accepted": ["atsìnešė"]},
+        {"word": "pintinėlę", "accepted": ["pintinė̃lę"]},
+        {"word": "bet", "accepted": ["bèt"]},
+        {"word": "nieko", "accepted": ["niẽko"]},
+        {"word": "nesuprato", "accepted": ["nesuprãto"]},
+        {"word": "ir", "accepted": ["ir̃"]},
+        {"word": "nebežino", "accepted": ["nebežìno"]},
+        {"word": "kelio", "accepted": ["kẽlio"]}
+      ]
+    },
+    {
+      "id": "adv_pref_03",
+      "category": "prefix_retraction_reflexives",
+      "text": "Vėjas išmetė lapą, snaigė nukrito ant tilto, o baimės nebebuvo.",
+      "tokens": [
+        {"word": "Vėjas", "accepted": ["Vė́jas"]},
+        {"word": "išmetė", "accepted": ["ìšmetė"]},
+        {"word": "lapą", "accepted": ["lãpą"]},
+        {"word": "snaigė", "accepted": ["snaĩgė"]},
+        {"word": "nukrito", "accepted": ["nukrìto"]},
+        {"word": "ant", "accepted": ["añt"]},
+        {"word": "tilto", "accepted": ["tìlto"]},
+        {"word": "o", "accepted": ["õ"]},
+        {"word": "baimės", "accepted": ["báimės"]},
+        {"word": "nebebuvo", "accepted": ["nebebùvo"]}
+      ]
+    },
+    {
+      "id": "adv_oov_01",
+      "category": "oov_diminutives_compounds",
+      "text": "Mažas žibintėlis, kaukukas ir aitvarėlis stebėjo, kaip žvaigždutė sušvito virš eglutėlės.",
+      "tokens": [
+        {"word": "Mažas", "accepted": ["Mãžas"]},
+        {"word": "žibintėlis", "accepted": ["žibintė̃lis"]},
+        {"word": "kaukukas", "accepted": ["kaukùkas"]},
+        {"word": "ir", "accepted": ["ir̃"]},
+        {"word": "aitvarėlis", "accepted": ["aitvarė̃lis"]},
+        {"word": "stebėjo", "accepted": ["stebė́jo"]},
+        {"word": "kaip", "accepted": ["kaĩp"]},
+        {"word": "žvaigždutė", "accepted": ["žvaigždùtė"]},
+        {"word": "sušvito", "accepted": ["sušvìto"]},
+        {"word": "virš", "accepted": ["vir̃š"]},
+        {"word": "eglutėlės", "accepted": ["eglutė̃lės"]}
+      ]
+    },
+    {
+      "id": "adv_oov_02",
+      "category": "oov_diminutives_compounds",
+      "text": "Pirkelėje po staltiesėle gulėjo saldūs obuoliukai ir šventiniai kūčiukai.",
+      "tokens": [
+        {"word": "Pirkelėje", "accepted": ["Pirkẽlėje"]},
+        {"word": "po", "accepted": ["põ"]},
+        {"word": "staltiesėle", "accepted": ["staltiesėlè"]},
+        {"word": "gulėjo", "accepted": ["gulė́jo"]},
+        {"word": "saldūs", "accepted": ["sáldūs"]},
+        {"word": "obuoliukai", "accepted": ["obuoliùkai"]},
+        {"word": "ir", "accepted": ["ir̃"]},
+        {"word": "šventiniai", "accepted": ["šveñtiniai"]},
+        {"word": "kūčiukai", "accepted": ["kūčiùkai"]}
+      ]
+    },
+    {
+      "id": "adv_oov_03",
+      "category": "oov_diminutives_compounds",
+      "text": "Savaitgalio rytą prie knygyno skaičiau naują laikraščio puslapį iki vidurnakčio.",
+      "tokens": [
+        {"word": "Savaitgalio", "accepted": ["Saváitgalio", "Savaĩtgalio"]},
+        {"word": "rytą", "accepted": ["rýtą"]},
+        {"word": "prie", "accepted": ["priẽ"]},
+        {"word": "knygyno", "accepted": ["knygýno"]},
+        {"word": "skaičiau", "accepted": ["skaičiaũ"]},
+        {"word": "naują", "accepted": ["naũją"]},
+        {"word": "laikraščio", "accepted": ["laĩkraščio"]},
+        {"word": "puslapį", "accepted": ["pùslapį"]},
+        {"word": "iki", "accepted": ["ikì"]},
+        {"word": "vidurnakčio", "accepted": ["vidùrnakčio"]}
+      ]
+    },
+    {
+      "id": "adv_voc_01",
+      "category": "vocatives_interjections",
+      "text": "Prašom, broli ir vaikeli, užeiti į trobą — ačiū už pagalbą, mama!",
+      "tokens": [
+        {"word": "Prašom", "accepted": ["Prãšom"]},
+        {"word": "broli", "accepted": ["bróli"]},
+        {"word": "ir", "accepted": ["ir̃"]},
+        {"word": "vaikeli", "accepted": ["vaikẽli"]},
+        {"word": "užeiti", "accepted": ["užeĩti"]},
+        {"word": "į", "accepted": ["į̃"]},
+        {"word": "trobą", "accepted": ["tróbą"]},
+        {"word": "ačiū", "accepted": ["ãčiū"]},
+        {"word": "už", "accepted": ["ùž"]},
+        {"word": "pagalbą", "accepted": ["pagálbą"]},
+        {"word": "mama", "accepted": ["mãma"]}
+      ]
+    },
+    {
+      "id": "adv_voc_02",
+      "category": "vocatives_interjections",
+      "text": "Dėkui, tėti, už šiltą pasaką — labanakt!",
+      "tokens": [
+        {"word": "Dėkui", "accepted": ["Dė̃kui"]},
+        {"word": "tėti", "accepted": ["tė̃ti", "tė́ti"]},
+        {"word": "už", "accepted": ["ùž"]},
+        {"word": "šiltą", "accepted": ["šil̃tą"]},
+        {"word": "pasaką", "accepted": ["pãsaką"]},
+        {"word": "labanakt", "accepted": ["labãnakt", "labànakt"]}
+      ]
+    },
+    {
+      "id": "adv_mix_01",
+      "category": "mixed_diphthongs_glides",
+      "text": "Šventas žibintas švietė pirkioje, kai bičiulis vėliau siūlė dirbtiniu taku eiti dėl pirmo kurmio garso.",
+      "tokens": [
+        {"word": "Šventas", "accepted": ["Šveñtas"]},
+        {"word": "žibintas", "accepted": ["žibiñtas"]},
+        {"word": "švietė", "accepted": ["šviẽtė"]},
+        {"word": "pirkioje", "accepted": ["pir̃kioje"]},
+        {"word": "kai", "accepted": ["kaĩ"]},
+        {"word": "bičiulis", "accepted": ["bičiùlis"]},
+        {"word": "vėliau", "accepted": ["vėliaũ"]},
+        {"word": "siūlė", "accepted": ["siū́lė"]},
+        {"word": "dirbtiniu", "accepted": ["dirbtiniù"]},
+        {"word": "taku", "accepted": ["takù"]},
+        {"word": "eiti", "accepted": ["eĩti"]},
+        {"word": "dėl", "accepted": ["dė̃l"]},
+        {"word": "pirmo", "accepted": ["pìrmo"]},
+        {"word": "kurmio", "accepted": ["kùrmio"]},
+        {"word": "garso", "accepted": ["gar̃so"]}
+      ]
+    },
+    {
+      "id": "adv_for_01",
+      "category": "foreign_acronyms_noise",
+      "text": "JAV, VLKK ir LRT komandos naudojo OpenAI, ChatGPT, GitHub ir iPhone 2026 metais.",
+      "tokens": [
+        {"word": "JAV", "accepted": ["JAV"]},
+        {"word": "VLKK", "accepted": ["VLKK"]},
+        {"word": "ir", "accepted": ["ir̃"]},
+        {"word": "LRT", "accepted": ["LRT"]},
+        {"word": "komandos", "accepted": ["komándos"]},
+        {"word": "naudojo", "accepted": ["naudójo"]},
+        {"word": "OpenAI", "accepted": ["OpenAI"]},
+        {"word": "ChatGPT", "accepted": ["ChatGPT"]},
+        {"word": "GitHub", "accepted": ["GitHub"]},
+        {"word": "ir", "accepted": ["ir̃"]},
+        {"word": "iPhone", "accepted": ["iPhone"]},
+        {"word": "2026", "accepted": ["2026"]},
+        {"word": "metais", "accepted": ["mẽtais"]}
+      ]
+    },
+    {
+      "id": "adv_for_02",
+      "category": "foreign_acronyms_noise",
+      "text": "„Labas!“ — tarė Senelis, žiūrėdamas į ramią žiemos naktį virš NATO bazės ir ES sienos.",
+      "tokens": [
+        {"word": "Labas", "accepted": ["Lãbas"]},
+        {"word": "tarė", "accepted": ["tãrė"]},
+        {"word": "Senelis", "accepted": ["Senẽlis"]},
+        {"word": "žiūrėdamas", "accepted": ["žiūrė́damas"]},
+        {"word": "į", "accepted": ["į̃"]},
+        {"word": "ramią", "accepted": ["rãmią"]},
+        {"word": "žiemos", "accepted": ["žiemõs"]},
+        {"word": "naktį", "accepted": ["nãktį"]},
+        {"word": "virš", "accepted": ["vir̃š"]},
+        {"word": "NATO", "accepted": ["NATO"]},
+        {"word": "bazės", "accepted": ["bãzės"]},
+        {"word": "ir", "accepted": ["ir̃"]},
+        {"word": "ES", "accepted": ["ES"]},
+        {"word": "sienos", "accepted": ["síenos"]}
+      ]
+    },
+    {
+      "id": "adv_long_01",
+      "category": "foreign_acronyms_noise",
+      "text": "Prieš pat šventą Kūčių vidurnaktį tylioje pirkioje po senu eglės medžiu senelis paėmė šiltą žibintą, o mažasis bičiulis atsargiai padėjo pintinėlę su raudonais obuoliukais prie durų, kad miško žvėreliai galėtų tyliai ateiti į šiltą kiemą, pasigrožėti žvaigždėtu dangumi, išgirsti švelnią pasaką ir ramiai užmigti po minkštu baltu sniegu iki pat šviesaus ryto.",
+      "tokens": [
+        {"word": "Prieš", "accepted": ["Priẽš"]},
+        {"word": "pat", "accepted": ["pàt"]},
+        {"word": "šventą", "accepted": ["šveñtą"]},
+        {"word": "Kūčių", "accepted": ["Kū̃čių"]},
+        {"word": "vidurnaktį", "accepted": ["vidùrnaktį"]},
+        {"word": "tylioje", "accepted": ["tyliojè"]},
+        {"word": "pirkioje", "accepted": ["pir̃kioje"]},
+        {"word": "po", "accepted": ["põ"]},
+        {"word": "senu", "accepted": ["senù"]},
+        {"word": "eglės", "accepted": ["ẽglės"]},
+        {"word": "medžiu", "accepted": ["medžiù"]},
+        {"word": "senelis", "accepted": ["senẽlis"]},
+        {"word": "paėmė", "accepted": ["pàėmė"]},
+        {"word": "šiltą", "accepted": ["šil̃tą"]},
+        {"word": "žibintą", "accepted": ["žibiñtą"]},
+        {"word": "o", "accepted": ["õ"]},
+        {"word": "mažasis", "accepted": ["mažàsis"]},
+        {"word": "bičiulis", "accepted": ["bičiùlis"]},
+        {"word": "atsargiai", "accepted": ["atsargiaĩ"]},
+        {"word": "padėjo", "accepted": ["padė́jo"]},
+        {"word": "pintinėlę", "accepted": ["pintinė̃lę"]},
+        {"word": "su", "accepted": ["sù"]},
+        {"word": "raudonais", "accepted": ["raudónais"]},
+        {"word": "obuoliukais", "accepted": ["obuoliùkais"]},
+        {"word": "prie", "accepted": ["priẽ"]},
+        {"word": "durų", "accepted": ["dùrų"]},
+        {"word": "kad", "accepted": ["kàd"]},
+        {"word": "miško", "accepted": ["mìško"]},
+        {"word": "žvėreliai", "accepted": ["žvėrẽliai"]},
+        {"word": "galėtų", "accepted": ["galė́tų"]},
+        {"word": "tyliai", "accepted": ["tỹliai"]},
+        {"word": "ateiti", "accepted": ["ateĩti"]},
+        {"word": "į", "accepted": ["į̃"]},
+        {"word": "šiltą", "accepted": ["šil̃tą"]},
+        {"word": "kiemą", "accepted": ["kiẽmą"]},
+        {"word": "pasigrožėti", "accepted": ["pasigrožė́ti"]},
+        {"word": "žvaigždėtu", "accepted": ["žvaigždė́tu"]},
+        {"word": "dangumi", "accepted": ["dangumì"]},
+        {"word": "išgirsti", "accepted": ["išgir̃sti"]},
+        {"word": "švelnią", "accepted": ["švel̃nią"]},
+        {"word": "pasaką", "accepted": ["pãsaką"]},
+        {"word": "ir", "accepted": ["ir̃"]},
+        {"word": "ramiai", "accepted": ["ramiaĩ"]},
+        {"word": "užmigti", "accepted": ["užmìgti"]},
+        {"word": "po", "accepted": ["põ"]},
+        {"word": "minkštu", "accepted": ["mìnkštu"]},
+        {"word": "baltu", "accepted": ["báltu"]},
+        {"word": "sniegu", "accepted": ["sniegù"]},
+        {"word": "iki", "accepted": ["ikì"]},
+        {"word": "pat", "accepted": ["pàt"]},
+        {"word": "šviesaus", "accepted": ["šviesaũs"]},
+        {"word": "ryto", "accepted": ["rýto"]}
+      ]
+    }
+  ]
+}

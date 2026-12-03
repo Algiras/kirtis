@@ -1,0 +1,484 @@
+{
+  "multi_sentence_scenes": [
+    {
+      "id": "tts_scene_hom_01",
+      "description": "Same homographs with opposing grammatical roles across sentences + inline TTS tags + quotes",
+      "sentences": [
+        "Senos <short pause> kalbos garsai skambėjo tyliai.",
+        "Ilgos ir gražios kalbos tęsėsi iki vidurnakčio — „Koks aukštas kalnas!“",
+        "Trečias namo aukštas švietė šiltai, kai grįžome namo.",
+        "<whispers> Žiemos naktį šios žiemos pūga užklojo erdvų kiemą."
+      ],
+      "expected_per_sentence": [
+        {
+          "kalbos": [
+            "kalbõs"
+          ]
+        },
+        {
+          "kalbos": [
+            "kal̃bos"
+          ],
+          "aukštas": [
+            "áukštas"
+          ]
+        },
+        {
+          "namo": [
+            "nãmo",
+            "namõ"
+          ],
+          "aukštas": [
+            "aũkštas"
+          ]
+        },
+        {
+          "žiemos": [
+            "žiemõs"
+          ],
+          "erdvų": [
+            "er̃dvų"
+          ]
+        }
+      ],
+      "distinct_stress_words": [
+        "kalbos",
+        "aukštas"
+      ]
+    },
+    {
+      "id": "tts_scene_hom_02",
+      "description": "Neuter vs feminine passive participles + inline pause tags",
+      "sentences": [
+        "Vėliava buvo iškelta <short pause> virš aukšto bokšto.",
+        "Buvo iškelta daug klausimų apie senąjį žibintą."
+      ],
+      "expected_per_sentence": [
+        {
+          "iškelta": [
+            "iškeltà"
+          ]
+        },
+        {
+          "iškelta": [
+            "ìškelta",
+            "iškeltà"
+          ]
+        }
+      ],
+      "distinct_stress_words": []
+    }
+  ],
+  "hard_sentences": [
+    {
+      "id": "hard_neut_01",
+      "category": "neuter_participles",
+      "text": "Vėliava iškelta aukštai, bet buvo iškelta ir daug svarbių minčių.",
+      "tokens": [
+        {
+          "word": "Vėliava",
+          "accepted": [
+            "Vė̃liava",
+            "Vė́liava",
+            "Vėliavà"
+          ]
+        },
+        {
+          "word": "iškelta",
+          "accepted": [
+            "iškeltà"
+          ]
+        },
+        {
+          "word": "aukštai",
+          "accepted": [
+            "aukštaĩ"
+          ]
+        },
+        {
+          "word": "bet",
+          "accepted": [
+            "bèt"
+          ]
+        },
+        {
+          "word": "buvo",
+          "accepted": [
+            "bùvo"
+          ]
+        },
+        {
+          "word": "iškelta",
+          "accepted": [
+            "ìškelta"
+          ]
+        },
+        {
+          "word": "ir",
+          "accepted": [
+            "ir̃"
+          ]
+        },
+        {
+          "word": "daug",
+          "accepted": [
+            "daũg"
+          ]
+        },
+        {
+          "word": "svarbių",
+          "accepted": [
+            "svarbių̃"
+          ]
+        },
+        {
+          "word": "minčių",
+          "accepted": [
+            "minčių̃"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hard_neut_02",
+      "category": "neuter_participles",
+      "text": "Knyga pateikta vaikui, o jam buvo pateikta ir šilta pasaka.",
+      "tokens": [
+        {
+          "word": "Knyga",
+          "accepted": [
+            "Knygà"
+          ]
+        },
+        {
+          "word": "pateikta",
+          "accepted": [
+            "pateiktà"
+          ]
+        },
+        {
+          "word": "vaikui",
+          "accepted": [
+            "vaĩkui"
+          ]
+        },
+        {
+          "word": "o",
+          "accepted": [
+            "õ"
+          ]
+        },
+        {
+          "word": "jam",
+          "accepted": [
+            "jám"
+          ]
+        },
+        {
+          "word": "buvo",
+          "accepted": [
+            "bùvo"
+          ]
+        },
+        {
+          "word": "pateikta",
+          "accepted": [
+            "pàteikta"
+          ]
+        },
+        {
+          "word": "ir",
+          "accepted": [
+            "ir̃"
+          ]
+        },
+        {
+          "word": "šilta",
+          "accepted": [
+            "šiltà"
+          ]
+        },
+        {
+          "word": "pasaka",
+          "accepted": [
+            "pãsaka"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hard_def_01",
+      "category": "definite_adjectives",
+      "text": "Mažasis nykštukas ir gerasis baltasis elnias šypsojosi šventajai nakčiai.",
+      "tokens": [
+        {
+          "word": "Mažasis",
+          "accepted": [
+            "Mažàsis"
+          ]
+        },
+        {
+          "word": "nykštukas",
+          "accepted": [
+            "nykštùkas"
+          ]
+        },
+        {
+          "word": "ir",
+          "accepted": [
+            "ir̃"
+          ]
+        },
+        {
+          "word": "gerasis",
+          "accepted": [
+            "geràsis"
+          ]
+        },
+        {
+          "word": "baltasis",
+          "accepted": [
+            "baltàsis"
+          ]
+        },
+        {
+          "word": "elnias",
+          "accepted": [
+            "élnias"
+          ]
+        },
+        {
+          "word": "šypsojosi",
+          "accepted": [
+            "šypsójosi"
+          ]
+        },
+        {
+          "word": "šventajai",
+          "accepted": [
+            "šventãjai"
+          ]
+        },
+        {
+          "word": "nakčiai",
+          "accepted": [
+            "nãkčiai"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hard_pref_01",
+      "category": "prefixed_reflexive",
+      "text": "Senelis nušvietė taką, pasakė paslaptį, perskaitė laišką ir nusišypsojo.",
+      "tokens": [
+        {
+          "word": "Senelis",
+          "accepted": [
+            "Senẽlis"
+          ]
+        },
+        {
+          "word": "nušvietė",
+          "accepted": [
+            "nùšvietė"
+          ]
+        },
+        {
+          "word": "taką",
+          "accepted": [
+            "tãką"
+          ]
+        },
+        {
+          "word": "pasakė",
+          "accepted": [
+            "pasãkė",
+            "pãsake",
+            "pàsakė"
+          ]
+        },
+        {
+          "word": "paslaptį",
+          "accepted": [
+            "pãslaptį"
+          ]
+        },
+        {
+          "word": "perskaitė",
+          "accepted": [
+            "pérskaitė"
+          ]
+        },
+        {
+          "word": "laišką",
+          "accepted": [
+            "láišką",
+            "laĩšką"
+          ]
+        },
+        {
+          "word": "ir",
+          "accepted": [
+            "ir̃"
+          ]
+        },
+        {
+          "word": "nusišypsojo",
+          "accepted": [
+            "nusišypsójo"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hard_pasakos_01",
+      "category": "lithuanian_toponyms",
+      "text": "Trakų pilyje prieš Kūčių vakarą Žemaitijos ir Dzūkijos bičiuliai sėdėjo jaukioje pirkioje.",
+      "tokens": [
+        {
+          "word": "Trakų",
+          "accepted": [
+            "Trãkų"
+          ]
+        },
+        {
+          "word": "pilyje",
+          "accepted": [
+            "pilyjè"
+          ]
+        },
+        {
+          "word": "prieš",
+          "accepted": [
+            "priẽš"
+          ]
+        },
+        {
+          "word": "Kūčių",
+          "accepted": [
+            "Kū̃čių"
+          ]
+        },
+        {
+          "word": "vakarą",
+          "accepted": [
+            "vãkarą"
+          ]
+        },
+        {
+          "word": "Žemaitijos",
+          "accepted": [
+            "Žemaitìjos"
+          ]
+        },
+        {
+          "word": "ir",
+          "accepted": [
+            "ir̃"
+          ]
+        },
+        {
+          "word": "Dzūkijos",
+          "accepted": [
+            "Dzūkìjos"
+          ]
+        },
+        {
+          "word": "bičiuliai",
+          "accepted": [
+            "bičiùliai"
+          ]
+        },
+        {
+          "word": "sėdėjo",
+          "accepted": [
+            "sėdė́jo"
+          ]
+        },
+        {
+          "word": "jaukioje",
+          "accepted": [
+            "jaukiojè"
+          ]
+        },
+        {
+          "word": "pirkioje",
+          "accepted": [
+            "pir̃kioje"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hard_pasakos_02",
+      "category": "lithuanian_mythology",
+      "text": "Kuršių nerijoje Jūratė ir Kaukas atnešė vaišių prie Punios šilo.",
+      "tokens": [
+        {
+          "word": "Kuršių",
+          "accepted": [
+            "Kur̃šių"
+          ]
+        },
+        {
+          "word": "nerijoje",
+          "accepted": [
+            "nerijojè",
+            "nẽrijoje"
+          ]
+        },
+        {
+          "word": "Jūratė",
+          "accepted": [
+            "Jūrãtė"
+          ]
+        },
+        {
+          "word": "ir",
+          "accepted": [
+            "ir̃"
+          ]
+        },
+        {
+          "word": "Kaukas",
+          "accepted": [
+            "Kaũkas",
+            "Káukas"
+          ]
+        },
+        {
+          "word": "atnešė",
+          "accepted": [
+            "àtnešė"
+          ]
+        },
+        {
+          "word": "vaišių",
+          "accepted": [
+            "vaĩšių"
+          ]
+        },
+        {
+          "word": "prie",
+          "accepted": [
+            "priẽ"
+          ]
+        },
+        {
+          "word": "Punios",
+          "accepted": [
+            "Puniõs",
+            "Pùnios"
+          ]
+        },
+        {
+          "word": "šilo",
+          "accepted": [
+            "šìlo"
+          ]
+        }
+      ]
+    }
+  ]
+}

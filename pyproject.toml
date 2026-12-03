@@ -1,0 +1,102 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "kirtis"
+version = "0.1.0"
+description = "SOTA Lithuanian accentuation (kirčiavimas), phonology, morphology, G2P-IPA, and text-to-audio stress verification toolkit."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [
+  { name = "Algimantas Krasauskas" },
+]
+keywords = [
+  "lithuanian",
+  "nlp",
+  "kirciavimas",
+  "accentuation",
+  "stress",
+  "phonology",
+  "ipa",
+  "g2p",
+  "tts",
+  "forced-alignment",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Natural Language :: Lithuanian",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Text Processing :: Linguistic",
+]
+dependencies = []
+
+[project.optional-dependencies]
+neural = [
+  "huggingface-hub>=0.23",
+  "numpy>=1.24",
+  "onnxruntime>=1.17",
+  "sentencepiece>=0.2",
+  "torch>=2.1",
+  "transformers>=4.40",
+]
+audio = [
+  "numpy>=1.24",
+  "scipy>=1.11",
+  "soundfile>=0.12",
+  "torch>=2.1",
+  "transformers>=4.40",
+]
+corpus = [
+  "huggingface-hub>=0.23",
+  "pyarrow>=14.0",
+]
+all = [
+  "kirtis[neural,audio,corpus]",
+]
+dev = [
+  "mypy>=1.10",
+  "pytest>=8.0",
+  "ruff>=0.6",
+]
+
+[project.urls]
+Homepage = "https://github.com/Algiras/kirtis"
+Repository = "https://github.com/Algiras/kirtis"
+Issues = "https://github.com/Algiras/kirtis/issues"
+
+[project.scripts]
+kirtis = "kirtis.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/kirtis"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+src = ["src", "tests", "benchmarks", "examples"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+ignore_missing_imports = true
+mypy_path = "src"
+packages = ["kirtis"]

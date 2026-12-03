@@ -1,0 +1,265 @@
+{
+  "description": "Expanded morphological adversarial minimal-pair & complex morphosyntax suite (25 minimal pairs + complex sentences).",
+  "minimal_pairs": [
+    {
+      "pair_id": "part_nuslepti",
+      "category": "participle_vs_infinitive",
+      "word": "nuslėpti",
+      "sent_a": "Visi seni dokumentai buvo tyčia nuslėpti nuo teismo.",
+      "expected_a": ["nuslėptì"],
+      "sent_b": "Jis bandė nuslėpti šį svarbų dokumentą nuo visų.",
+      "expected_b": ["nuslė̃pti"]
+    },
+    {
+      "pair_id": "part_iskelti",
+      "category": "participle_vs_infinitive",
+      "word": "iškelti",
+      "sent_a": "Dalis darbuotojų buvo iškelti į naują pastatą.",
+      "expected_a": ["iškeltì"],
+      "sent_b": "Darbuotojai norėjo iškelti naują vėliavą virš bokšto.",
+      "expected_b": ["iškélti"]
+    },
+    {
+      "pair_id": "part_palikti",
+      "category": "participle_vs_infinitive",
+      "word": "palikti",
+      "sent_a": "Maži daiktai buvo palikti prie šiltos krosnies.",
+      "expected_a": ["paliktì"],
+      "sent_b": "Nenorėjome palikti draugo vieno tamsiame miške.",
+      "expected_b": ["palìkti"]
+    },
+    {
+      "pair_id": "part_priimti",
+      "category": "participle_vs_infinitive",
+      "word": "priimti",
+      "sent_a": "Visi svečiai buvo šiltai priimti senoje sodyboje.",
+      "expected_a": ["priimtì"],
+      "sent_b": "Reikėjo greitai priimti labai svarbų sprendimą.",
+      "expected_b": ["priim̃ti"]
+    },
+    {
+      "pair_id": "part_atlikti",
+      "category": "participle_vs_infinitive",
+      "word": "atlikti",
+      "sent_a": "Visi darbai jau yra atlikti iki galo.",
+      "expected_a": ["atliktì", "atlìkti"],
+      "sent_b": "Mums dar reikia atlikti paskutinį bandymą.",
+      "expected_b": ["atlìkti"]
+    },
+    {
+      "pair_id": "part_paskelbti",
+      "category": "participle_vs_infinitive",
+      "word": "paskelbti",
+      "sent_a": "Nauji rezultatai bus paskelbti rytojaus ryte.",
+      "expected_a": ["paskelbtì"],
+      "sent_b": "Norėjome paskelbti šią džiugią žinią visiems.",
+      "expected_b": ["paskélbti", "paskel̃bti"]
+    },
+    {
+      "pair_id": "part_suprasti",
+      "category": "participle_vs_infinitive",
+      "word": "suprasti",
+      "sent_a": "Šie ženklai buvo teisingai suprasti visų mokinių.",
+      "expected_a": ["suprastì"],
+      "sent_b": "Buvo sunku suprasti tokią sudėtingą užduotį.",
+      "expected_b": ["supràsti"]
+    },
+    {
+      "pair_id": "part_uzmirsti",
+      "category": "participle_vs_infinitive",
+      "word": "užmiršti",
+      "sent_a": "Tie seni žodžiai jau seniai užmiršti kaime.",
+      "expected_a": ["užmirštì"],
+      "sent_b": "Niekada negalima užmiršti gimtosios kalbos.",
+      "expected_b": ["užmir̃šti"]
+    },
+    {
+      "pair_id": "part_atnešti",
+      "category": "participle_vs_infinitive",
+      "word": "atnešti",
+      "sent_a": "Švieži obuoliai buvo atnešti į šiltą kambarį.",
+      "expected_a": ["atneštì"],
+      "sent_b": "Senelis paprašė atnešti kvepiančio šieno.",
+      "expected_b": ["atnèšti"]
+    },
+    {
+      "pair_id": "part_pakviesti",
+      "category": "participle_vs_infinitive",
+      "word": "pakviesti",
+      "sent_a": "Visi bičiuliai buvo pakviesti prie šventinio stalo.",
+      "expected_a": ["pakviestì"],
+      "sent_b": "Norime pakviesti kiekvieną vaiką į pasaką.",
+      "expected_b": ["pakviẽsti"]
+    },
+    {
+      "pair_id": "fem_neut_pateikta",
+      "category": "fem_vs_neut_participle",
+      "word": "pateikta",
+      "sent_a": "Mano nauja knyga buvo pateikta skaitytojams.",
+      "expected_a": ["pateiktà"],
+      "sent_b": "Pranešime buvo aiškiai pateikta daug pavyzdžių.",
+      "expected_b": ["pàteikta"]
+    },
+    {
+      "pair_id": "fem_neut_palikta",
+      "category": "fem_vs_neut_participle",
+      "word": "palikta",
+      "sent_a": "Šilta žvakė buvo palikta ant medinio stalo.",
+      "expected_a": ["paliktà"],
+      "sent_b": "Po žiemos audros kaime buvo palikta daug sniego.",
+      "expected_b": ["pàlikta"]
+    },
+    {
+      "pair_id": "fem_neut_atlikta",
+      "category": "fem_vs_neut_participle",
+      "word": "atlikta",
+      "sent_a": "Sunki užduotis jau buvo atlikta vakar.",
+      "expected_a": ["atliktà"],
+      "sent_b": "Apie tai čia buvo atlikta ne viena studija.",
+      "expected_b": ["àtlikta", "atliktà"]
+    },
+    {
+      "pair_id": "fem_neut_iskelta",
+      "category": "fem_vs_neut_participle",
+      "word": "iškelta",
+      "sent_a": "Tautinė vėliava buvo iškelta virš pilies.",
+      "expected_a": ["iškeltà"],
+      "sent_b": "Posėdyje buvo iškelta labai daug klausimų.",
+      "expected_b": ["ìškelta", "iškeltà"]
+    },
+    {
+      "pair_id": "pron_visos",
+      "category": "gen_sg_vs_nom_pl",
+      "word": "visos",
+      "sent_a": "Visos Lietuvos žmonės švenčia šią dieną.",
+      "expected_a": ["Visõs"],
+      "sent_b": "Visos žiemos naktys buvo pilnos žvaigždžių.",
+      "expected_b": ["Vìsos"]
+    },
+    {
+      "pair_id": "pron_kitos",
+      "category": "gen_sg_vs_nom_pl",
+      "word": "kitos",
+      "sent_a": "Kitos savaitės pradžioje grįšime į kaimą.",
+      "expected_a": ["Kitõs"],
+      "sent_b": "Kitos mergaitės jau laukė prie vartų.",
+      "expected_b": ["Kìtos"]
+    },
+    {
+      "pair_id": "pron_tokios",
+      "category": "gen_sg_vs_nom_pl",
+      "word": "tokios",
+      "sent_a": "Tokios tylos miške seniai nebuvo.",
+      "expected_a": ["Tokiõs"],
+      "sent_b": "Tokios pasakos visada sušildo širdį.",
+      "expected_b": ["Tókios"]
+    },
+    {
+      "pair_id": "pron_naujos",
+      "category": "gen_sg_vs_nom_pl",
+      "word": "naujos",
+      "sent_a": "Naujos knygos viršelis švytėjo auksu.",
+      "expected_a": ["Naujõs"],
+      "sent_b": "Naujos dainos skambėjo visoje salėje.",
+      "expected_b": ["Naũjos"]
+    },
+    {
+      "pair_id": "pron_senos",
+      "category": "gen_sg_vs_nom_pl",
+      "word": "senos",
+      "sent_a": "Senos pirkios langas švietė tamsoje.",
+      "expected_a": ["Senõs"],
+      "sent_b": "Senos pušys tyliai ošė virš upės.",
+      "expected_b": ["Sẽnos"]
+    },
+    {
+      "pair_id": "pron_geros",
+      "category": "gen_sg_vs_nom_pl",
+      "word": "geros",
+      "sent_a": "Linkime jums geros sveikatos ir ramybės.",
+      "expected_a": ["gerõs"],
+      "sent_b": "Visos geros žinios sklinda greitai.",
+      "expected_b": ["gẽros"]
+    },
+    {
+      "pair_id": "hom_aukstas",
+      "category": "verb_noun_case_contrasts",
+      "word": "aukštas",
+      "sent_a": "Aukštas pušų miškas supo ežerą.",
+      "expected_a": ["Áukštas"],
+      "sent_b": "Tai buvo ketvirtas namo aukštas su terasa.",
+      "expected_b": ["aũkštas"]
+    },
+    {
+      "pair_id": "hom_kalbos",
+      "category": "verb_noun_case_contrasts",
+      "word": "kalbos",
+      "sent_a": "Lietuvių kalbos žodynas yra labai turtingas.",
+      "expected_a": ["kalbõs"],
+      "sent_b": "Visos Europos kalbos turi savitą melodiją.",
+      "expected_b": ["kal̃bos"]
+    },
+    {
+      "pair_id": "hom_namo",
+      "category": "verb_noun_case_contrasts",
+      "word": "namo",
+      "sent_a": "Kieme prie seno namo stovėjo rogutės.",
+      "expected_a": ["nãmo"],
+      "sent_b": "Saulei nusileidus visi parėjo namo.",
+      "expected_b": ["namõ"]
+    },
+    {
+      "pair_id": "hom_mano",
+      "category": "verb_noun_case_contrasts",
+      "word": "mano",
+      "sent_a": "Mano senelis visada nešiojosi žibintą.",
+      "expected_a": ["Màno"],
+      "sent_b": "Kai kurie žmonės mano, kad žiemą paukščiai miega.",
+      "expected_b": ["mãno"]
+    },
+    {
+      "pair_id": "hom_kasa",
+      "category": "verb_noun_case_contrasts",
+      "word": "kasa",
+      "sent_a": "Senoje krautuvėje kasa veikė iki vakaro.",
+      "expected_a": ["kasà"],
+      "sent_b": "Kieme mažas šuo uoliai kasa gilią duobę.",
+      "expected_b": ["kãsa"]
+    }
+  ],
+  "complex_sentences": [
+    {
+      "id": "cmp_01",
+      "text": "Mažasis baltasis kaukas nesidžiaugia ir nebesupranta, kodėl seni užrašai tebėra užrakinti.",
+      "tokens": [
+        {"word": "Mažasis", "accepted": ["Mažàsis"]},
+        {"word": "baltasis", "accepted": ["baltàsis"]},
+        {"word": "kaukas", "accepted": ["kaũkas", "káukas"]},
+        {"word": "nesidžiaugia", "accepted": ["nesidžiaũgia"]},
+        {"word": "ir", "accepted": ["ir̃"]},
+        {"word": "nebesupranta", "accepted": ["nebesuprañta"]},
+        {"word": "kodėl", "accepted": ["kodė̃l"]},
+        {"word": "seni", "accepted": ["senì"]},
+        {"word": "užrašai", "accepted": ["užrašaĩ"]},
+        {"word": "tebėra", "accepted": ["tebė́ra"]},
+        {"word": "užrakinti", "accepted": ["užrakìnti"]}
+      ]
+    },
+    {
+      "id": "cmp_02",
+      "text": "Didysis kunigaikštis atidarė duris, bet dokumentai vis dar nebuvo pasirašyti.",
+      "tokens": [
+        {"word": "Didysis", "accepted": ["Didỹsis"]},
+        {"word": "kunigaikštis", "accepted": ["kunigáikštis"]},
+        {"word": "atidarė", "accepted": ["atidãrė"]},
+        {"word": "duris", "accepted": ["durìs"]},
+        {"word": "bet", "accepted": ["bèt"]},
+        {"word": "dokumentai", "accepted": ["dokumeñtai"]},
+        {"word": "vis", "accepted": ["vìs"]},
+        {"word": "dar", "accepted": ["dár", "dar̃"]},
+        {"word": "nebuvo", "accepted": ["nebùvo"]},
+        {"word": "pasirašyti", "accepted": ["pasirašýti"]}
+      ]
+    }
+  ]
+}
