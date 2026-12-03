@@ -1,9 +1,11 @@
-"""Publish `kirtis-benchmarks` dataset and `kirtis` Gradio Space to Hugging Face Hub."""
+"""Publish `kirtis-benchmarks` dataset and `kirtis` Space to Hugging Face Hub."""
 
 from __future__ import annotations
 
 import argparse
 import json
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -14,9 +16,30 @@ sys.path.insert(0, str(ROOT))
 from benchmarks.export_hf_dataset import DEFAULT_OUT_DIR, export_hf_dataset  # noqa: E402
 
 
+def _stage_static_space() -> Path:
+    dist_dir = ROOT / "dist"
+    wheels = sorted(dist_dir.glob("kirtis-*.whl"))
+    if not wheels:
+        subprocess.run(["uv", "build"], cwd=str(ROOT), check=True)
+        wheels = sorted(dist_dir.glob("kirtis-*.whl"))
+    if not wheels:
+        raise FileNotFoundError(f"No built wheel found in {dist_dir}")
+
+    stage_dir = ROOT / "out" / "hf_space_static"
+    if stage_dir.exists():
+        shutil.rmtree(stage_dir)
+    stage_dir.mkdir(parents=True, exist_ok=True)
+    for src in (ROOT / "space_static").iterdir():
+        if src.is_file():
+            shutil.copy2(src, stage_dir / src.name)
+    shutil.copy2(wheels[-1], stage_dir / wheels[-1].name)
+    return stage_dir
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Publish kirtis dataset & Space to Hugging Face Hub.")
     ap.add_argument("--namespace", type=str, default="", help="HF username/org (defaults to whoami)")
+    ap.add_argument("--space-sdk", choices=("static", "gradio"), default="static")
     ap.add_argument("--skip-dataset", action="store_true")
     ap.add_argument("--skip-space", action="store_true")
     args = ap.parse_args(argv)
@@ -37,7 +60,7 @@ def main(argv: list[str] | None = None) -> int:
         print(
             "ERROR: Active Hugging Face token is read-only (`role: read`).\n"
             "Create a Write token at https://huggingface.co/settings/tokens and run:\n"
-            "  hf auth login   # or: huggingface-cli login\n"
+            "  hf auth login --force\n"
             "Then re-run: python scripts/publish_hf.py",
             file=sys.stderr,
         )
@@ -62,18 +85,19 @@ def main(argv: list[str] | None = None) -> int:
         }
 
     if not args.skip_space:
-        sp_dir = ROOT / "space"
+        sp_dir = _stage_static_space() if args.space_sdk == "static" else (ROOT / "space")
         sp_id = f"{namespace}/kirtis"
-        api.create_repo(repo_id=sp_id, repo_type="space", space_sdk="gradio", exist_ok=True)
+        api.create_repo(repo_id=sp_id, repo_type="space", space_sdk=args.space_sdk, exist_ok=True)
         api.upload_folder(
             folder_path=str(sp_dir),
             repo_id=sp_id,
             repo_type="space",
-            commit_message="Deploy kirtis Gradio demo Space (v0.1.0)",
+            commit_message=f"Deploy kirtis {args.space_sdk} Space (v0.1.0)",
         )
         runtime = api.get_space_runtime(repo_id=sp_id)
         result["space"] = {
             "url": f"https://huggingface.co/spaces/{sp_id}",
+            "sdk": args.space_sdk,
             "stage": getattr(runtime, "stage", None),
             "files": api.list_repo_files(repo_id=sp_id, repo_type="space"),
         }

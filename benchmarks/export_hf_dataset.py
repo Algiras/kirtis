@@ -18,7 +18,7 @@ language:
   - lt
 task_categories:
   - token-classification
-  - text2text-generation
+  - text-generation
 pretty_name: kirtis Lithuanian Accentuation & TTS Benchmarks
 tags:
   - lithuanian

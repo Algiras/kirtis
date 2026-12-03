@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>kirtis — Lithuanian Accentuation, Phonology &amp; IPA</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --card: #131a22;
+      --border: #253040;
+      --text: #e6edf5;
+      --muted: #93a4b8;
+      --accent: #f4b400;
+      --ok: #34d399;
+      --bad: #f87171;
+      --warn: #fbbf24;
+      --btn-bg: #1e293b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px;
+      margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 14px;
+    }
+    h1 { margin: 0; font-size: 1.65rem; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 0.94rem; margin-top: 4px; }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      display: inline-block; padding: 5px 11px; border-radius: 999px; font-size: 0.82rem;
+      background: var(--card); border: 1px solid var(--border); color: var(--text); text-decoration: none;
+    }
+    .pill:hover { border-color: var(--accent); color: var(--accent); }
+    .status-bar {
+      padding: 8px 12px; border-radius: 8px; font-size: 0.88rem; margin-bottom: 16px;
+      background: var(--card); border: 1px solid var(--border); color: var(--warn);
+    }
+    .status-bar.ready { color: var(--ok); }
+    .status-bar.err { color: var(--bad); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card); color: var(--muted); cursor: pointer; font-weight: 600; font-size: 0.9rem;
+    }
+    .tab-btn.active { background: var(--accent); color: #0b0f14; border-color: var(--accent); }
+    .panel { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+    .panel.active { display: block; }
+    textarea, input, select {
+      width: 100%; background: #0d131a; color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 12px; font-size: 0.98rem; font-family: inherit;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0; }
+    button.primary {
+      background: var(--accent); color: #0b0f14; border: none; border-radius: 8px;
+      padding: 9px 16px; font-weight: 700; cursor: pointer; font-size: 0.92rem;
+    }
+    button.primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.chip {
+      background: var(--btn-bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 5px 10px; font-size: 0.82rem; cursor: pointer;
+    }
+    button.chip:hover { border-color: var(--accent); }
+    .out-box {
+      background: #0d131a; border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px; margin-top: 10px; font-size: 1.02rem; white-space: pre-wrap; word-break: break-word;
+    }
+    .label { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 7px 9px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; background: #0f151d; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85em; }
+    .pass { color: var(--ok); font-weight: 700; }
+    .fail { color: var(--bad); font-weight: 700; }
+    .note { color: var(--muted); font-size: 0.85rem; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>🇱🇹 <code>kirtis</code> — Lithuanian Accentuation, Phonology &amp; IPA</h1>
+        <div class="sub">Live pure-Python <code>kirtis</code> running client-side via WebAssembly (Pyodide) + v0.1.0 benchmark suite</div>
+      </div>
+      <div class="links">
+        <a class="pill" href="https://github.com/Algiras/kirtis" target="_blank" rel="noopener">GitHub: Algiras/kirtis</a>
+        <a class="pill" href="https://huggingface.co/datasets/Algimantas/kirtis-benchmarks" target="_blank" rel="noopener">🤗 Benchmarks Dataset</a>
+      </div>
+    </header>
+
+    <div id="py-status" class="status-bar">Loading Pyodide &amp; kirtis WebAssembly core (~2s)…</div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tab-accent">1. Phonology, Accent &amp; IPA</button>
+      <button class="tab-btn" data-tab="tab-validate">2. VLKK Validator</button>
+      <button class="tab-btn" data-tab="tab-tts">3. Homographs &amp; TTS Watchlist</button>
+      <button class="tab-btn" data-tab="tab-bench">4. Benchmarks &amp; Full Neural CLI</button>
+    </div>
+
+    <section id="tab-accent" class="panel active">
+      <textarea id="acc-input" rows="3">Trečias namo aukštas švietė šiltai, kai grįžome namo.</textarea>
+      <div class="row">
+        <button id="acc-run" class="primary" disabled>Run Pure-Python Phonology + IPA</button>
+        <label style="display:flex;align-items:center;gap:6px;font-size:0.9rem;cursor:pointer;">
+          <input id="acc-narrow" type="checkbox" style="width:auto;" /> Narrow IPA (tone contours &amp; final devoicing)
+        </label>
+      </div>
+      <div class="row">
+        <button class="chip ex-acc" data-text="Trečias namo aukštas švietė šiltai, kai grįžome namo.">Homograph minimal pair (namo / aukštas)</button>
+        <button class="chip ex-acc" data-text="Šios kalbos žodynas yra turtingas, o visos kalbos skamba švelniai.">kalbõs vs kal̃bos</button>
+        <button class="chip ex-acc" data-text="LIETUVOS RESPUBLIKOS SEIMAS PRIĖMĖ ĮSTATYMĄ.">ALL-CAPS headline</button>
+        <button class="chip ex-acc" data-text="Lopšelis-darželis kviečia rašyti info@mokykla.lt arba https://lrt.lt!">Compound + Email + URL</button>
+        <button class="chip ex-acc" data-text="Lenkiškai sakoma: Cześć świecie! O lietuviškai: Labas pasauli!">Mixed Polish + Lithuanian</button>
+      </div>
+      <div class="label">Accented Text (pure-Python lexicon heuristic mode)</div>
+      <div id="acc-out" class="out-box"></div>
+      <div class="label">IPA Transcription</div>
+      <div id="ipa-out" class="out-box"></div>
+      <div class="label">Token Breakdown</div>
+      <div id="tok-table-wrap" style="overflow-x:auto;"></div>
+      <p class="note">Note: This browser sandbox runs zero-dependency <code>kirtis</code> (phonology, syllabification, G2P-IPA, validation, heuristic accentuation). For the <code>99.47%</code> contextual dual-neural + 328k SQLite ensemble and Wav2Vec2 CTC audio verification, install <code>pip install "kirtis[neural,audio]"</code>.</p>
+    </section>
+
+    <section id="tab-validate" class="panel">
+      <textarea id="val-input" rows="3">Lãbas, rýtas! lopšẽlis-daržẽlis Cześć świecie! pĺytų ũžti nãmàs</textarea>
+      <div class="row">
+        <button id="val-run" class="primary" disabled>Validate VLKK Stress Legality</button>
+        <button class="chip ex-val" data-text="plỹtų nùšvietė rañkos Lietuvà pir̃kioje">All legal</button>
+        <button class="chip ex-val" data-text="pĺytų ū̀kis ũžti nãmàs">All illegal</button>
+        <button class="chip ex-val" data-text="lopšẽlis-daržẽlis Cześć świecie!">Hyphen compound + Polish</button>
+      </div>
+      <div id="val-status" class="out-box"></div>
+      <div id="val-table-wrap" style="overflow-x:auto;"></div>
+    </section>
+
+    <section id="tab-tts" class="panel">
+      <textarea id="tts-input" rows="4">Senos kalbos garsai skambėjo tyliai.
+Ilgos ir gražios kalbos tęsėsi iki vidurnakčio.
+Trečias namo aukštas švietė šiltai, kai grįžome namo.</textarea>
+      <div class="row">
+        <select id="tts-lang" style="width:auto;">
+          <option value="lt">Lithuanian guide (lt)</option>
+          <option value="en">English guide (en)</option>
+        </select>
+        <button id="tts-run" class="primary" disabled>Generate Adversarial TTS Watchlist</button>
+      </div>
+      <div class="label">Contrastive Stress Watchlist &amp; Plain-Letter Vowel Hints</div>
+      <div id="tts-guide" class="out-box"></div>
+      <div class="label">Curated Context-Sensitive Homograph Paradigms</div>
+      <div id="homograph-wrap" style="overflow-x:auto;"></div>
+    </section>
+
+    <section id="tab-bench" class="panel">
+      <h3>Verified Benchmarks (<code>kirtis</code> v0.1.0, 500-sentence deduplicated zero-leakage slice)</h3>
+      <table>
+        <thead>
+          <tr><th>System</th><th>Suite 1 (Curated 204 tok)</th><th>Suite 2 Token Exact (492 sents)</th><th>Whole Sentence</th><th>Homographs</th><th>OOV</th><th>ECE</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Lexicon-Only (328k SQLite, 0 ML)</td><td>92.65%</td><td>97.19%</td><td>78.25%</td><td>88.17%</td><td>52.03%</td><td>0.0508</td></tr>
+          <tr><td>LitLat-BERT ONNX</td><td>94.12%</td><td>90.06%</td><td>41.67%</td><td>83.53%</td><td>74.32%</td><td>0.0700</td></tr>
+          <tr><td>Banano-kirtis-v2</td><td>99.51%</td><td>97.81%</td><td>82.11%</td><td>99.30%</td><td>91.89%</td><td>0.0202</td></tr>
+          <tr><td><b><code>kirtis</code> Ensemble</b></td><td class="pass">100.00% (15/15 sents)</td><td class="pass">99.47%</td><td class="pass">95.12%</td><td>98.84%</td><td class="pass">92.57%</td><td class="pass">0.0053</td></tr>
+        </tbody>
+      </table>
+      <div class="label">Install &amp; CLI</div>
+      <pre class="out-box">pip install "kirtis[neural,audio]"
+kirtis corpus-build --download
+kirtis accent "Trečias namo aukštas švietė šiltai, kai grįžome namo."
+kirtis verify --audio clip.wav --text "Senos kalbos garsai skambėjo tyliai." --html report.html
+kirtis serve --mode auto</pre>
+      <p class="note">Full neural + Gradio UI server source is also available in <code>space/app.py</code> inside <a style="color:var(--accent);" href="https://github.com/Algiras/kirtis" target="_blank" rel="noopener">Algiras/kirtis</a>.</p>
+    </section>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+  <script>
+    let pyodide = null;
+
+    function clearEl(el) {
+      while (el.firstChild) el.removeChild(el.firstChild);
+    }
+
+    function makeTable(headers, rows) {
+      const tbl = document.createElement("table");
+      const thead = document.createElement("thead");
+      const trh = document.createElement("tr");
+      headers.forEach(h => {
+        const th = document.createElement("th");
+        th.textContent = h;
+        trh.appendChild(th);
+      });
+      thead.appendChild(trh);
+      tbl.appendChild(thead);
+      const tbody = document.createElement("tbody");
+      rows.forEach(r => {
+        const tr = document.createElement("tr");
+        r.forEach((cell, idx) => {
+          const td = document.createElement("td");
+          if (cell && typeof cell === "object" && cell.htmlClass) {
+            td.className = cell.htmlClass;
+            td.textContent = cell.text;
+          } else {
+            td.textContent = String(cell ?? "");
+          }
+          if (idx === 1 || idx === 4) td.style.fontWeight = "600";
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      tbl.appendChild(tbody);
+      return tbl;
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    async function initPyodideAndKirtis() {
+      const status = document.getElementById("py-status");
+      try {
+        pyodide = await loadPyodide();
+        const resp = await fetch("./kirtis-0.1.0-py3-none-any.whl");
+        if (!resp.ok) throw new Error("Failed to fetch wheel: " + resp.status);
+        const buf = new Uint8Array(await resp.arrayBuffer());
+        pyodide.FS.writeFile("/tmp/kirtis.whl", buf);
+        await pyodide.runPythonAsync(`
+import json, re, sys, zipfile
+with zipfile.ZipFile("/tmp/kirtis.whl") as zf:
+    zf.extractall("/tmp/kirtis_pkg")
+if "/tmp/kirtis_pkg" not in sys.path:
+    sys.path.insert(0, "/tmp/kirtis_pkg")
+
+from kirtis import KirtisEngine, syllabify, syllable_caps_cue, text_to_ipa, validate_kirtis, valid_stress_cells
+from kirtis.morphology import HOMOGRAPH_PARADIGMS
+from kirtis.phonology import SENT_SPLIT_RE
+
+ENGINE = KirtisEngine(mode="lexicon")
+
+def js_accent(text, narrow):
+    res = ENGINE.accentuate(text)
+    ipa = text_to_ipa(res.text, narrow=bool(narrow))
+    rows = [
+        [t.word, t.kirtis, "·".join(t.syllables), syllable_caps_cue(t.kirtis), t.tts_hint, f"/{t.ipa}/", t.source]
+        for t in res.tokens
+    ]
+    return json.dumps({"accented": res.text, "ipa": ipa, "rows": rows}, ensure_ascii=False)
+
+def js_validate(text):
+    issues = validate_kirtis(text)
+    tok_rows = []
+    for m in re.finditer(r"[^\\s]+", text.strip()):
+        tok = m.group(0).strip(".,!?;:„“\\"'()[]{}«»—–")
+        if not tok:
+            continue
+        tok_issues = validate_kirtis(tok)
+        st = "FAIL (" + "; ".join(i.code for i in tok_issues) + ")" if tok_issues else "PASS"
+        tok_rows.append([
+            tok,
+            "-".join(syllabify(tok)),
+            "/" + text_to_ipa(tok) + "/",
+            len(valid_stress_cells(tok)),
+            st,
+        ])
+    return json.dumps({
+        "ok": len(issues) == 0,
+        "issues": [{"word": i.word, "code": i.code, "message": i.message} for i in issues],
+        "rows": tok_rows,
+    }, ensure_ascii=False)
+
+def js_adversarial(text, lang):
+    sents = [s.strip() for line in text.splitlines() for s in SENT_SPLIT_RE.split(line.strip()) if s.strip()]
+    if not sents:
+        sents = [text.strip()]
+    plan = ENGINE.build_adversarial_audit(sents, language=lang)
+    return json.dumps({"guide": plan.adversarial_guide}, ensure_ascii=False)
+
+def js_homographs():
+    rows = []
+    for w, cands in list(sorted(HOMOGRAPH_PARADIGMS.items()))[:25]:
+        rows.append([w, " | ".join(f"{c.form} ({c.meaning})" for c in cands)])
+    return json.dumps(rows, ensure_ascii=False)
+`);
+        status.textContent = "Ready — pure-Python kirtis v0.1.0 loaded in browser WebAssembly.";
+        status.classList.add("ready");
+        document.querySelectorAll("button.primary").forEach(b => b.disabled = false);
+        runAccent();
+        runValidate();
+        runAdversarial();
+        renderHomographs();
+      } catch (err) {
+        status.textContent = "Failed to initialize WebAssembly runtime: " + err;
+        status.classList.add("err");
+      }
+    }
+
+    function runAccent() {
+      if (!pyodide) return;
+      const text = document.getElementById("acc-input").value;
+      const narrow = document.getElementById("acc-narrow").checked;
+      pyodide.globals.set("_arg_text", text);
+      pyodide.globals.set("_arg_narrow", narrow);
+      const data = JSON.parse(pyodide.runPython("js_accent(_arg_text, _arg_narrow)"));
+      document.getElementById("acc-out").textContent = data.accented;
+      document.getElementById("ipa-out").textContent = data.ipa;
+      const wrap = document.getElementById("tok-table-wrap");
+      clearEl(wrap);
+      wrap.appendChild(makeTable(["Word", "Kirtis", "Syllables", "CAPS Cue", "TTS Hint", "IPA", "Source"], data.rows));
+    }
+
+    function runValidate() {
+      if (!pyodide) return;
+      const text = document.getElementById("val-input").value;
+      pyodide.globals.set("_val_text", text);
+      const data = JSON.parse(pyodide.runPython("js_validate(_val_text)"));
+      const box = document.getElementById("val-status");
+      box.textContent = data.ok
+        ? "PASS — All stress marks satisfy VLKK phonological legality rules."
+        : "FAIL (" + data.issues.length + " issue(s)): " + data.issues.map(i => i.word + " [" + i.code + "]: " + i.message).join(" | ");
+      box.className = "out-box " + (data.ok ? "pass" : "fail");
+      const wrap = document.getElementById("val-table-wrap");
+      clearEl(wrap);
+      const rows = data.rows.map(r => [r[0], r[1], r[2], r[3], { text: r[4], htmlClass: r[4].startsWith("PASS") ? "pass" : "fail" }]);
+      wrap.appendChild(makeTable(["Token", "Syllables", "IPA", "Legal Cells", "Status"], rows));
+    }
+
+    function runAdversarial() {
+      if (!pyodide) return;
+      pyodide.globals.set("_tts_text", document.getElementById("tts-input").value);
+      pyodide.globals.set("_tts_lang", document.getElementById("tts-lang").value);
+      const data = JSON.parse(pyodide.runPython("js_adversarial(_tts_text, _tts_lang)"));
+      document.getElementById("tts-guide").textContent = data.guide || "(No contrastive stress traps detected in input.)";
+    }
+
+    function renderHomographs() {
+      if (!pyodide) return;
+      const rows = JSON.parse(pyodide.runPython("js_homographs()"));
+      const wrap = document.getElementById("homograph-wrap");
+      clearEl(wrap);
+      wrap.appendChild(makeTable(["Word", "Paradigm Contrast Forms & Meanings"], rows));
+    }
+
+    document.getElementById("acc-run").addEventListener("click", runAccent);
+    document.getElementById("acc-narrow").addEventListener("change", runAccent);
+    document.getElementById("val-run").addEventListener("click", runValidate);
+    document.getElementById("tts-run").addEventListener("click", runAdversarial);
+
+    document.querySelectorAll(".ex-acc").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("acc-input").value = btn.dataset.text;
+        runAccent();
+      });
+    });
+    document.querySelectorAll(".ex-val").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("val-input").value = btn.dataset.text;
+        runValidate();
+      });
+    });
+
+    initPyodideAndKirtis();
+  </script>
+</body>
+</html>

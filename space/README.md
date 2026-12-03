@@ -1,6 +1,6 @@
 ---
 title: kirtis — Lithuanian Accentuation & Audio Stress QA
-emoji: 🇱🇹
+emoji: ⚡
 colorFrom: yellow
 colorTo: green
 sdk: gradio
@@ -8,7 +8,7 @@ sdk_version: 5.20.0
 app_file: app.py
 pinned: false
 license: mit
-short_description: SOTA Lithuanian accentuation (99.47%), IPA, morphology, and audio stress QA
+short_description: Lithuanian accentuation (99.47%), IPA & audio stress QA
 ---
 
 # `kirtis` — SOTA Lithuanian Accentuation (*kirčiavimas*) & Audio Stress QA
