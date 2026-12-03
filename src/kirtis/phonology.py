@@ -150,10 +150,55 @@ TOKEN_RE = re.compile(
 )
 WORD_TOKEN_RE = re.compile(r"[^\W\d_]+", re.UNICODE)
 SENT_SPLIT_RE = re.compile(r"(?<=[.!?…])\s+")
+_SENT_BOUNDARY_RE = re.compile(r"([.!?…]+)(\s+)")
+# Lithuanian abbreviations whose trailing period does not end a sentence (casefolded, no dot).
+LT_ABBREVIATIONS = frozenset(
+    {
+        "akad", "al", "amž", "angl", "apyl", "apskr", "aut", "dir", "doc", "dr", "egz", "el",
+        "gerb", "gyd", "gr", "inž", "jaun", "kab", "kt", "kun", "leid", "lenk", "liet", "lot",
+        "mėn", "min", "mln", "mlrd", "mob", "mokyt", "mstl", "nr", "pan", "pavad", "pirm", "pl",
+        "plg", "pr", "pranc", "proc", "prof", "psl", "pvz", "raj", "red", "rus", "sav", "sek",
+        "st", "str", "stud", "sud", "šnek", "šv", "tarm", "tel", "tūkst", "vad", "val", "vert",
+        "vnt", "vok", "vyr", "vyresn", "vysk", "žr",
+    }
+)  # fmt: skip
 URL_OR_EMAIL_RE = re.compile(
     r"(?:https?://|www\.)\S+|\b[\w.+-]+@[\w-]+\.[\w.-]+\b",
     re.IGNORECASE,
 )
+
+
+def split_sentence_spans(text: str) -> list[tuple[int, int]]:
+    """Return `(start, end)` spans of the sentences in `text`, without the whitespace between them.
+
+    A period does not end a sentence after a single-letter initial (`A. Kubilius`), after a known
+    abbreviation (`pvz.`, `ir kt.`, `2004 m.`), or when the next word starts in lower case, so the
+    context models see the whole sentence instead of a fragment cut at an abbreviation.
+    """
+    spans: list[tuple[int, int]] = []
+    start = 0
+    for m in _SENT_BOUNDARY_RE.finditer(text):
+        if m.group(1) == ".":
+            dot = m.start(1)
+            w0 = dot
+            while w0 > 0 and text[w0 - 1].isalpha():
+                w0 -= 1
+            prev = text[w0:dot]
+            nxt = text[m.end() : m.end() + 1]
+            if len(prev) == 1 or prev.casefold() in LT_ABBREVIATIONS or nxt.islower():
+                continue
+        if m.end(1) > start:
+            spans.append((start, m.end(1)))
+        start = m.end()
+    if start < len(text):
+        spans.append((start, len(text)))
+    return spans
+
+
+def split_sentences(text: str) -> list[str]:
+    """Split `text` into sentences, keeping initials and abbreviations inside their sentence."""
+    stripped = text.strip()
+    return [stripped[a:b] for a, b in split_sentence_spans(stripped)]
 
 
 def normalize_kirtis(text: str) -> str:

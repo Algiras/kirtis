@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "kirtis"
 version = "0.1.0"
-description = "SOTA Lithuanian accentuation (kirčiavimas), phonology, morphology, G2P-IPA, and text-to-audio stress verification toolkit."
+description = "Lithuanian accentuation (kirčiavimas), phonology, morphology, G2P-IPA, and text-to-audio stress verification toolkit."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"

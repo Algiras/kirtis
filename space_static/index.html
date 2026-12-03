@@ -125,7 +125,7 @@
       <div id="ipa-out" class="out-box"></div>
       <div class="label">Token Breakdown</div>
       <div id="tok-table-wrap" style="overflow-x:auto;"></div>
-      <p class="note">Note: This browser sandbox runs zero-dependency <code>kirtis</code> (phonology, syllabification, G2P-IPA, validation, heuristic accentuation). For the <code>99.47%</code> contextual dual-neural + 328k SQLite ensemble and Wav2Vec2 CTC audio verification, install <code>pip install "kirtis[neural,audio]"</code>.</p>
+      <p class="note">Note: This browser sandbox runs zero-dependency <code>kirtis</code> (phonology, syllabification, G2P-IPA, validation, heuristic accentuation). For the contextual dual-neural + 328k SQLite ensemble (measured results in the Benchmarks tab) and Wav2Vec2 CTC audio alignment, install <code>pip install "kirtis[neural,audio]"</code>.</p>
     </section>
 
     <section id="tab-validate" class="panel">
@@ -158,18 +158,22 @@ Trečias namo aukštas švietė šiltai, kai grįžome namo.</textarea>
     </section>
 
     <section id="tab-bench" class="panel">
-      <h3>Verified Benchmarks (<code>kirtis</code> v0.1.0, 500-sentence deduplicated zero-leakage slice)</h3>
+      <h3>Measured results (7,138 sentences / 80,222 tokens of parliamentary transcripts)</h3>
+      <p class="note">Token and sentence columns are <b>agreement with the corpus's automatic stress marks</b> (<code>meldynamics/lt-stressed-corpus</code>, rows &ge; 100,000), with Wilson 95% intervals. They are not accuracy against human-verified stress: the reference was produced by an automatic tool, the text is one genre, and the neural backbones were largely trained on it. Breakdowns and caveats are in the <a style="color:var(--accent);" href="https://github.com/Algiras/kirtis#benchmarks" target="_blank" rel="noopener">README</a>.</p>
       <table>
         <thead>
-          <tr><th>System</th><th>Suite 1 (Curated 204 tok)</th><th>Suite 2 Token Exact (492 sents)</th><th>Whole Sentence</th><th>Homographs</th><th>OOV</th><th>ECE</th></tr>
+          <tr><th>System</th><th>Token agreement</th><th>95% CI</th><th>Whole sentences</th><th>95% CI</th><th>Homographs</th><th>Not in lexicon</th><th>ECE</th></tr>
         </thead>
         <tbody>
-          <tr><td>Lexicon-Only (328k SQLite, 0 ML)</td><td>92.65%</td><td>97.19%</td><td>78.25%</td><td>88.17%</td><td>52.03%</td><td>0.0508</td></tr>
-          <tr><td>LitLat-BERT ONNX</td><td>94.12%</td><td>90.06%</td><td>41.67%</td><td>83.53%</td><td>74.32%</td><td>0.0700</td></tr>
-          <tr><td>Banano-kirtis-v2</td><td>99.51%</td><td>97.81%</td><td>82.11%</td><td>99.30%</td><td>91.89%</td><td>0.0202</td></tr>
-          <tr><td><b><code>kirtis</code> Ensemble</b></td><td class="pass">100.00% (15/15 sents)</td><td class="pass">99.47%</td><td class="pass">95.12%</td><td>98.84%</td><td class="pass">92.57%</td><td class="pass">0.0053</td></tr>
+          <tr><td>Lexicon-Only (328k SQLite, 0 ML)</td><td>97.30%</td><td>97.19–97.41</td><td>75.74%</td><td>74.73–76.72</td><td>88.71%</td><td>51.92%</td><td>0.0514</td></tr>
+          <tr><td>LitLat-BERT ONNX</td><td>89.49%</td><td>89.27–89.70</td><td>36.55%</td><td>35.44–37.67</td><td>85.85%</td><td>73.56%</td><td>0.0701</td></tr>
+          <tr><td>Banano-kirtis-v2</td><td>98.01%</td><td>97.91–98.11</td><td>80.41%</td><td>79.48–81.32</td><td>99.55%</td><td>93.12%</td><td>0.0169</td></tr>
+          <tr><td>kirtis-v1 (standalone)</td><td>99.61%</td><td>99.56–99.65</td><td>95.83%</td><td>95.34–96.27</td><td>99.62%</td><td>93.36%</td><td>0.0020</td></tr>
+          <tr><td><b><code>kirtis</code> Ensemble (default)</b></td><td>99.58%</td><td>99.53–99.62</td><td>95.46%</td><td>94.95–95.92</td><td>99.43%</td><td>93.56%</td><td>0.0061</td></tr>
+          <tr><td><b><code>kirtis</code> Ensemble (kirtis-v1 backbone)</b></td><td>99.66%</td><td>99.62–99.70</td><td>96.27%</td><td>95.81–96.69</td><td>99.44%</td><td>93.72%</td><td>0.0045</td></tr>
         </tbody>
       </table>
+      <p class="note">Curated regression suites (small, and written alongside the rules they test): default ensemble 204/204 tokens and 13/13 minimal pairs in Suite 1, 29/29 contrast pairs in Suite 5, 59/61 hard tokens in Suite 6. Audio stress detection has no measured accuracy yet.</p>
       <div class="label">Install &amp; CLI</div>
       <pre class="out-box">pip install "kirtis[neural,audio]"
 kirtis corpus-build --download

@@ -1,4 +1,4 @@
-"""Main SOTA Lithuanian accentuation engine (`KirtisEngine`) and log-linear distribution fusion."""
+"""Main Lithuanian accentuation engine (`KirtisEngine`) and log-linear distribution fusion."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ import json
 import math
 import sys
 import time
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -26,7 +27,6 @@ from .phonology import (
     KNOWN_ACRONYMS,
     LT_DIACRITIC_CHARS,
     MARK_TO_ACC,
-    SENT_SPLIT_RE,
     TOKEN_RE,
     URL_OR_EMAIL_RE,
     apply_stress,
@@ -34,6 +34,7 @@ from .phonology import (
     match_case,
     normalize_kirtis,
     should_skip_stress,
+    split_sentence_spans,
     stress_of,
     strip_kirtis,
     syllabify,
@@ -43,6 +44,74 @@ from .phonology import (
     word_key,
     word_to_ipa,
 )
+
+
+@dataclass(frozen=True)
+class FusionProfile:
+    """Every constant of the fusion step, so a profile is plain data that can be measured and swapped.
+
+    `primary` is the XLM-R syllable/accent model, `secondary` is LitLat's character head.
+    The morphology paths (`curated`, `sqlite`, `oov`) add `w * log(p)` for the cells they support.
+    """
+
+    name: str
+    w_primary: float = 0.52
+    w_secondary: float = 0.48
+    # Lexicon agreement bonuses for unambiguous lexicon words
+    w_dict: float = 0.35
+    dict_disagree_bonus: float = 1.4
+    dict_low_neural_bonus: float = 3.5
+    # Bonus for lexicon-attested cells when the primary picks an unattested one below this confidence
+    w_lex_support: float = 0.0
+    lex_support_max_primary: float = 0.96
+    # Curated HOMOGRAPH_PARADIGMS scored with LitLat's morphological tags
+    w_morph_curated: float = 2.4
+    # Lexicon homograph variants scored with LitLat's morphological tags
+    w_morph_sqlite: float = 1.8
+    sqlite_min_top: float = 0.68
+    sqlite_max_primary: float | None = None  # None: consult regardless of primary confidence
+    sqlite_when_primary_unattested: bool = False
+    # Productive passive-participle rule for words missing from the lexicon
+    w_morph_oov: float = 1.6
+    oov_max_primary: float | None = None
+    oov_min_pos_conf: float = 0.0
+
+
+# Constants of the 0.1.0 release. Kept only so earlier benchmark tables can be reproduced.
+BANANO_PROFILE = FusionProfile(name="banano")
+# Trusts the primary model far more than LitLat and gates the morphology overrides.
+KIRTIS_PROFILE = FusionProfile(
+    name="kirtis",
+    w_primary=0.88,
+    w_secondary=0.12,
+    w_dict=0.15,
+    dict_disagree_bonus=0.25,
+    dict_low_neural_bonus=1.8,
+    w_lex_support=3.2,
+    lex_support_max_primary=0.96,
+    w_morph_sqlite=1.6,
+    sqlite_min_top=0.72,
+    sqlite_max_primary=0.94,
+    sqlite_when_primary_unattested=True,
+    w_morph_oov=1.4,
+    oov_max_primary=0.92,
+    oov_min_pos_conf=0.85,
+)
+# Default for every backbone: the `kirtis` weights with the passive-participle rule left ungated.
+# Chosen on corpus documents ste-001-doc1/doc2 and the curated suites, then checked on the other
+# tail documents (see the README benchmark section for the numbers).
+DEFAULT_PROFILE = replace(
+    KIRTIS_PROFILE,
+    name="default",
+    w_morph_oov=1.6,
+    oov_max_primary=None,
+    oov_min_pos_conf=0.0,
+)
+FUSION_PROFILES: dict[str, FusionProfile] = {
+    "default": DEFAULT_PROFILE,
+    "banano": BANANO_PROFILE,
+    "kirtis": KIRTIS_PROFILE,
+}
 
 
 def _softmax_list(scores: list[float]) -> list[float]:
@@ -65,6 +134,11 @@ def fuse_stress_distributions(
     w_secondary: float = 0.48,
     w_morph: float = 2.4,
     w_dict: float = 0.35,
+    lex_cells: set[tuple[int, str]] | None = None,
+    w_lex_support: float = 0.0,
+    lex_support_max_primary: float = 0.96,
+    dict_disagree_bonus: float = 1.4,
+    dict_low_neural_bonus: float = 3.5,
 ) -> tuple[tuple[int, str] | None, float, bool, list[tuple[tuple[int, str], float]]]:
     """Log-linear fusion strictly over phonologically valid Lithuanian stress cells.
 
@@ -75,8 +149,16 @@ def fuse_stress_distributions(
         return None, 0.0, False, []
 
     p_top = max(primary_probs.items(), key=lambda x: x[1])[0] if primary_probs else None
+    p_max = max(primary_probs.values()) if primary_probs else 0.0
     s_top = max(secondary_probs.items(), key=lambda x: x[1])[0] if secondary_probs else None
     agreed = p_top is not None and p_top == s_top
+    apply_lex_support = bool(
+        lex_cells
+        and w_lex_support > 0.0
+        and not morph_probs
+        and p_top not in lex_cells
+        and p_max < lex_support_max_primary
+    )
 
     eps = 1e-5
     scores: list[float] = []
@@ -87,17 +169,19 @@ def fuse_stress_distributions(
         if morph_probs:
             pm = morph_probs.get(cell, 0.0)
             sc += w_morph * math.log(max(pm, eps))
+        if apply_lex_support and lex_cells and cell in lex_cells:
+            sc += w_lex_support
         if dict_cell is not None and cell == dict_cell and not morph_probs:
             max_neural = max(
-                max(primary_probs.values()) if primary_probs else 0.0,
+                p_max,
                 max(secondary_probs.values()) if secondary_probs else 0.0,
             )
             if agreed:
                 bonus = w_dict
             elif max_neural < 0.65:
-                bonus = 3.5
+                bonus = dict_low_neural_bonus
             else:
-                bonus = 1.4
+                bonus = dict_disagree_bonus
             sc += bonus
         scores.append(sc)
 
@@ -200,12 +284,21 @@ class KirtisEngine:
         mode: str = "auto",  # "auto" | "ensemble" | "lexicon"
         lexicon_db: str | Path | None = None,
         user_lexicon: dict[str, Any] | str | Path | None = None,
+        banano_model: str | None = None,
+        fusion_profile: str | FusionProfile = "auto",  # "auto" | "default" | "banano" | "kirtis" | FusionProfile
         device: str | None = None,
         lazy: bool = True,
     ) -> None:
         if mode not in ("auto", "ensemble", "lexicon"):
             raise ValueError(f"Unsupported mode {mode!r}; expected 'auto', 'ensemble', or 'lexicon'.")
+        if not isinstance(fusion_profile, FusionProfile) and fusion_profile not in ("auto", *FUSION_PROFILES):
+            raise ValueError(
+                f"Unsupported fusion_profile {fusion_profile!r}; expected 'auto', 'default', 'banano', "
+                "'kirtis', or a FusionProfile."
+            )
         self.mode = mode
+        self.banano_model = banano_model
+        self.fusion_profile = fusion_profile
         self.device = device
         self.morph_lexicon = MorphLexicon(lexicon_db)
         self.user_lexicon = UserLexicon(user_lexicon)
@@ -215,6 +308,16 @@ class KirtisEngine:
         self._resolved_mode: str | None = None
         if not lazy:
             self._ensure_backends()
+
+    def _effective_fusion_profile(self) -> str:
+        return self._profile().name
+
+    def _profile(self) -> FusionProfile:
+        if isinstance(self.fusion_profile, FusionProfile):
+            return self.fusion_profile
+        if self.fusion_profile != "auto":
+            return FUSION_PROFILES[self.fusion_profile]
+        return DEFAULT_PROFILE
 
     @property
     def active_mode(self) -> str:
@@ -236,7 +339,7 @@ class KirtisEngine:
         if self._litlat is None:
             self._litlat = LitLatOnnxBackend()
         if self._banano is None:
-            self._banano = BananoBackend(device=self.device)
+            self._banano = BananoBackend(model_id=self.banano_model, device=self.device)
         self._resolved_mode = "ensemble"
 
     def accentuate(
@@ -250,8 +353,9 @@ class KirtisEngine:
         self._ensure_backends()
         t0 = time.perf_counter()
         clean_input = strip_kirtis(text)
-        sentences = [s for s in SENT_SPLIT_RE.split(clean_input.strip()) if s]
-        if not sentences:
+        stripped_input = clean_input.strip()
+        sentence_spans = split_sentence_spans(stripped_input)
+        if not sentence_spans:
             return AccentResult(
                 original=text,
                 text=clean_input,
@@ -259,12 +363,18 @@ class KirtisEngine:
                 stats={"mode": self.active_mode, "latency_ms": 0.0, "word_count": 0},
             )
 
-        rebuilt_sentences: list[str] = []
+        rebuilt_parts: list[str] = []
+        prev_span_end = 0
         token_records: list[TokenStress] = []
         use_ensemble = self._resolved_mode == "ensemble"
+        profile = self._profile()
         parsed_labels = self._litlat.parsed_labels if self._litlat is not None else []
 
-        for sent in sentences:
+        for span_start, span_end in sentence_spans:
+            sent = stripped_input[span_start:span_end]
+            # Keep the original whitespace between sentences (line breaks, paragraph gaps)
+            rebuilt_parts.append(stripped_input[prev_span_end:span_start])
+            prev_span_end = span_end
             matches = list(TOKEN_RE.finditer(sent))
             tokens = [m.group(0) for m in matches]
             protected_spans = [sp.span() for sp in URL_OR_EMAIL_RE.finditer(sent)]
@@ -424,11 +534,22 @@ class KirtisEngine:
                 morph_lemma: str | None = None
                 morph_source: str | None = None
 
+                primary_probs = b_res["stress_probs"]
+                primary_max = max(primary_probs.values()) if primary_probs else 0.0
+                primary_top = max(primary_probs.items(), key=lambda x: x[1])[0] if primary_probs else None
+
+                lex_cells: set[tuple[int, str]] = set()
+                if morph_entry:
+                    for var in morph_entry.get("variants") or []:
+                        vst = stress_of(str(var.get("form") or ""))
+                        if vst and valid_stress_cell(clean, vst[0], vst[1]):
+                            lex_cells.add(vst)
+
                 if use_ensemble and parsed_labels:
                     morph_probs, morph_variants, morph_top = resolve_homograph_by_morph(
                         clean, parsed_labels, l_res["pos_probs"]
                     )
-                    morph_weight = 2.4
+                    morph_weight = profile.w_morph_curated
                     if morph_probs:
                         morph_source = "curated_morph"
                     elif morph_entry and morph_entry["is_homograph"] and has_distinguishable_morph(morph_entry["variants"]):
@@ -437,18 +558,32 @@ class KirtisEngine:
                         )
                         morph_variants = m_vars
                         morph_lemma = m_lem
-                        if m_cells and m_top >= 0.68:
+                        allow_sq = (
+                            profile.sqlite_max_primary is None
+                            or primary_max < profile.sqlite_max_primary
+                            or (
+                                profile.sqlite_when_primary_unattested
+                                and bool(lex_cells)
+                                and primary_top not in lex_cells
+                            )
+                        )
+                        if allow_sq and m_cells and m_top >= profile.sqlite_min_top:
                             morph_probs = m_cells
                             morph_top = m_top
-                            morph_weight = 1.8
+                            morph_weight = profile.w_morph_sqlite
                             morph_source = "sqlite_morph"
                     if not morph_probs:
-                        oov_cell = oov_morph_prior(clean, upos, feats, float(l_res.get("pos_conf", 0.0)))
-                        if oov_cell is not None:
-                            morph_probs = {oov_cell: 0.90}
-                            morph_top = 0.90
-                            morph_weight = 1.6
-                            morph_source = "oov_morph_rule"
+                        pos_conf = float(l_res.get("pos_conf", 0.0))
+                        allow_oov = pos_conf >= profile.oov_min_pos_conf and (
+                            profile.oov_max_primary is None or primary_max < profile.oov_max_primary
+                        )
+                        if allow_oov:
+                            oov_cell = oov_morph_prior(clean, upos, feats, pos_conf)
+                            if oov_cell is not None:
+                                morph_probs = {oov_cell: 0.90}
+                                morph_top = 0.90
+                                morph_weight = profile.w_morph_oov
+                                morph_source = "oov_morph_rule"
                 else:
                     morph_weight = 2.0
 
@@ -461,11 +596,19 @@ class KirtisEngine:
                 if use_ensemble:
                     best_cell, conf, agreed, ranked = fuse_stress_distributions(
                         clean,
-                        b_res["stress_probs"],
+                        primary_probs,
                         l_res["stress_probs"],
                         morph_probs=morph_probs or None,
                         dict_cell=dict_cell,
+                        w_primary=profile.w_primary,
+                        w_secondary=profile.w_secondary,
                         w_morph=morph_weight,
+                        w_dict=profile.w_dict,
+                        dict_disagree_bonus=profile.dict_disagree_bonus,
+                        dict_low_neural_bonus=profile.dict_low_neural_bonus,
+                        lex_cells=lex_cells or None,
+                        w_lex_support=profile.w_lex_support,
+                        lex_support_max_primary=profile.lex_support_max_primary,
                     )
                 else:
                     # Pure lexicon/heuristic distribution
@@ -550,7 +693,7 @@ class KirtisEngine:
                 )
 
             sent_out_parts.append(sent[last_end:])
-            rebuilt_sentences.append("".join(sent_out_parts))
+            rebuilt_parts.append("".join(sent_out_parts))
 
         if target_words:
             want = {word_key(w) for w in target_words}
@@ -561,7 +704,7 @@ class KirtisEngine:
         latency_ms = round((time.perf_counter() - t0) * 1000.0, 1)
         return AccentResult(
             original=text,
-            text=" ".join(rebuilt_sentences),
+            text="".join(rebuilt_parts),
             tokens=filtered,
             stats={
                 "mode": self._resolved_mode or self.active_mode,
@@ -628,5 +771,5 @@ def serve_stdio(engine: KirtisEngine) -> None:
             print(json.dumps({"id": req_id, "error": str(exc)}, ensure_ascii=False), flush=True)
 
 
-# Backwards-compatible alias
+# Deprecated alias kept so existing imports keep working; use `KirtisEngine`.
 SotaKirtisEngine = KirtisEngine

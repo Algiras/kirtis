@@ -111,3 +111,21 @@ def test_verify_audio_with_synthetic_wav_and_custom_judge(tmp_path: Path):
     assert res.passed is False
     assert res.alignment_method == "words_json"
     assert res.summary["mismatch"] == 1
+
+
+def test_gemini_judge_prompt_and_parser():
+    from kirtis.audio.judge import build_gemini_stress_prompt, parse_judge_json
+
+    prompt = build_gemini_stress_prompt("Trečias namo aukštas.", "aukštas -> aũkštas [auk-SHTAS]")
+    assert "Trečias namo aukštas." in prompt
+    assert "aũkštas" in prompt
+
+    fenced = '```json\n{"passed": false, "issues": [{"word": "aukštas", "expected": "aũkštas", "heard": "áukštas", "severity": "HIGH", "note": "wrong syllable"}]}\n```'
+    parsed = parse_judge_json(fenced)
+    assert parsed["passed"] is False
+    assert parsed["high_count"] == 1
+    assert parsed["issues"][0]["severity"] == "high"
+
+    bad = parse_judge_json("not valid json")
+    assert bad["passed"] is False
+    assert "parse_error" in bad
