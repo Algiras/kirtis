@@ -2,18 +2,28 @@
 
 from __future__ import annotations
 
+import concurrent.futures
 import io
 import json
+import sqlite3
+import struct
 import unicodedata
+import wave
 from contextlib import redirect_stdout
 from pathlib import Path
 
+import pytest
+
 from kirtis.audio.html_report import render_verify_html
+from kirtis.audio.verify import verify_audio
 from kirtis.engine import KirtisEngine, serve_stdio
-from kirtis.morphology import oov_morph_prior
+from kirtis.morphology import MorphLexicon, oov_morph_prior
 from kirtis.phonology import (
+    kirtis_to_tts_hint,
+    stress_of,
     strip_kirtis,
     syllabify,
+    syllable_caps_cue,
     text_to_ipa,
     validate_kirtis,
     word_to_ipa,
@@ -126,3 +136,123 @@ def test_fuzz_inputs_and_serve_stdio_resilience(monkeypatch, tmp_path: Path) -> 
     assert "error" in lines[1]
     assert lines[2]["id"] == 42
     assert strip_kirtis(lines[2]["text"]) == "Laba diena"
+
+
+def test_morph_lexicon_multithread_and_uri_hash_path(tmp_path: Path) -> None:
+    hash_dir = tmp_path / "dir#with#hash"
+    hash_dir.mkdir(parents=True)
+    db_path = hash_dir / "morph#1.sqlite"
+    conn = sqlite3.connect(str(db_path))
+    conn.execute("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+    conn.execute(
+        "CREATE TABLE words (word TEXT PRIMARY KEY, is_homograph INTEGER, total_count INTEGER, "
+        "default_form TEXT, default_lemma TEXT, variants_json TEXT)"
+    )
+    conn.execute(
+        "CREATE TABLE lemmas (lemma TEXT NOT NULL, upos TEXT NOT NULL, accent_class TEXT NOT NULL, "
+        "canonical_form TEXT NOT NULL, PRIMARY KEY (lemma, upos))"
+    )
+    variants = [{"form": "nãmas", "lemma": "namas", "count": 50, "sigs": [["NOUN", {"Case": "Nom"}, 50]]}]
+    conn.execute(
+        "INSERT INTO words VALUES (?, ?, ?, ?, ?, ?)",
+        ("namas", 0, 50, "nãmas", "namas", json.dumps(variants, ensure_ascii=False)),
+    )
+    conn.execute(
+        "INSERT INTO lemmas VALUES (?, ?, ?, ?)",
+        ("namas", "NOUN", "3", "nãmas"),
+    )
+    conn.commit()
+    conn.close()
+
+    with MorphLexicon(db_path) as lex:
+        def _worker(_: int) -> None:
+            for _ in range(50):
+                row = lex.lookup("namas")
+                assert row is not None and row["default_form"] == "nãmas"
+                par = lex.paradigm("namas")
+                assert par is not None and par["accent_classes"][0]["accent_class"] == "3"
+                assert lex.lookup("neegzistuoja") is None
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+            futs = [pool.submit(_worker, i) for i in range(8)]
+            for fut in futs:
+                fut.result()
+
+
+def test_all_caps_headline_and_acronyms_handled(tmp_path: Path) -> None:
+    engine = KirtisEngine(mode="lexicon", lexicon_db=tmp_path / "missing.sqlite")
+
+    headline = engine.accentuate("LIETUVOS RESPUBLIKOS SEIMAS")
+    assert all(t.kirtis.isupper() for t in headline.tokens)
+    assert all(stress_of(t.kirtis) is not None for t in headline.tokens)
+
+    surname = engine.accentuate("L. K. JASKELEVIČIUS.")
+    by_word = {t.word: t for t in surname.tokens}
+    assert by_word["L"].kirtis == "L"
+    assert by_word["K"].kirtis == "K"
+    assert by_word["JASKELEVIČIUS"].kirtis.isupper()
+    assert stress_of(by_word["JASKELEVIČIUS"].kirtis) is not None
+
+    mixed = engine.accentuate("LR, UAB, EUR, NATO, COVID-19 ir iPhone, ChatGPT, macOS veikia.")
+    mixed_by_word = {t.word: t.kirtis for t in mixed.tokens}
+    for tok in ("LR", "UAB", "EUR", "NATO", "COVID", "iPhone", "ChatGPT", "macOS"):
+        assert mixed_by_word[tok] == tok
+
+
+def test_validate_kirtis_sentence_compounds_and_foreign() -> None:
+    assert validate_kirtis("Lãbas, rýtas!") == []
+    assert validate_kirtis("lopšẽlis-daržẽlis") == []
+    assert validate_kirtis("Cześć świecie!") == []
+    assert validate_kirtis("Lãbas pĺytų.")[0].word == "pĺytų"
+    assert validate_kirtis("k\u0301elias")[0].code == "illegal_stress_cell"
+    assert validate_kirtis("pĺytų")[0].code == "illegal_stress_cell"
+
+
+def test_tts_hint_and_caps_cue_compounds_and_all_caps() -> None:
+    assert kirtis_to_tts_hint("lopšẽlis-daržẽlis") == "lopšeelis-daržeelis"
+    assert syllable_caps_cue("lopšẽlis-daržẽlis") == "lop-ŠE-lis-dar-ŽE-lis"
+    assert kirtis_to_tts_hint("LÃBAS") == "LAABAS"
+
+
+def test_word_to_ipa_skips_brands_and_acronyms_keeps_uppercase_lt() -> None:
+    assert word_to_ipa("iPhone") == "iPhone"
+    assert word_to_ipa("ChatGPT") == "ChatGPT"
+    assert word_to_ipa("COVID-19") == "COVID-19"
+    assert word_to_ipa("LIETUVA") == "lʲiə.tʊ.ʋa"
+
+
+def test_audio_verify_edge_cases(tmp_path: Path) -> None:
+    pytest.importorskip("numpy")
+    engine = KirtisEngine(mode="lexicon", lexicon_db=tmp_path / "missing.sqlite")
+
+    def _write_wav(name: str, samples: list[int], sr: int = 16000) -> Path:
+        p = tmp_path / name
+        with wave.open(str(p), "wb") as wf:
+            wf.setnchannels(1)
+            wf.setsampwidth(2)
+            wf.setframerate(sr)
+            wf.writeframes(struct.pack("<" + "h" * len(samples), *samples))
+        return p
+
+    zero_wav = _write_wav("zero.wav", [])
+    zero_rep = verify_audio("Labas rytas.", zero_wav, engine=engine, align_mode="energy")
+    assert zero_rep.passed is False
+
+    silent_wav = _write_wav("silent.wav", [0] * 16000)
+    silent_rep = verify_audio("Labas rytas.", silent_wav, engine=engine, align_mode="energy")
+    assert all(w.acoustic["acoustic_status"] == "silent" for w in silent_rep.words)
+    assert all(w.status == "suspicious" for w in silent_rep.words)
+
+    toned_wav = _write_wav("toned.wav", [12000 if (i // 20) % 2 == 0 else -12000 for i in range(16000)])
+    good_json = tmp_path / "good_words.json"
+    good_json.write_text(
+        json.dumps([{"word": "Labas", "start": 0.0, "end": 0.5}, {"word": "rytas", "start": 0.5, "end": 1.0}]),
+        encoding="utf-8",
+    )
+    good_rep = verify_audio("Labas rytas.", toned_wav, engine=engine, align_mode="words_json", words_json=good_json)
+    assert good_rep.alignment_method == "words_json"
+
+    bad_json = tmp_path / "bad_words.json"
+    bad_json.write_text('[{"word": "Labas", "start": 0.8, "end": 0.2}, {"word": "rytas", "start": NaN, "end": 1.0}]', encoding="utf-8")
+    fallback_rep = verify_audio("Labas rytas.", toned_wav, engine=engine, align_mode="words_json", words_json=bad_json)
+    assert fallback_rep.alignment_method == "voiced_energy"

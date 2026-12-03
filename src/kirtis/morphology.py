@@ -7,9 +7,10 @@ import json
 import math
 import os
 import sqlite3
+import threading
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from .phonology import (
     ACUTE,
@@ -429,12 +430,17 @@ def resolve_homograph_by_morph(
     return cell_probs, variants, max(norm_masses)
 
 
+_CACHE_MISS = object()
+
+
 class MorphLexicon:
     """Fast read-only SQLite store of full-language Lithuanian word paradigms & homographs."""
 
     def __init__(self, db_path: str | Path | None = None) -> None:
         self.db_path = resolve_lexicon_db(db_path)
-        self._conn: sqlite3.Connection | None = None
+        self._local = threading.local()
+        self._lock = threading.Lock()
+        self._conns: list[sqlite3.Connection] = []
         self._cache: dict[str, dict[str, Any] | None] = {}
 
     @property
@@ -442,27 +448,44 @@ class MorphLexicon:
         return self.db_path.is_file()
 
     def _ensure_conn(self) -> sqlite3.Connection | None:
-        if self._conn is not None:
-            return self._conn
+        conn: sqlite3.Connection | None = getattr(self._local, "conn", None)
+        if conn is not None:
+            return conn
         if not self.db_path.is_file():
             return None
-        conn = sqlite3.connect(f"file:{self.db_path}?mode=ro", uri=True, check_same_thread=False)
+        uri = f"{self.db_path.resolve().as_uri()}?mode=ro"
+        conn = sqlite3.connect(uri, uri=True)
         conn.row_factory = sqlite3.Row
-        self._conn = conn
+        with self._lock:
+            self._local.conn = conn
+            self._conns.append(conn)
         return conn
 
     def close(self) -> None:
-        if self._conn is not None:
-            self._conn.close()
-            self._conn = None
+        with self._lock:
+            for conn in self._conns:
+                try:
+                    conn.close()
+                except sqlite3.Error:
+                    pass
+            self._conns.clear()
+            self._local = threading.local()
+
+    def __enter__(self) -> MorphLexicon:
+        return self
+
+    def __exit__(self, *args: object) -> None:
+        self.close()
 
     def lookup(self, word: str) -> dict[str, Any] | None:
         """Return `{is_homograph, default_form, variants, lemmas}` for `word`, or None."""
         key = word_key(word)
         if not key:
             return None
-        if key in self._cache:
-            return self._cache[key]
+        with self._lock:
+            cached = self._cache.get(key, _CACHE_MISS)
+        if cached is not _CACHE_MISS:
+            return cast("dict[str, Any] | None", cached)
         conn = self._ensure_conn()
         if conn is None:
             return None
@@ -471,7 +494,9 @@ class MorphLexicon:
             (key,),
         ).fetchone()
         if row is None:
-            self._cache[key] = None
+            with self._lock:
+                if len(self._cache) < 50_000:
+                    self._cache[key] = None
             return None
         res = {
             "is_homograph": bool(row["is_homograph"]),
@@ -480,8 +505,9 @@ class MorphLexicon:
             "default_lemma": str(row["default_lemma"]),
             "variants": json.loads(row["variants_json"]),
         }
-        if len(self._cache) < 50_000:
-            self._cache[key] = res
+        with self._lock:
+            if len(self._cache) < 50_000:
+                self._cache[key] = res
         return res
 
     def homographs(self, *, limit: int = 50) -> list[dict[str, Any]]:

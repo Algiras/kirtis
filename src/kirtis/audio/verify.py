@@ -88,7 +88,7 @@ def verify_audio(
         if j_sev == "high":
             status = "mismatch"
             mis_cnt += 1
-        elif j_sev == "low" or (c_it and c_it.get("severity") == "high") or ac["acoustic_status"] == "suspect":
+        elif j_sev == "low" or (c_it and c_it.get("severity") == "high") or ac["acoustic_status"] in ("suspect", "silent"):
             status = "suspicious"
             sus_cnt += 1
         elif ac["syllable_count"] <= 1:
@@ -118,7 +118,8 @@ def verify_audio(
             )
         )
 
-    passed = bool(judge_res.get("passed", True)) and mis_cnt == 0
+    empty_audio_fail = len(verdicts) > 0 and float(align_res["duration_s"]) <= 0.0
+    passed = bool(judge_res.get("passed", True)) and mis_cnt == 0 and not empty_audio_fail
     return AudioVerifyResult(
         text=clean_text,
         accented_text=acc_res.text,

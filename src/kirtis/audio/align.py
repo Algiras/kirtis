@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import shutil
 import subprocess
 import wave
@@ -321,6 +322,33 @@ def _energy_align_words(audio_16k: Any, sr: int, words: list[str]) -> list[tuple
     return spans
 
 
+def _parse_words_json(raw: Any, expected_len: int, dur: float) -> list[tuple[float, float]] | None:
+    items = raw.get("words") if isinstance(raw, dict) else raw
+    if not isinstance(items, list) or len(items) != expected_len:
+        return None
+    spans: list[tuple[float, float]] = []
+    for item in items:
+        if isinstance(item, dict):
+            s0_raw, s1_raw = item.get("start"), item.get("end")
+        elif isinstance(item, (list, tuple)) and len(item) >= 2:
+            s0_raw, s1_raw = item[0], item[1]
+        else:
+            return None
+        if s0_raw is None or s1_raw is None:
+            return None
+        try:
+            s0 = float(s0_raw)
+            s1 = float(s1_raw)
+        except (TypeError, ValueError):
+            return None
+        if not (math.isfinite(s0) and math.isfinite(s1)) or s1 < s0:
+            return None
+        a = round(max(0.0, min(dur, s0)) if dur > 0 else max(0.0, s0), 3)
+        b = round(max(a, min(dur, s1)) if dur > 0 else max(a, s1), 3)
+        spans.append((a, b))
+    return spans
+
+
 def align_words_to_audio(
     audio_path: Path | str,
     words: list[str],
@@ -341,9 +369,9 @@ def align_words_to_audio(
     wj_path = Path(words_json) if words_json is not None else None
     if mode in ("words_json", "auto") and wj_path and wj_path.is_file():
         try:
-            raw_spans = json.loads(wj_path.read_text(encoding="utf-8"))
-            if isinstance(raw_spans, list) and len(raw_spans) == len(words):
-                spans = [(round(float(s[0]), 3), round(float(s[1]), 3)) for s in raw_spans]
+            raw_payload = json.loads(wj_path.read_text(encoding="utf-8"))
+            spans = _parse_words_json(raw_payload, len(words), dur)
+            if spans is not None:
                 return {
                     "method": "words_json",
                     "duration_s": round(dur, 3),

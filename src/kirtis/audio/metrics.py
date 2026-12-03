@@ -200,10 +200,17 @@ def analyze_word_acoustic_stress(
 
     abs_seg = np.abs(seg)
     pk = float(np.max(abs_seg))
-    if pk > 1e-5:
-        active = np.where(abs_seg >= pk * 0.08)[0]
-        if active.size and (active[-1] - active[0]) >= int(0.06 * sr):
-            seg = seg[active[0] : active[-1] + 1]
+    if pk <= 1e-5:
+        return {
+            "expected_syl": exp_syl,
+            "syllable_count": len(groups),
+            "acoustic_peak_syl": None,
+            "prominence_margin_db": 0.0,
+            "acoustic_status": "silent",
+        }
+    active = np.where(abs_seg >= pk * 0.08)[0]
+    if active.size and (active[-1] - active[0]) >= int(0.06 * sr):
+        seg = seg[active[0] : active[-1] + 1]
 
     w_key = word_key(word)
     bin_weights: list[float] = []

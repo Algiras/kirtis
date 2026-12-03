@@ -23,6 +23,8 @@ from .morphology import (
     score_morph_variants,
 )
 from .phonology import (
+    KNOWN_ACRONYMS,
+    LT_DIACRITIC_CHARS,
     MARK_TO_ACC,
     SENT_SPLIT_RE,
     TOKEN_RE,
@@ -249,20 +251,63 @@ class KirtisEngine:
                 any(ps <= m.start() and m.end() <= pe for ps, pe in protected_spans)
                 for m in matches
             ]
+            alpha_clean = [
+                strip_kirtis(t)
+                for t, prot in zip(tokens, protected_flags, strict=False)
+                if not prot and t and t[0].isalpha()
+            ]
+            long_alpha = [w for w in alpha_clean if len(w) >= 2]
+            is_all_caps_sent = len(long_alpha) >= 2 and all(w.isupper() for w in long_alpha)
+
+            allow_caps_flags: list[bool] = []
+            model_tokens: list[str] = []
+            saw_sent_alpha = False
+            for tok, is_prot in zip(tokens, protected_flags, strict=False):
+                clean_t = strip_kirtis(tok) if (not is_prot and tok and tok[0].isalpha()) else ""
+                allow_caps = bool(
+                    len(clean_t) >= 2
+                    and clean_t.isupper()
+                    and clean_t not in KNOWN_ACRONYMS
+                    and (
+                        is_all_caps_sent
+                        or (
+                            len(clean_t) >= 5
+                            and (
+                                self.morph_lexicon.lookup(clean_t) is not None
+                                or any(c in LT_DIACRITIC_CHARS for c in clean_t)
+                            )
+                        )
+                    )
+                )
+                allow_caps_flags.append(allow_caps)
+                if allow_caps:
+                    if is_all_caps_sent:
+                        if not saw_sent_alpha:
+                            model_tokens.append(tok.capitalize())
+                            saw_sent_alpha = True
+                        else:
+                            model_tokens.append(tok.lower())
+                    else:
+                        model_tokens.append(tok.capitalize())
+                else:
+                    if clean_t:
+                        saw_sent_alpha = True
+                    model_tokens.append(tok)
+
             if use_ensemble:
                 assert self._litlat is not None and self._banano is not None
-                lit_out = self._litlat.predict_tokens(tokens)
-                ban_out = self._banano.predict_tokens(tokens)
+                lit_out = self._litlat.predict_tokens(model_tokens)
+                ban_out = self._banano.predict_tokens(model_tokens)
             else:
                 assert self._lex_backend is not None
-                lit_out = self._lex_backend.predict_tokens(tokens)
+                lit_out = self._lex_backend.predict_tokens(model_tokens)
                 ban_out = lit_out
 
             sent_out_parts: list[str] = []
             last_end = 0
 
-            for m, tok, is_prot, l_res, b_res in zip(
-                matches, tokens, protected_flags, lit_out, ban_out, strict=False
+            for m, tok, is_prot, allow_caps, l_res, b_res in zip(
+                matches, tokens, protected_flags, allow_caps_flags, lit_out, ban_out, strict=False
             ):
                 sent_out_parts.append(sent[last_end : m.start()])
                 last_end = m.end()
@@ -303,7 +348,7 @@ class KirtisEngine:
                 l_no = float(l_res.get("no_stress_prob", 0.0))
                 b_no = float(b_res.get("no_stress_prob", 0.0))
                 avg_no = (l_no + b_no) / 2.0
-                if should_skip_stress(clean) or is_single_initial or (
+                if should_skip_stress(clean, allow_all_caps=allow_caps) or is_single_initial or (
                     use_ensemble
                     and (l_no > 0.65 or b_no > 0.85 or avg_no > 0.60)
                     and key not in HOMOGRAPH_PARADIGMS

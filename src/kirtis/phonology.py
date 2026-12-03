@@ -25,6 +25,46 @@ DIPH = frozenset({"ai", "au", "ei", "ui", "ie", "uo", "oi", "ou", "eu"})
 GLIDE_VOW = frozenset("aąoųuū")
 LT_ALPHA = frozenset("aąbcčdeęėfghiįyjklmnoprsštuųūvzž")
 FRONT_VOW = frozenset("iyįeęė")
+FOREIGN_CONSONANT_ACUTES = frozenset("ćĆśŚźŹ")
+LT_DIACRITIC_CHARS = frozenset("ąčęėįšųūžĄČĘĖĮŠŲŪŽ")
+KNOWN_ACRONYMS = frozenset(
+    {
+        "LR",
+        "ES",
+        "UAB",
+        "AB",
+        "VĮ",
+        "MB",
+        "EUR",
+        "USD",
+        "GBP",
+        "NATO",
+        "UNESCO",
+        "COVID",
+        "LRT",
+        "BBC",
+        "CNN",
+        "TTS",
+        "API",
+        "JSON",
+        "HTTP",
+        "HTML",
+        "CSS",
+        "SQL",
+        "PDF",
+        "AI",
+        "ML",
+        "II",
+        "III",
+        "IV",
+        "VI",
+        "VII",
+        "VIII",
+        "IX",
+        "XI",
+        "XII",
+    }
+)
 
 VOICED_OBSTRUENTS = frozenset("bdgzž")
 VOICELESS_OBSTRUENTS = frozenset("ptksšcčf")
@@ -135,18 +175,15 @@ normalize_lt_kirtis = normalize_kirtis
 
 def strip_kirtis(text: str) -> str:
     """Remove Lithuanian stress marks (grave/acute/tilde) while preserving ąčęėįšųūž and foreign consonant acutes."""
-    nfd = unicodedata.normalize("NFD", normalize_kirtis(text))
+    norm = normalize_kirtis(text)
+    if not norm:
+        return ""
     out: list[str] = []
-    last_base = ""
-    stress_bases = VOW | SON
-    for c in nfd:
-        if unicodedata.combining(c) == 0:
-            last_base = c
-            out.append(c)
-        elif c in STRESS_SET and last_base.lower() in stress_bases:
-            continue
+    for ch in norm:
+        if ch in FOREIGN_CONSONANT_ACUTES:
+            out.append(ch)
         else:
-            out.append(c)
+            out.extend(c for c in unicodedata.normalize("NFD", ch) if c not in STRESS_SET)
     return unicodedata.normalize("NFC", "".join(out))
 
 
@@ -176,9 +213,14 @@ def _all_stresses(accented: str) -> list[tuple[int, str]]:
     norm = normalize_kirtis(accented)
     found: list[tuple[int, str]] = []
     cluster = -1
-    for ch in unicodedata.normalize("NFD", norm):
-        if not unicodedata.combining(ch):
+    for ch in norm:
+        if unicodedata.combining(ch) == 0:
             cluster += 1
+            if ch in FOREIGN_CONSONANT_ACUTES:
+                continue
+            for sub in unicodedata.normalize("NFD", ch):
+                if sub in STRESS_SET and cluster >= 0:
+                    found.append((cluster, sub))
         elif ch in STRESS_SET and cluster >= 0:
             found.append((cluster, ch))
     return found
@@ -302,15 +344,31 @@ def valid_stress_cells(word: str) -> set[tuple[int, str]]:
     }
 
 
+_OUTER_PUNCT = ".,!?;:„“\"'()[]{}«»—–"
+
+
 def validate_kirtis(accented_word: str) -> list[ValidationIssue]:
-    """Validate Lithuanian accent marks on a word and return human-readable issues (empty iff legal)."""
+    """Validate Lithuanian accent placement per word/component and return issues (empty iff legal)."""
     norm = normalize_kirtis(accented_word.strip())
     if not norm:
         return []
+    if any(ch.isspace() for ch in norm):
+        issues: list[ValidationIssue] = []
+        for m in re.finditer(r"[^\s]+", norm):
+            tok = m.group(0).strip(_OUTER_PUNCT)
+            if tok:
+                issues.extend(validate_kirtis(tok))
+        return issues
+    if "-" in norm:
+        issues = []
+        for part in norm.split("-"):
+            if part:
+                issues.extend(validate_kirtis(part))
+        return issues
     stresses = _all_stresses(norm)
     if not stresses:
         return []
-    issues: list[ValidationIssue] = []
+    issues = []
     if len(stresses) > 1:
         issues.append(
             ValidationIssue(
@@ -340,7 +398,7 @@ def validate_kirtis(accented_word: str) -> list[ValidationIssue]:
     return issues
 
 
-def should_skip_stress(token: str) -> bool:
+def should_skip_stress(token: str, *, allow_all_caps: bool = False) -> bool:
     """True for tokens that should stay unaccented (digits, acronyms, bare consonants, non-LT words)."""
     clean = strip_kirtis(token).strip()
     if not clean:
@@ -349,9 +407,9 @@ def should_skip_stress(token: str) -> bool:
         return True
     if any(ch.isdigit() for ch in clean):
         return True
-    if len(clean) >= 2 and clean.isupper():
+    if not allow_all_caps and len(clean) >= 2 and clean.isupper():
         return True
-    if len(clean) >= 2 and any(ch.isupper() for ch in clean[1:]):
+    if len(clean) >= 2 and any(ch.isupper() for ch in clean[1:]) and not clean.isupper():
         return True
     low = clean.casefold()
     if len(low) == 1 and low not in VOW:
@@ -530,6 +588,8 @@ def syllabify(word: str) -> list[str]:
 def kirtis_to_tts_hint(accented: str) -> str:
     """Convert accented word (`Kaũkas`, `Mòlės`) into plain-letter TTS vowel doubling (`Kauukas`, `Moolės`)."""
     norm = normalize_kirtis(accented)
+    if "-" in norm:
+        return "-".join(kirtis_to_tts_hint(part) if part else "" for part in norm.split("-"))
     units: list[tuple[str, bool]] = []
     for ch in norm:
         nfd = unicodedata.normalize("NFD", ch)
@@ -547,8 +607,9 @@ def kirtis_to_tts_hint(accented: str) -> str:
     target = idx
     if units[target][0].casefold() not in VOW and target > 0 and units[target - 1][0].casefold() in VOW:
         target -= 1
+    is_upper = strip_kirtis(norm).isupper()
     out = [
-        (ch + ch.casefold()) if i == target else ch
+        (ch + (ch.upper() if is_upper else ch.casefold())) if i == target else ch
         for i, (ch, _st) in enumerate(units)
     ]
     return unicodedata.normalize("NFC", "".join(out))
@@ -557,6 +618,8 @@ def kirtis_to_tts_hint(accented: str) -> str:
 def syllable_caps_cue(accented: str) -> str:
     """Render an accented word with its stressed syllable in CAPITALS separated by hyphens."""
     norm = normalize_kirtis(accented)
+    if "-" in norm:
+        return "-".join(syllable_caps_cue(part) if part else "" for part in norm.split("-"))
     clean = strip_kirtis(norm)
     st = stress_of(norm)
     syls = syllabify(norm)
@@ -760,6 +823,12 @@ def word_to_ipa(word: str, *, narrow: bool = False) -> str:
     # Apply regressive voicing assimilation across the full word before syllabifying
     # so cross-boundary clusters (`bė́g.ti` -> `k`, `at.gal` -> `d`) assimilate naturally.
     st = stress_of(norm)
+    if st is None and (
+        (len(clean) >= 2 and any(ch.isupper() for ch in clean[1:]) and not clean.isupper())
+        or clean in KNOWN_ACRONYMS
+        or any(pat in clean.casefold() for pat in ("ph", "th", "sh", "oo", "ee"))
+    ):
+        return clean
     assim_low = _apply_regressive_voicing(clean.casefold())
     if st is not None:
         assim_word = apply_stress(assim_low, st[0], st[1])
