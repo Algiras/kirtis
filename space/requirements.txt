@@ -1,0 +1,1 @@
+git+https://github.com/Algiras/kirtis.git@main#egg=kirtis[neural,audio]
