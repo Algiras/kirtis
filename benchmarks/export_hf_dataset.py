@@ -76,13 +76,7 @@ pairs = load_dataset("Algimantas/kirtis-benchmarks", "minimal_pairs", split="tes
 hard = load_dataset("Algimantas/kirtis-benchmarks", "tts_hard_tokens", split="test")
 ```
 
-## Benchmark Summary (`kirtis` v0.1.0)
-
-- **`minimal_pairs` (`curated_adversarial`):** `13/13` (`100.00%`)
-- **`curated_sentences`:** `204/204` (`100.00%`) tokens · `15/15` (`100.00%`) sentences
-- **`complex_morphosyntax` + `morph_minimal_pairs`:** `28/29` (`96.55%`) pairs · `49/50` (`98.00%`) complex tokens
-- **`tts_hard_tokens`:** `59/61` (`96.72%`) tokens
-
+{summary}
 ## License & Citation
 
 MIT License ([Algiras/kirtis](https://github.com/Algiras/kirtis)).
@@ -105,12 +99,46 @@ def _write_jsonl(path: Path, rows: list[dict[str, Any]]) -> None:
             fh.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
+NO_REPORT_SUMMARY = """## Measured results
+
+Current results on these suites, with intervals, are in the
+[`Algiras/kirtis` README](https://github.com/Algiras/kirtis#benchmarks).
+"""
+
+
+def results_summary(report: dict[str, Any] | None) -> str:
+    """The card's results section, rendered from a `benchmarks/runner.py` report holding suites 1, 4, 5, 6."""
+    if not report or not (report.get("suite_1") or {}).get("systems"):
+        return NO_REPORT_SUMMARY
+    from benchmarks.render_tables import curated_tables
+
+    lines = [
+        "## Measured results",
+        "",
+        "Suite 1 = `curated_sentences` and the `curated_adversarial` pairs of `minimal_pairs`; "
+        "Suite 5 = the `morph_minimal_pairs` pairs and `complex_morphosyntax`; Suite 6 = `tts_hard_tokens` and `tts_scenes`; "
+        "Suite 4 = legality and invariance checks on the same sentences. Intervals are Wilson 95% intervals.",
+        "",
+        *curated_tables(report),
+        "",
+        "These suites are small and were written while developing the ensemble's rules, so they are regression checks, "
+        "not an estimate of accuracy on new text. Corpus-scale measurements are in the "
+        "[`Algiras/kirtis` README](https://github.com/Algiras/kirtis#benchmarks).",
+        "",
+    ]
+    return "\n".join(lines)
+
+
 def export_hf_dataset(
     *,
     data_dir: Path = DATA_DIR,
     out_dir: Path = DEFAULT_OUT_DIR,
+    report: dict[str, Any] | None = None,
 ) -> dict[str, int]:
-    """Validate and export all MIT benchmark JSONs into `out_dir` for Hugging Face upload."""
+    """Validate and export all MIT benchmark JSONs into `out_dir` for Hugging Face upload.
+
+    `report` (a `benchmarks/runner.py --json-out` report with suites 1, 4, 5, 6) fills the card's results section.
+    """
     curated = json.loads((data_dir / "curated_adversarial.json").read_text(encoding="utf-8"))
     morph = json.loads((data_dir / "morph_minimal_pairs.json").read_text(encoding="utf-8"))
     tts = json.loads((data_dir / "tts_adversarial.json").read_text(encoding="utf-8"))
@@ -228,15 +256,17 @@ def export_hf_dataset(
         "n_tts_hard_tokens": len(tts_hard_tokens),
         "n_tts_scenes": len(tts_scenes),
     }
-    (out_dir / "README.md").write_text(DATASET_CARD_MD.format(**counts), encoding="utf-8")
+    (out_dir / "README.md").write_text(DATASET_CARD_MD.format(**counts, summary=results_summary(report)), encoding="utf-8")
     return counts
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Export MIT kirtis benchmarks for Hugging Face Hub.")
     ap.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
+    ap.add_argument("--report", type=Path, help="runner.py --json-out report with suites 1, 4, 5, 6 for the card's results section")
     args = ap.parse_args()
-    counts = export_hf_dataset(out_dir=args.out_dir)
+    report = json.loads(args.report.read_text(encoding="utf-8")) if args.report else None
+    counts = export_hf_dataset(out_dir=args.out_dir, report=report)
     print(json.dumps({"out_dir": str(args.out_dir), "counts": counts}, ensure_ascii=False, indent=2))
     return 0
 

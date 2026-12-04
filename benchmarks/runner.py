@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Open benchmark runner for `kirtis` across adversarial, held-out corpus, property, and TTS QA suites."""
+"""Open benchmark runner for `kirtis`: adversarial, corpus-agreement, hand-stressed gold, property, and TTS QA suites."""
 
 from __future__ import annotations
 
@@ -22,6 +22,8 @@ from kirtis.evalstats import (
     mcnemar_exact,
     wilson_interval,
 )
+from kirtis.goldset import gold_words, load_gold_sentences, stress_mark_count
+from kirtis.liepaset import load_liepa_phrases
 from kirtis.morphology import default_cache_dir
 from kirtis.phonology import (
     TOKEN_RE,
@@ -53,6 +55,24 @@ SUITE_2_REFERENCE_NOTES = [
     "The fusion weights and curated homograph rules were adjusted while looking at the first 492 "
     "sentences of this slice; documents other than ste-001-doc1 were not used for that.",
 ]
+
+
+SUITE_3_REFERENCE_NOTES = [
+    "Reference stress was placed by hand by the book's editor after Dabartinės lietuvių kalbos žodynas "
+    "(7th ed., 2012) and VLKK recommendations, so these figures are accuracy against one human "
+    "annotator, with no second annotator to measure agreement against.",
+    "Where a word has accepted stress variants the book prints the first one, or the second where "
+    "verse metre needs it. A prediction equal to an accepted variant the book did not print counts "
+    "as an error.",
+    "The text is literary: poetry and prose by 50 authors from the 16th to the 21st century, with "
+    "archaic, dialectal and clipped verse forms. It does not represent news, speech or technical text.",
+    "The reference reaches the scorer through PDF text extraction. Tokens with no stress mark in it "
+    "(foreign words, initials, letter names, and a few words the print leaves bare) are scored as "
+    "'should stay unmarked' and reported as their own class.",
+    "No fusion constant, rule or model was tuned on this set. It stops being a clean test set the "
+    "moment anything is.",
+]
+TIMING_NOTE = "Ensemble rows reuse the standalone rows' memoised model outputs, so their tok_per_sec excludes model inference."
 
 
 class MemoBackend:
@@ -157,11 +177,11 @@ def build_predictors(
     engine: KirtisEngine,
     *,
     include_baselines: bool = True,
-    alt_model: str | None = None,
-    alt_label: str | None = None,
+    alt_models: list[tuple[str, str | None]] | None = None,
     engines_out: dict[str, KirtisEngine] | None = None,
 ) -> list[tuple[str, PredictorFn]]:
-    """Systems to compare. `alt_model` adds a second XLM-R backbone, standalone and inside the ensemble.
+    """Systems to compare. Each `(model, label)` of `alt_models` adds one more XLM-R backbone,
+    standalone and inside the ensemble.
 
     `engines_out`, when given, receives every ensemble engine by its system name.
     """
@@ -184,7 +204,7 @@ def build_predictors(
         predictors.append(("Banano-kirtis-v2", _standalone_predictor(banano, "banano")))
 
     alt_predictors: list[tuple[str, PredictorFn]] = []
-    if alt_model:
+    for alt_model, alt_label in alt_models or ():
         label = alt_label or Path(alt_model).name
         alt_backend = MemoBackend(BananoBackend(model_id=alt_model, device=engine.device))
         alt_engine = KirtisEngine(
@@ -371,37 +391,27 @@ def _compute_ece(conf_correct_pairs: list[tuple[float, bool]], n_bins: int = 10)
     return round(expected_calibration_error(conf_correct_pairs, n_bins), 4)
 
 
-def run_suite_2(
+def _score_systems(
+    aligned_rows: list[tuple[str, list[str], list[str], str]],
     predictors: list[tuple[str, PredictorFn]],
     engine: KirtisEngine,
-    heldout_n: int = 200,
     *,
-    docs: set[str] | None = None,
     n_boot: int = 1000,
+    all_pairs: bool = False,
+    top_errors: int = 0,
+    extra_pairs: list[tuple[str, str]] | None = None,
+    only_marked: bool = False,
 ) -> dict[str, Any]:
-    """Agreement with the automatic stress layer of `meldynamics/lt-stressed-corpus` rows `>= 100,000`.
+    """Score every system on `(text, words, reference_words, group)` rows against one reference.
 
-    Reports Wilson 95% intervals, per-document and per-token-class breakdowns, error kinds, and a
-    paired comparison (discordant counts, sentence-cluster bootstrap, exact McNemar) of the last
-    system against every other one. See `SUITE_2_REFERENCE_NOTES` for what this slice can and
-    cannot show.
+    Shared by Suite 2 (automatic reference) and Suite 3 (hand-stressed reference): exact-match
+    counts with Wilson 95% intervals, per-group and per-token-class breakdowns, error kinds, and
+    paired comparisons (discordant counts, sentence-cluster bootstrap, exact McNemar) of the last
+    system against every other one, or of every pair when `all_pairs` is set. `extra_pairs` are
+    further `(system, versus)` comparisons, returned separately as `paired_extra`. With `only_marked`,
+    words the reference leaves without a stress mark are not scored at all (for references where a
+    missing mark means "no hint given", not "unstressed").
     """
-    try:
-        rows, dups_skipped = fetch_heldout_meldynamics(heldout_n)
-    except Exception as exc:
-        return {"error": str(exc), "systems": []}
-
-    aligned_rows: list[tuple[str, list[str], list[str], str]] = []
-    for row in rows:
-        doc = str(row.get("doc") or "unknown")
-        if docs and doc not in docs:
-            continue
-        orig_w = [t for t in TOKEN_RE.findall(row["original_text"]) if t[0].isalpha()]
-        gold_toks = TOKEN_RE.findall(normalize_kirtis(row["stressed_text_unicode"]))
-        gold_w = [normalize_kirtis(t) for t in gold_toks if t[0].isalpha()]
-        if len(orig_w) == len(gold_w) and len(orig_w) >= 3 and all(word_key(o) == word_key(g) for o, g in zip(orig_w, gold_w, strict=False)):
-            aligned_rows.append((row["original_text"], orig_w, gold_w, doc))
-
     # Flat per-token bookkeeping shared by every system
     tok_sent: list[int] = []
     tok_doc: list[str] = []
@@ -409,6 +419,8 @@ def run_suite_2(
     tok_class: list[str] = []
     for si, (_orig_txt, orig_w, gold_w, doc) in enumerate(aligned_rows):
         for ow, gw in zip(orig_w, gold_w, strict=False):
+            if only_marked and stress_of(gw) is None:
+                continue
             me = engine.morph_lexicon.lookup(ow)
             tok_sent.append(si)
             tok_doc.append(doc)
@@ -425,10 +437,13 @@ def run_suite_2(
         pos_ok = 0
         cal_pairs: list[tuple[float, bool]] = []
         kinds = dict.fromkeys(ERROR_KINDS, 0)
+        misses: dict[tuple[str, str], int] = {}
         t0 = time.perf_counter()
         for orig_txt, orig_w, gold_w, _doc in aligned_rows:
             preds = fn(orig_txt, orig_w)
             for ow, gw, p_item in zip(orig_w, gold_w, preds, strict=False):
+                if only_marked and stress_of(gw) is None:
+                    continue
                 pw = normalize_kirtis(str(p_item["kirtis"]))
                 is_exact = pw == gw
                 hits.append(is_exact)
@@ -438,6 +453,9 @@ def run_suite_2(
                     pos_ok += 1
                 if not is_exact:
                     kinds[classify_stress_error(pw, gw) or "other"] += 1
+                    if top_errors:
+                        miss_key = (pw.casefold(), gw.casefold())
+                        misses[miss_key] = misses.get(miss_key, 0) + 1
         elapsed_s = max(1e-6, time.perf_counter() - t0)
         sys_hits[sys_name] = hits
 
@@ -479,28 +497,87 @@ def run_suite_2(
                 "ms": round(elapsed_s * 1000.0, 1),
             }
         )
+        if top_errors:
+            # Isolated word forms only: no reference sentence text leaves this function.
+            ranked = sorted(misses.items(), key=lambda kv: (-kv[1], kv[0]))[:top_errors]
+            results[-1]["top_errors"] = [{"pred": p, "reference": g, "count": c} for (p, g), c in ranked]
 
-    # Paired comparison of the last (primary) system against each other system
-    paired: list[dict[str, Any]] = []
-    if len(predictors) >= 2:
-        primary = predictors[-1][0]
-        ph = sys_hits[primary]
-        for other, _fn in predictors[:-1]:
-            oh = sys_hits[other]
-            only_p = sum(1 for a, b in zip(ph, oh, strict=False) if a and not b)
-            only_o = sum(1 for a, b in zip(ph, oh, strict=False) if b and not a)
-            diff, lo, hi = cluster_bootstrap_diff(ph, oh, tok_sent, n_boot=n_boot)
-            paired.append(
-                {
-                    "system": primary,
-                    "versus": other,
-                    "only_system_correct": only_p,
-                    "only_versus_correct": only_o,
-                    "diff_pp": round(100.0 * diff, 3),
-                    "diff_ci95_pp": [round(100.0 * lo, 3), round(100.0 * hi, 3)],
-                    "mcnemar_p": mcnemar_exact(only_p, only_o),
-                }
-            )
+    # Paired comparisons: the last (primary) system against each other one, or every pair
+    names = [name for name, _fn in predictors]
+    pairs = (
+        [(names[j], names[i]) for j in range(len(names) - 1, 0, -1) for i in range(j)]
+        if all_pairs
+        else [(names[-1], other) for other in names[:-1]]
+    )
+
+    def _compare(primary: str, other: str) -> dict[str, Any]:
+        ph, oh = sys_hits[primary], sys_hits[other]
+        only_p = sum(1 for a, b in zip(ph, oh, strict=False) if a and not b)
+        only_o = sum(1 for a, b in zip(ph, oh, strict=False) if b and not a)
+        diff, lo, hi = cluster_bootstrap_diff(ph, oh, tok_sent, n_boot=n_boot)
+        return {
+            "system": primary,
+            "versus": other,
+            "only_system_correct": only_p,
+            "only_versus_correct": only_o,
+            "diff_pp": round(100.0 * diff, 3),
+            "diff_ci95_pp": [round(100.0 * lo, 3), round(100.0 * hi, 3)],
+            "mcnemar_p": mcnemar_exact(only_p, only_o),
+        }
+
+    paired = [_compare(primary, other) for primary, other in pairs]
+    paired_extra = [_compare(a, b) for a, b in extra_pairs or () if a in sys_hits and b in sys_hits]
+
+    return {
+        "sentences_used": n_sent,
+        "tokens_used": n_tok,
+        "docs": {d: {"sentences": len({tok_sent[i] for i in range(n_tok) if tok_doc[i] == d}), "tokens": tok_doc.count(d)} for d in doc_names},
+        "token_classes": {c: tok_class.count(c) for c in ("regular", "all_caps", "unmarked")},
+        "homograph_tokens": tok_stratum.count("homograph"),
+        "oov_tokens": tok_stratum.count("oov"),
+        "systems": results,
+        "paired": paired,
+        "paired_extra": paired_extra,
+        "hits": sys_hits,
+    }
+
+
+def run_suite_2(
+    predictors: list[tuple[str, PredictorFn]],
+    engine: KirtisEngine,
+    heldout_n: int = 200,
+    *,
+    docs: set[str] | None = None,
+    n_boot: int = 1000,
+) -> dict[str, Any]:
+    """Agreement with the automatic stress layer of `meldynamics/lt-stressed-corpus` rows `>= 100,000`.
+
+    Reports Wilson 95% intervals, per-document and per-token-class breakdowns, error kinds, and a
+    paired comparison (discordant counts, sentence-cluster bootstrap, exact McNemar) of the last
+    system against every other one. See `SUITE_2_REFERENCE_NOTES` for what this slice can and
+    cannot show.
+    """
+    try:
+        rows, dups_skipped = fetch_heldout_meldynamics(heldout_n)
+    except Exception as exc:
+        return {"error": str(exc), "systems": []}
+
+    aligned_rows: list[tuple[str, list[str], list[str], str]] = []
+    for row in rows:
+        doc = str(row.get("doc") or "unknown")
+        if docs and doc not in docs:
+            continue
+        orig_w = [t for t in TOKEN_RE.findall(row["original_text"]) if t[0].isalpha()]
+        gold_toks = TOKEN_RE.findall(normalize_kirtis(row["stressed_text_unicode"]))
+        gold_w = [normalize_kirtis(t) for t in gold_toks if t[0].isalpha()]
+        if len(orig_w) == len(gold_w) and len(orig_w) >= 3 and all(word_key(o) == word_key(g) for o, g in zip(orig_w, gold_w, strict=False)):
+            aligned_rows.append((row["original_text"], orig_w, gold_w, doc))
+
+    # With several extra backbones, also compare them with each other standalone (later against earlier)
+    standalone = [name for name, _fn in predictors if name.endswith(" (standalone)")]
+    model_pairs = [(standalone[j], standalone[i]) for j in range(len(standalone) - 1, 0, -1) for i in range(j)]
+    scored = _score_systems(aligned_rows, predictors, engine, n_boot=n_boot, extra_pairs=model_pairs)
+    sys_hits = scored["hits"]
 
     fixed_vs_banano = broke_vs_banano = 0
     if "Banano-kirtis-v2" in sys_hits and "kirtis Ensemble" in sys_hits:
@@ -512,18 +589,188 @@ def run_suite_2(
 
     return {
         "reference_notes": SUITE_2_REFERENCE_NOTES,
-        "sentences_used": n_sent,
-        "tokens_used": n_tok,
+        "sentences_used": scored["sentences_used"],
+        "tokens_used": scored["tokens_used"],
         "duplicates_skipped": dups_skipped,
-        "docs": {d: {"sentences": len({tok_sent[i] for i in range(n_tok) if tok_doc[i] == d}), "tokens": tok_doc.count(d)} for d in doc_names},
-        "token_classes": {c: tok_class.count(c) for c in ("regular", "all_caps", "unmarked")},
-        "homograph_tokens": tok_stratum.count("homograph"),
-        "oov_tokens": tok_stratum.count("oov"),
-        "timing_note": "Ensemble rows reuse the standalone rows' memoised model outputs, so their tok_per_sec excludes model inference.",
-        "systems": results,
-        "paired": paired,
+        "docs": scored["docs"],
+        "token_classes": scored["token_classes"],
+        "homograph_tokens": scored["homograph_tokens"],
+        "oov_tokens": scored["oov_tokens"],
+        "timing_note": TIMING_NOTE,
+        "systems": scored["systems"],
+        "paired": scored["paired"],
+        **({"paired_models": scored["paired_extra"]} if scored["paired_extra"] else {}),
         "kirtis_fixed_banano": fixed_vs_banano,
         "kirtis_broke_banano": broke_vs_banano,
+    }
+
+
+def corpus_ngram_overlap(sentences: list[list[str]], n: int = 6) -> dict[str, Any] | None:
+    """Count sentences sharing an `n`-word sequence with `meldynamics/lt-stressed-corpus`.
+
+    A leak check for Suite 3: the corpus is training data for the lexicon and the XLM-R
+    backbones. Returns None when the corpus parquet is not in the local Hugging Face cache.
+    """
+    try:
+        import pyarrow.parquet as pq
+        from huggingface_hub import hf_hub_download
+
+        pq_path = hf_hub_download(
+            "meldynamics/lt-stressed-corpus", "data/default/train.parquet", repo_type="dataset", local_files_only=True
+        )
+        pf = pq.ParquetFile(pq_path)
+    except Exception:
+        return None
+    wanted: dict[tuple[str, ...], list[int]] = {}
+    checkable = 0
+    for si, words in enumerate(sentences):
+        keys = [word_key(w) for w in words]
+        if len(keys) >= n:
+            checkable += 1
+        for i in range(len(keys) - n + 1):
+            wanted.setdefault(tuple(keys[i : i + n]), []).append(si)
+    hit_train: set[int] = set()
+    hit_tail: set[int] = set()
+    row = 0
+    for batch in pf.iter_batches(batch_size=4096, columns=["tokens"]):
+        for toks in batch.column("tokens").to_pylist():
+            forms = [str(t.get("form") or "").casefold() for t in (toks or [])]
+            forms = [f for f in forms if f and f[0].isalpha()]
+            for i in range(len(forms) - n + 1):
+                hit = wanted.get(tuple(forms[i : i + n]))
+                if hit:
+                    (hit_train if row < HELDOUT_START_ROW else hit_tail).update(hit)
+            row += 1
+    return {
+        "ngram": n,
+        "sentences_checked": checkable,
+        "sentences_too_short": len(sentences) - checkable,
+        "shared_with_rows_below_100k": len(hit_train),
+        "shared_with_rows_from_100k": len(hit_tail - hit_train),
+        "corpus_rows_scanned": row,
+    }
+
+
+def run_suite_3(
+    predictors: list[tuple[str, PredictorFn]],
+    engine: KirtisEngine,
+    *,
+    gold_file: Path | None = None,
+    gold_n: int = 0,
+    n_boot: int = 1000,
+    check_corpus_overlap: bool = True,
+) -> dict[str, Any]:
+    """Accuracy against hand-placed stress (see `kirtis.goldset` for the source and its licence).
+
+    Same machinery and report shape as Suite 2, with genre parts in place of documents and a
+    paired comparison of every pair of systems. `gold_n > 0` keeps an evenly spaced subsample.
+    No reference sentence text is written to the report, only counts and isolated word forms.
+    """
+    try:
+        rows, source = load_gold_sentences(gold_file)
+    except Exception as exc:
+        return {"error": f"{type(exc).__name__}: {exc}", "systems": []}
+
+    aligned_rows: list[tuple[str, list[str], list[str], str]] = []
+    seen_plain: set[str] = set()
+    dups_skipped = misaligned = 0
+    for row in rows:
+        plain_text = strip_kirtis(row["text"])
+        plain_w, gold_w = gold_words(row["text"])
+        if len(plain_w) < 3:
+            misaligned += 1
+            continue
+        if plain_text in seen_plain:
+            dups_skipped += 1
+            continue
+        seen_plain.add(plain_text)
+        aligned_rows.append((plain_text, plain_w, gold_w, str(row.get("part") or "unknown")))
+    if gold_n > 0 and len(aligned_rows) > gold_n:
+        step = len(aligned_rows) / gold_n
+        aligned_rows = [aligned_rows[int(i * step)] for i in range(gold_n)]
+
+    scored = _score_systems(aligned_rows, predictors, engine, n_boot=n_boot, all_pairs=True, top_errors=25)
+    for y in scored["systems"]:
+        y["by_part"] = y.pop("by_doc")
+    return {
+        "reference_notes": SUITE_3_REFERENCE_NOTES,
+        "source": source,
+        "sentences_extracted": len(rows),
+        "sentences_used": scored["sentences_used"],
+        "tokens_used": scored["tokens_used"],
+        "stress_marks": sum(stress_mark_count(g) for _t, _w, gold_w, _p in aligned_rows for g in gold_w),
+        "duplicates_skipped": dups_skipped,
+        "unaligned_skipped": misaligned,
+        "subsample": gold_n if gold_n > 0 else None,
+        "parts": scored["docs"],
+        "token_classes": scored["token_classes"],
+        "homograph_tokens": scored["homograph_tokens"],
+        "oov_tokens": scored["oov_tokens"],
+        "corpus_overlap": corpus_ngram_overlap([w for _t, w, _g, _p in aligned_rows]) if check_corpus_overlap else None,
+        "timing_note": TIMING_NOTE,
+        "systems": scored["systems"],
+        "paired": scored["paired"],
+    }
+
+
+SUITE_7_REFERENCE_NOTES = [
+    "Reference stress was reconstructed by the LIEPA synthesizer's text processor (phonology_engine) and "
+    "corrected by listening on a subset. It is not hand-verified, so these figures are agreement with a "
+    "second tool, not accuracy.",
+    "A word without a mark in the reference carries no information there (hints are optional), so only "
+    "marked words are scored; a phrase counts as whole when all its marked words agree.",
+    "LIEPA writes an acute on the short i/u of a mixed diphthong; those marks are rewritten as the standard "
+    "grave before scoring. Marks that stay illegal, and words the four speakers' transcripts stress differently, are not scored.",
+    "The phrases are short read prompts (about five words), often sentence fragments without punctuation, "
+    "so systems get less context than in running text.",
+]
+
+
+def run_suite_7(
+    predictors: list[tuple[str, PredictorFn]],
+    engine: KirtisEngine,
+    *,
+    liepa_file: Path | None = None,
+    min_words: int = 3,
+    n_boot: int = 1000,
+    check_corpus_overlap: bool = True,
+) -> dict[str, Any]:
+    """Agreement with the stress of the LIEPA synthesis prompts (see `kirtis.liepaset`), on marked words only."""
+    try:
+        phrases, source = load_liepa_phrases(liepa_file)
+    except Exception as exc:
+        return {"error": f"{type(exc).__name__}: {exc}", "systems": []}
+
+    aligned_rows: list[tuple[str, list[str], list[str], str]] = []
+    too_short = no_marks = 0
+    for ph in phrases:
+        if len(ph["words"]) < min_words:
+            too_short += 1
+            continue
+        if not any(stress_of(f) is not None for f in ph["reference"]):
+            no_marks += 1
+            continue
+        aligned_rows.append((ph["text"], ph["words"], ph["reference"], "phrases"))
+
+    scored = _score_systems(aligned_rows, predictors, engine, n_boot=n_boot, all_pairs=True, top_errors=25, only_marked=True)
+    for y in scored["systems"]:
+        y.pop("by_doc", None)
+    return {
+        "reference_notes": SUITE_7_REFERENCE_NOTES,
+        "source": source,
+        "phrases_used": scored["sentences_used"],
+        "phrases_too_short": too_short,
+        "phrases_without_marks": no_marks,
+        "words_in_phrases": sum(len(w) for _t, w, _g, _d in aligned_rows),
+        "sentences_used": scored["sentences_used"],
+        "tokens_used": scored["tokens_used"],
+        "token_classes": scored["token_classes"],
+        "homograph_tokens": scored["homograph_tokens"],
+        "oov_tokens": scored["oov_tokens"],
+        "corpus_overlap": corpus_ngram_overlap([w for _t, w, _g, _p in aligned_rows]) if check_corpus_overlap else None,
+        "timing_note": TIMING_NOTE,
+        "systems": scored["systems"],
+        "paired": scored["paired"],
     }
 
 
@@ -674,11 +921,23 @@ def run_suite_6(engine: KirtisEngine, tts_adv: dict[str, Any], fn: PredictorFn) 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Run kirtis open Lithuanian accentuation benchmark suites")
-    ap.add_argument("--suites", default="1,4,5,6", help="Comma-separated suite IDs among 1,2,4,5,6")
+    ap.add_argument("--suites", default="1,4,5,6", help="Comma-separated suite IDs among 1,2,3,4,5,6,7")
     ap.add_argument("--heldout-n", type=int, default=200, help="Tail sentences for Suite 2 (0 = every eligible row)")
     ap.add_argument("--heldout-docs", default="", help="Comma-separated newdoc_id values to keep in Suite 2")
-    ap.add_argument("--model", default=None, help="Extra XLM-R backbone (HF id or local path) to benchmark standalone and in the ensemble")
-    ap.add_argument("--model-label", default=None, help="Display name for --model")
+    ap.add_argument(
+        "--gold-file",
+        type=Path,
+        help="Suite 3 reference: the chrestomathy PDF, or hand-accented .jsonl/.txt (default: download the PDF into the cache)",
+    )
+    ap.add_argument("--liepa-file", type=Path, help="Suite 7 reference: a cached liepa_tts_text.jsonl (default: fetch the text columns into the cache)")
+    ap.add_argument("--gold-n", type=int, default=0, help="Evenly spaced Suite 3 subsample size (0 = every sentence)")
+    ap.add_argument(
+        "--model",
+        action="append",
+        default=[],
+        help="Extra XLM-R backbone (HF id or local path) to benchmark standalone and in the ensemble; repeat to compare several",
+    )
+    ap.add_argument("--model-label", action="append", default=[], help="Display name for --model, in the same order")
     ap.add_argument("--fusion-profile", default="auto", choices=("auto", "default", "kirtis", "banano"), help="Fusion profile of the ensembles")
     ap.add_argument("--lexicon-only", action="store_true", help="Benchmark zero-ML lexicon mode only")
     ap.add_argument("--lexicon-db", type=Path, help="Optional path to lt_morph_lexicon.sqlite")
@@ -686,6 +945,9 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     suite_ids = {s.strip() for s in args.suites.split(",") if s.strip()}
+    if len(args.model_label) > len(args.model):
+        ap.error("more --model-label values than --model values")
+    alt_models = [(m, args.model_label[i] if i < len(args.model_label) else None) for i, m in enumerate(args.model)]
     engine = KirtisEngine(
         mode="lexicon" if args.lexicon_only else "auto",
         lexicon_db=args.lexicon_db,
@@ -696,8 +958,7 @@ def main(argv: list[str] | None = None) -> int:
     predictors = build_predictors(
         engine,
         include_baselines=not args.lexicon_only,
-        alt_model=None if args.lexicon_only else args.model,
-        alt_label=args.model_label,
+        alt_models=None if args.lexicon_only else alt_models,
         engines_out=engines,
     )
     by_name = dict(predictors)
@@ -719,6 +980,10 @@ def main(argv: list[str] | None = None) -> int:
     if "2" in suite_ids:
         docs = {d.strip() for d in args.heldout_docs.split(",") if d.strip()}
         report["suite_2"] = run_suite_2(predictors, engine=engine, heldout_n=args.heldout_n, docs=docs or None)
+    if "3" in suite_ids:
+        report["suite_3"] = run_suite_3(predictors, engine=engine, gold_file=args.gold_file, gold_n=args.gold_n)
+    if "7" in suite_ids:
+        report["suite_7"] = run_suite_7(predictors, engine=engine, liepa_file=args.liepa_file)
     if "4" in suite_ids:
         report["suite_4"] = run_suite_4(engine, adv)
         for name, eng in alt_engines.items():

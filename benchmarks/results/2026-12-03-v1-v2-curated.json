@@ -1,0 +1,646 @@
+{
+  "engine_mode": "ensemble",
+  "fusion_profile": "default",
+  "lexicon_stats": {
+    "available": true,
+    "db_path": "lt_morph_lexicon.sqlite",
+    "unique_words": 327980,
+    "homographs": 6076,
+    "lemmas_with_accent_class": 5362,
+    "meta": {
+      "train_row_limit": "100000",
+      "unique_words": "327980",
+      "homographs": "6076",
+      "lemmas_with_accent_class": "5362",
+      "built_at_utc": "2026-12-03T08:18:23Z"
+    }
+  },
+  "suite_1": {
+    "systems": [
+      {
+        "system": "Lexicon-Only",
+        "token_exact": 189,
+        "token_total": 204,
+        "token_pct": 92.65,
+        "pos_pct": 95.59,
+        "sent_exact": 7,
+        "sent_total": 15,
+        "sent_pct": 46.67,
+        "pair_exact": 0,
+        "pair_total": 13,
+        "pair_pct": 0.0,
+        "ms": 78.8,
+        "errors": [
+          {
+            "id": "adv_hom_01",
+            "word": "namo",
+            "pred": "namõ",
+            "accepted": [
+              "nãmo"
+            ]
+          },
+          {
+            "id": "adv_hom_01",
+            "word": "aukštas",
+            "pred": "áukštas",
+            "accepted": [
+              "aũkštas"
+            ]
+          },
+          {
+            "id": "adv_hom_02",
+            "word": "dienos",
+            "pred": "dienõs",
+            "accepted": [
+              "diẽnos"
+            ]
+          },
+          {
+            "id": "adv_hom_03",
+            "word": "aukštos",
+            "pred": "aukštõs",
+            "accepted": [
+              "áukštos"
+            ]
+          },
+          {
+            "id": "adv_hom_03",
+            "word": "šakos",
+            "pred": "šakõs",
+            "accepted": [
+              "šãkos"
+            ]
+          },
+          {
+            "id": "adv_pref_02",
+            "word": "pintinėlę",
+            "pred": "pintinė́lę",
+            "accepted": [
+              "pintinė̃lę"
+            ]
+          },
+          {
+            "id": "adv_oov_01",
+            "word": "žibintėlis",
+            "pred": "žibintė́lis",
+            "accepted": [
+              "žibintė̃lis"
+            ]
+          },
+          {
+            "id": "adv_oov_01",
+            "word": "aitvarėlis",
+            "pred": "aitvarė́lis",
+            "accepted": [
+              "aitvarė̃lis"
+            ]
+          },
+          {
+            "id": "adv_oov_01",
+            "word": "eglutėlės",
+            "pred": "eglutė́lės",
+            "accepted": [
+              "eglutė̃lės"
+            ]
+          },
+          {
+            "id": "adv_oov_02",
+            "word": "Pirkelėje",
+            "pred": "Pirkelė́je",
+            "accepted": [
+              "Pirkẽlėje"
+            ]
+          },
+          {
+            "id": "adv_oov_02",
+            "word": "staltiesėle",
+            "pred": "staltiesė́le",
+            "accepted": [
+              "staltiesėlè"
+            ]
+          },
+          {
+            "id": "adv_oov_02",
+            "word": "kūčiukai",
+            "pred": "kūčiúkai",
+            "accepted": [
+              "kūčiùkai"
+            ]
+          },
+          {
+            "id": "adv_voc_01",
+            "word": "mama",
+            "pred": "mamà",
+            "accepted": [
+              "mãma"
+            ]
+          },
+          {
+            "id": "adv_long_01",
+            "word": "pintinėlę",
+            "pred": "pintinė́lę",
+            "accepted": [
+              "pintinė̃lę"
+            ]
+          },
+          {
+            "id": "adv_long_01",
+            "word": "durų",
+            "pred": "durų̃",
+            "accepted": [
+              "dùrų"
+            ]
+          }
+        ]
+      },
+      {
+        "system": "LitLat-BERT ONNX",
+        "token_exact": 192,
+        "token_total": 204,
+        "token_pct": 94.12,
+        "pos_pct": 95.1,
+        "sent_exact": 6,
+        "sent_total": 15,
+        "sent_pct": 40.0,
+        "pair_exact": 10,
+        "pair_total": 13,
+        "pair_pct": 76.92,
+        "ms": 1227.4,
+        "errors": [
+          {
+            "id": "adv_hom_01",
+            "word": "šiltai",
+            "pred": "šil̃tai",
+            "accepted": [
+              "šiltaĩ"
+            ]
+          },
+          {
+            "id": "adv_hom_03",
+            "word": "siūbavo",
+            "pred": "siū́bavo",
+            "accepted": [
+              "siūbãvo"
+            ]
+          },
+          {
+            "id": "adv_oov_02",
+            "word": "šventiniai",
+            "pred": "šventìniai",
+            "accepted": [
+              "šveñtiniai"
+            ]
+          },
+          {
+            "id": "adv_oov_03",
+            "word": "vidurnakčio",
+            "pred": "vidur̃nakčio",
+            "accepted": [
+              "vidùrnakčio"
+            ]
+          },
+          {
+            "id": "adv_voc_01",
+            "word": "Prašom",
+            "pred": "Prašõm",
+            "accepted": [
+              "Prãšom"
+            ]
+          },
+          {
+            "id": "adv_voc_01",
+            "word": "ačiū",
+            "pred": "ačiū̃",
+            "accepted": [
+              "ãčiū"
+            ]
+          },
+          {
+            "id": "adv_voc_02",
+            "word": "Dėkui",
+            "pred": "Dė́kui",
+            "accepted": [
+              "Dė̃kui"
+            ]
+          },
+          {
+            "id": "adv_mix_01",
+            "word": "pirkioje",
+            "pred": "pirkiojè",
+            "accepted": [
+              "pir̃kioje"
+            ]
+          },
+          {
+            "id": "adv_for_02",
+            "word": "Labas",
+            "pred": "Labàs",
+            "accepted": [
+              "Lãbas"
+            ]
+          },
+          {
+            "id": "adv_long_01",
+            "word": "vidurnaktį",
+            "pred": "vidur̃naktį",
+            "accepted": [
+              "vidùrnaktį"
+            ]
+          },
+          {
+            "id": "adv_long_01",
+            "word": "pirkioje",
+            "pred": "pirkiojè",
+            "accepted": [
+              "pir̃kioje"
+            ]
+          },
+          {
+            "id": "adv_long_01",
+            "word": "raudonais",
+            "pred": "raudõnais",
+            "accepted": [
+              "raudónais"
+            ]
+          }
+        ]
+      },
+      {
+        "system": "Banano-kirtis-v2",
+        "token_exact": 203,
+        "token_total": 204,
+        "token_pct": 99.51,
+        "pos_pct": 99.51,
+        "sent_exact": 14,
+        "sent_total": 15,
+        "sent_pct": 93.33,
+        "pair_exact": 10,
+        "pair_total": 13,
+        "pair_pct": 76.92,
+        "ms": 1409.5,
+        "errors": [
+          {
+            "id": "adv_voc_02",
+            "word": "labanakt",
+            "pred": "labanakt",
+            "accepted": [
+              "labãnakt",
+              "labànakt"
+            ]
+          }
+        ]
+      },
+      {
+        "system": "kirtis-v1 (standalone)",
+        "token_exact": 201,
+        "token_total": 204,
+        "token_pct": 98.53,
+        "pos_pct": 98.53,
+        "sent_exact": 13,
+        "sent_total": 15,
+        "sent_pct": 86.67,
+        "pair_exact": 10,
+        "pair_total": 13,
+        "pair_pct": 76.92,
+        "ms": 1334.1,
+        "errors": [
+          {
+            "id": "adv_voc_02",
+            "word": "labanakt",
+            "pred": "labanakt",
+            "accepted": [
+              "labãnakt",
+              "labànakt"
+            ]
+          },
+          {
+            "id": "adv_long_01",
+            "word": "pirkioje",
+            "pred": "pirkiojè",
+            "accepted": [
+              "pir̃kioje"
+            ]
+          },
+          {
+            "id": "adv_long_01",
+            "word": "durų",
+            "pred": "durų̃",
+            "accepted": [
+              "dùrų"
+            ]
+          }
+        ]
+      },
+      {
+        "system": "kirtis-v2 (standalone)",
+        "token_exact": 201,
+        "token_total": 204,
+        "token_pct": 98.53,
+        "pos_pct": 98.53,
+        "sent_exact": 13,
+        "sent_total": 15,
+        "sent_pct": 86.67,
+        "pair_exact": 10,
+        "pair_total": 13,
+        "pair_pct": 76.92,
+        "ms": 1106.2,
+        "errors": [
+          {
+            "id": "adv_voc_02",
+            "word": "labanakt",
+            "pred": "labanãkt",
+            "accepted": [
+              "labãnakt",
+              "labànakt"
+            ]
+          },
+          {
+            "id": "adv_long_01",
+            "word": "pirkioje",
+            "pred": "pirkiojè",
+            "accepted": [
+              "pir̃kioje"
+            ]
+          },
+          {
+            "id": "adv_long_01",
+            "word": "durų",
+            "pred": "durų̃",
+            "accepted": [
+              "dùrų"
+            ]
+          }
+        ]
+      },
+      {
+        "system": "kirtis Ensemble",
+        "token_exact": 204,
+        "token_total": 204,
+        "token_pct": 100.0,
+        "pos_pct": 100.0,
+        "sent_exact": 15,
+        "sent_total": 15,
+        "sent_pct": 100.0,
+        "pair_exact": 13,
+        "pair_total": 13,
+        "pair_pct": 100.0,
+        "ms": 67.9,
+        "errors": []
+      },
+      {
+        "system": "kirtis Ensemble (kirtis-v1)",
+        "token_exact": 203,
+        "token_total": 204,
+        "token_pct": 99.51,
+        "pos_pct": 99.51,
+        "sent_exact": 14,
+        "sent_total": 15,
+        "sent_pct": 93.33,
+        "pair_exact": 13,
+        "pair_total": 13,
+        "pair_pct": 100.0,
+        "ms": 67.4,
+        "errors": [
+          {
+            "id": "adv_long_01",
+            "word": "durų",
+            "pred": "durų̃",
+            "accepted": [
+              "dùrų"
+            ]
+          }
+        ]
+      },
+      {
+        "system": "kirtis Ensemble (kirtis-v2)",
+        "token_exact": 203,
+        "token_total": 204,
+        "token_pct": 99.51,
+        "pos_pct": 99.51,
+        "sent_exact": 14,
+        "sent_total": 15,
+        "sent_pct": 93.33,
+        "pair_exact": 13,
+        "pair_total": 13,
+        "pair_pct": 100.0,
+        "ms": 68.8,
+        "errors": [
+          {
+            "id": "adv_long_01",
+            "word": "durų",
+            "pred": "durų̃",
+            "accepted": [
+              "dùrų"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "suite_4": {
+    "idempotency_passed": true,
+    "spelling_passed": true,
+    "legality_passed": true,
+    "quote_wrap_mismatches": 0,
+    "u0307_hygiene_passed": true
+  },
+  "suite_4_alt": {
+    "kirtis Ensemble (kirtis-v1)": {
+      "idempotency_passed": true,
+      "spelling_passed": true,
+      "legality_passed": true,
+      "quote_wrap_mismatches": 0,
+      "u0307_hygiene_passed": true
+    },
+    "kirtis Ensemble (kirtis-v2)": {
+      "idempotency_passed": true,
+      "spelling_passed": true,
+      "legality_passed": true,
+      "quote_wrap_mismatches": 0,
+      "u0307_hygiene_passed": true
+    }
+  },
+  "suite_5": {
+    "systems": [
+      {
+        "system": "Lexicon-Only",
+        "pair_exact": 2,
+        "pair_total": 29,
+        "pair_pct": 6.9,
+        "complex_exact": 49,
+        "complex_total": 50,
+        "complex_pct": 98.0,
+        "ms": 103.0
+      },
+      {
+        "system": "LitLat-BERT ONNX",
+        "pair_exact": 11,
+        "pair_total": 29,
+        "pair_pct": 37.93,
+        "complex_exact": 47,
+        "complex_total": 50,
+        "complex_pct": 94.0,
+        "ms": 1066.7
+      },
+      {
+        "system": "Banano-kirtis-v2",
+        "pair_exact": 28,
+        "pair_total": 29,
+        "pair_pct": 96.55,
+        "complex_exact": 49,
+        "complex_total": 50,
+        "complex_pct": 98.0,
+        "ms": 1601.0
+      },
+      {
+        "system": "kirtis-v1 (standalone)",
+        "pair_exact": 28,
+        "pair_total": 29,
+        "pair_pct": 96.55,
+        "complex_exact": 49,
+        "complex_total": 50,
+        "complex_pct": 98.0,
+        "ms": 1727.3
+      },
+      {
+        "system": "kirtis-v2 (standalone)",
+        "pair_exact": 28,
+        "pair_total": 29,
+        "pair_pct": 96.55,
+        "complex_exact": 49,
+        "complex_total": 50,
+        "complex_pct": 98.0,
+        "ms": 1735.6
+      },
+      {
+        "system": "kirtis Ensemble",
+        "pair_exact": 29,
+        "pair_total": 29,
+        "pair_pct": 100.0,
+        "complex_exact": 49,
+        "complex_total": 50,
+        "complex_pct": 98.0,
+        "ms": 95.2
+      },
+      {
+        "system": "kirtis Ensemble (kirtis-v1)",
+        "pair_exact": 29,
+        "pair_total": 29,
+        "pair_pct": 100.0,
+        "complex_exact": 49,
+        "complex_total": 50,
+        "complex_pct": 98.0,
+        "ms": 85.9
+      },
+      {
+        "system": "kirtis Ensemble (kirtis-v2)",
+        "pair_exact": 29,
+        "pair_total": 29,
+        "pair_pct": 100.0,
+        "complex_exact": 49,
+        "complex_total": 50,
+        "complex_pct": 98.0,
+        "ms": 111.5
+      }
+    ]
+  },
+  "suite_6": {
+    "trap_legality_passed": true,
+    "tag_cleanliness_passed": true,
+    "per_sentence_homograph_passed": true,
+    "hard_token_exact": 59,
+    "hard_token_total": 61,
+    "hard_token_pct": 96.72,
+    "hard_pos_pct": 96.72,
+    "hard_errors": [
+      {
+        "id": "hard_neut_01",
+        "word": "iškelta",
+        "pred": "iškeltà",
+        "accepted": [
+          "ìškelta"
+        ]
+      },
+      {
+        "id": "hard_def_01",
+        "word": "šventajai",
+        "pred": "šveñtajai",
+        "accepted": [
+          "šventãjai"
+        ]
+      }
+    ]
+  },
+  "suite_6_alt": {
+    "kirtis Ensemble (kirtis-v1)": {
+      "trap_legality_passed": true,
+      "tag_cleanliness_passed": true,
+      "per_sentence_homograph_passed": true,
+      "hard_token_exact": 58,
+      "hard_token_total": 61,
+      "hard_token_pct": 95.08,
+      "hard_pos_pct": 95.08,
+      "hard_errors": [
+        {
+          "id": "hard_neut_01",
+          "word": "iškelta",
+          "pred": "iškeltà",
+          "accepted": [
+            "ìškelta"
+          ]
+        },
+        {
+          "id": "hard_neut_01",
+          "word": "minčių",
+          "pred": "mìnčių",
+          "accepted": [
+            "minčių̃"
+          ]
+        },
+        {
+          "id": "hard_def_01",
+          "word": "šventajai",
+          "pred": "šveñtajai",
+          "accepted": [
+            "šventãjai"
+          ]
+        }
+      ]
+    },
+    "kirtis Ensemble (kirtis-v2)": {
+      "trap_legality_passed": true,
+      "tag_cleanliness_passed": true,
+      "per_sentence_homograph_passed": true,
+      "hard_token_exact": 58,
+      "hard_token_total": 61,
+      "hard_token_pct": 95.08,
+      "hard_pos_pct": 95.08,
+      "hard_errors": [
+        {
+          "id": "hard_neut_01",
+          "word": "iškelta",
+          "pred": "iškeltà",
+          "accepted": [
+            "ìškelta"
+          ]
+        },
+        {
+          "id": "hard_neut_01",
+          "word": "minčių",
+          "pred": "mìnčių",
+          "accepted": [
+            "minčių̃"
+          ]
+        },
+        {
+          "id": "hard_def_01",
+          "word": "šventajai",
+          "pred": "šveñtajai",
+          "accepted": [
+            "šventãjai"
+          ]
+        }
+      ]
+    }
+  }
+}

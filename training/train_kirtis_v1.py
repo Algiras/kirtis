@@ -298,6 +298,52 @@ def build_datasets(
     return train_ex, dev_ex, stats
 
 
+def load_word_examples(
+    path: Path,
+    tokenizer: Any,
+    *,
+    words_per_example: int = 12,
+    max_examples: int = 12_000,
+    max_length: int = 160,
+    seed: int = 42,
+    stats: dict[str, int] | None = None,
+) -> list[EncodedExample]:
+    """Turn `build_word_dataset.py` records into training examples of `words_per_example` isolated words.
+
+    Each record is `{"word": plain, "stressed": form}` with one known stress pattern. Words are
+    shuffled and packed several per example, so the model has to stress each one without context.
+    """
+    stats = stats if stats is not None else {}
+    for key in ("unaccented_alpha", "stressed_alpha", "mapped_stressed", "skipped_illegal", "skipped_unmapped"):
+        stats.setdefault(key, 0)
+    records: list[tuple[str, str]] = []
+    with path.open(encoding="utf-8") as fh:
+        for line in fh:
+            if not line.strip():
+                continue
+            rec = json.loads(line)
+            word, stressed = str(rec.get("word") or ""), str(rec.get("stressed") or "")
+            if word and stressed and " " not in word:
+                records.append((word, stressed))
+    random.Random(seed).shuffle(records)
+    examples: list[EncodedExample] = []
+    for i in range(0, len(records), max(1, words_per_example)):
+        if len(examples) >= max_examples:
+            break
+        chunk = records[i : i + words_per_example]
+        p_toks = [w for w, _ in chunk]
+        g_toks = [g for _, g in chunk]
+        w_labels = _encode_word_labels(p_toks, g_toks, stats)
+        if w_labels is None:
+            continue
+        ex = _tokenize_example(p_toks, w_labels, g_toks, tokenizer, max_length)
+        if ex is not None:
+            examples.append(ex)
+    stats["word_records"] = len(records)
+    stats["word_examples"] = len(examples)
+    return examples
+
+
 class _TokenDataset(Dataset[EncodedExample]):
     def __init__(self, items: list[EncodedExample]) -> None:
         self.items = items
@@ -355,7 +401,7 @@ def evaluate_dev(
     device: str,
     batch_size: int = 32,
 ) -> dict[str, float]:
-    """Evaluate real phonological token accuracy, sentence exactness, and ECE on `dev_items`."""
+    """Token accuracy, sentence exactness and ECE on `dev_items`, counting words the reference leaves unmarked."""
     model.eval()
     collate = _make_collate_fn(pad_token_id)
     loader = DataLoader(_TokenDataset(dev_items), batch_size=batch_size, shuffle=False, collate_fn=collate)
@@ -378,11 +424,22 @@ def evaluate_dev(
             sent_has_tok = False
             for wid, sw_idx in ex.word_subword_pos:
                 gold_w = normalize_kirtis(ex.gold_words[wid])
+                p_vec = probs[b_idx, sw_idx]
                 if stress_of(gold_w) is None:
+                    # A word the reference leaves bare: right only if "no stress" (class 0) wins.
+                    if ex.word_labels[wid] != 0:
+                        continue
+                    sent_has_tok = True
+                    correct = int(p_vec.argmax()) == 0
+                    tok_tot += 1
+                    if correct:
+                        tok_ok += 1
+                    else:
+                        sent_all_ok = False
+                    conf_pairs.append((float(p_vec.max()), correct))
                     continue
                 sent_has_tok = True
                 clean = strip_kirtis(ex.tokens[wid])
-                p_vec = probs[b_idx, sw_idx]
 
                 # Mask to phonologically valid Lithuanian stress cells
                 cell_probs: dict[tuple[int, str], float] = {}
@@ -396,7 +453,11 @@ def evaluate_dev(
                     st = stress_of(marked)
                     if st and valid_stress_cell(clean, st[0], st[1]):
                         cell_probs[st] = cell_probs.get(st, 0.0) + pr
-                if cell_probs:
+                if float(p_vec[0]) > 0.5:
+                    # Same rule as the runtime backend: a confident "no stress" leaves the word bare.
+                    pred_w = clean
+                    conf = float(p_vec[0])
+                elif cell_probs:
                     tot_m = sum(cell_probs.values())
                     best_cell, best_mass = max(cell_probs.items(), key=lambda x: x[1])
                     pred_w = normalize_kirtis(match_case(clean, apply_stress(clean, best_cell[0], best_cell[1])))
@@ -458,7 +519,21 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--kl-weight", type=float, default=0.0, help="Optional KL anchoring weight against frozen base model")
     ap.add_argument("--ema-decay", type=float, default=0.0, help="Optional EMA decay for trainable weights (e.g. 0.999)")
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--word-data", type=Path, default=None, help="word_stress_train.jsonl from build_word_dataset.py: isolated stressed words mixed into training")
+    ap.add_argument("--word-dev", type=Path, default=None, help="word_stress_dev.jsonl: words of lemmas absent from --word-data, evaluated separately")
+    ap.add_argument("--words-per-example", type=int, default=12)
+    ap.add_argument("--max-word-examples", type=int, default=12_000)
+    ap.add_argument("--max-word-dev", type=int, default=400, help="Word-dev examples (each holds --words-per-example words)")
+    ap.add_argument(
+        "--select-on",
+        choices=("sentence", "word", "mean"),
+        default="sentence",
+        help="Which dev accuracy picks the saved checkpoint; 'word' and 'mean' need --word-dev",
+    )
+    ap.add_argument("--dry-run", action="store_true", help="Build the datasets, score the base model on a dev sample, take two training steps, save nothing")
     args = ap.parse_args(argv)
+    if args.select_on != "sentence" and args.word_dev is None:
+        ap.error("--select-on word/mean needs --word-dev")
 
     random.seed(args.seed)
     torch.manual_seed(args.seed)
@@ -485,6 +560,37 @@ def main(argv: list[str] | None = None) -> int:
     )
     map_rate = 100.0 * data_stats["mapped_stressed"] / max(1, data_stats["stressed_alpha"])
     print(f"[kirtis-v1] dataset stats: {json.dumps(data_stats)} map_rate={map_rate:.2f}%", flush=True)
+
+    word_stats: dict[str, int] = {}
+    word_dev_items: list[EncodedExample] = []
+    if args.word_data is not None:
+        word_train = load_word_examples(
+            args.word_data,
+            tokenizer,
+            words_per_example=args.words_per_example,
+            max_examples=args.max_word_examples,
+            max_length=args.max_length,
+            seed=args.seed,
+            stats=word_stats,
+        )
+        train_items = train_items + word_train
+    if args.word_dev is not None:
+        word_dev_stats: dict[str, int] = {}
+        word_dev_items = load_word_examples(
+            args.word_dev,
+            tokenizer,
+            words_per_example=args.words_per_example,
+            max_examples=args.max_word_dev,
+            max_length=args.max_length,
+            seed=args.seed,
+            stats=word_dev_stats,
+        )
+        word_stats["word_dev_examples"] = len(word_dev_items)
+    if word_stats:
+        print(f"[kirtis-v1] word data: {json.dumps(word_stats)} train_examples_total={len(train_items)}", flush=True)
+    if args.dry_run:
+        dev_items = dev_items[:64]
+        word_dev_items = word_dev_items[:64]
 
     model = AutoModelForTokenClassification.from_pretrained(
         args.base_model,
@@ -526,15 +632,29 @@ def main(argv: list[str] | None = None) -> int:
             if param.requires_grad
         }
 
+    def _eval_all() -> dict[str, float]:
+        """Sentence dev metrics, plus `word_dev_*` on unseen-lemma words, plus the checkpoint-selection score."""
+        ev = evaluate_dev(model, dev_items, pad_id, device, batch_size=args.batch_size)
+        if word_dev_items:
+            wv = evaluate_dev(model, word_dev_items, pad_id, device, batch_size=args.batch_size)
+            ev.update({"word_" + k: v for k, v in wv.items() if k in ("dev_tok_acc", "dev_tok_exact", "dev_tok_total", "dev_ece")})
+        if args.select_on == "word":
+            ev["select_score"] = ev["word_dev_tok_acc"]
+        elif args.select_on == "mean":
+            ev["select_score"] = round((ev["dev_tok_acc"] + ev["word_dev_tok_acc"]) / 2.0, 3)
+        else:
+            ev["select_score"] = ev["dev_tok_acc"]
+        return ev
+
     def _eval_with_ema() -> dict[str, float]:
         if ema_shadow is None:
-            return evaluate_dev(model, dev_items, pad_id, device, batch_size=args.batch_size)
+            return _eval_all()
         backup = {name: p.detach().clone() for name, p in model.named_parameters() if name in ema_shadow}
         for name, param in model.named_parameters():
             if name in ema_shadow:
                 param.data.copy_(ema_shadow[name].data)
         try:
-            return evaluate_dev(model, dev_items, pad_id, device, batch_size=args.batch_size)
+            return _eval_all()
         finally:
             for name, param in model.named_parameters():
                 if name in backup:
@@ -570,11 +690,13 @@ def main(argv: list[str] | None = None) -> int:
     )
     scheduler = get_cosine_schedule_with_warmup(optimizer, warmup_steps, total_steps)
 
-    args.out_dir.mkdir(parents=True, exist_ok=True)
-    init_eval = evaluate_dev(model, dev_items, pad_id, device, batch_size=args.batch_size)
+    if not args.dry_run:
+        args.out_dir.mkdir(parents=True, exist_ok=True)
+    init_eval = _eval_all()
     print(f"[kirtis-v1] step=0 (base) dev={json.dumps(init_eval)}", flush=True)
 
-    best_tok_acc = -1.0
+    best_tok_acc = -1.0  # best --select-on score so far
+    best_dev_acc = -1.0  # sentence-dev token accuracy of that checkpoint
     history: list[dict[str, Any]] = [{"step": 0, **init_eval}]
     global_step = 0
     rng = random.Random(args.seed)
@@ -623,6 +745,9 @@ def main(argv: list[str] | None = None) -> int:
                             ema_shadow[name].mul_(args.ema_decay).add_(param.detach(), alpha=1.0 - args.ema_decay)
 
             global_step += 1
+            if args.dry_run and global_step >= 2:
+                print(f"[kirtis-v1] dry run: 2 steps taken, last loss={float(loss.item()):.4f}; nothing saved", flush=True)
+                return 0
             running_loss += float(loss.item())
             running_toks += int(batch["attention_mask"].sum().item())
 
@@ -643,26 +768,32 @@ def main(argv: list[str] | None = None) -> int:
                 ev = _eval_with_ema()
                 history.append({"step": global_step, "epoch": epoch, **ev})
                 print(f"[kirtis-v1] EVAL step={global_step}: {json.dumps(ev)}", flush=True)
-                if ev["dev_tok_acc"] > best_tok_acc:
-                    best_tok_acc = ev["dev_tok_acc"]
+                if ev["select_score"] > best_tok_acc:
+                    best_tok_acc = ev["select_score"]
+                    best_dev_acc = ev["dev_tok_acc"]
                     _save_best(args.out_dir)
-                    print(f"[kirtis-v1] Saved new best checkpoint ({best_tok_acc:.3f}%)", flush=True)
+                    print(f"[kirtis-v1] Saved new best checkpoint ({args.select_on} score {best_tok_acc:.3f}%)", flush=True)
 
         ev = _eval_with_ema()
         history.append({"step": global_step, "epoch": epoch, "end_of_epoch": True, **ev})
         print(f"[kirtis-v1] EPOCH {epoch} EVAL: {json.dumps(ev)}", flush=True)
-        if ev["dev_tok_acc"] > best_tok_acc:
-            best_tok_acc = ev["dev_tok_acc"]
+        if ev["select_score"] > best_tok_acc:
+            best_tok_acc = ev["select_score"]
+            best_dev_acc = ev["dev_tok_acc"]
             _save_best(args.out_dir)
-            print(f"[kirtis-v1] Saved new best checkpoint ({best_tok_acc:.3f}%)", flush=True)
+            print(f"[kirtis-v1] Saved new best checkpoint ({args.select_on} score {best_tok_acc:.3f}%)", flush=True)
 
     summary = {
         "base_model": args.base_model,
         "device": device,
         "trainable_params": trainable_params,
         "total_params": total_params,
-        "best_dev_tok_acc": best_tok_acc,
+        "best_dev_tok_acc": best_dev_acc,
+        "best_select_score": best_tok_acc,
+        "select_on": args.select_on,
+        "seed": args.seed,
         "data_stats": data_stats,
+        "word_stats": word_stats,
         "map_rate_pct": round(map_rate, 3),
         "total_train_sec": round(time.perf_counter() - t_train0, 2),
         "history": history,
