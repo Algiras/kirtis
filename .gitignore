@@ -32,3 +32,4 @@ htmlcov/
 *.mp3
 /out/
 .DS_Store
+*.pdf

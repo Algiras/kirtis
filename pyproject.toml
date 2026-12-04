@@ -60,8 +60,11 @@ corpus = [
   "huggingface-hub>=0.23",
   "pyarrow>=14.0",
 ]
+gold = [
+  "pdfminer.six>=20221105",
+]
 all = [
-  "kirtis[neural,audio,corpus]",
+  "kirtis[neural,audio,corpus,gold]",
 ]
 dev = [
   "mypy>=1.10",

@@ -37,6 +37,63 @@ def _p(p: float) -> str:
     return f"{p:.3f}"
 
 
+def _main_table(s: dict[str, Any], metric: str, *, with_position: bool = False) -> list[str]:
+    # Tokens/s is left out: ensemble rows reuse the standalone rows' memoised model outputs.
+    pos_head, pos_rule = ("| Right letter, any mark ", "| --- ") if with_position else ("", "")
+    out = [
+        f"| System | Token {metric} | 95% CI | Errors | Whole sentences | 95% CI {pos_head}| ECE |",
+        f"| --- | --- | --- | --- | --- | --- {pos_rule}| --- |",
+    ]
+    for y in s["systems"]:
+        pos = f"| {y['pos_pct']:.2f}% " if with_position else ""
+        out.append(
+            f"| {y['system']} | {_frac(y['token_exact'], y['token_total'])} ({y['token_pct']:.2f}%) | {_ci(y['token_ci95'])} "
+            f"| {y['token_errors']:,} | {_frac(y['sent_exact'], y['sent_total'])} ({y['sent_pct']:.2f}%) | {_ci(y['sent_ci95'])} "
+            f"{pos}| {y['ece']:.4f} |"
+        )
+    return out
+
+
+def _class_table(s: dict[str, Any], metric: str) -> list[str]:
+    tc = s["token_classes"]
+    out = [
+        f"By token class and lexicon stratum ({metric} %, count in the header):",
+        "",
+        f"| System | Regular words ({tc['regular']:,}) | ALL-CAPS ({tc['all_caps']:,}) | Unmarked ({tc['unmarked']:,}) "
+        f"| Homographs ({s['homograph_tokens']:,}) | Not in lexicon ({s['oov_tokens']:,}) |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    for y in s["systems"]:
+        bc = y["by_class"]
+        out.append(
+            f"| {y['system']} | {_pc(bc['regular']['pct'])} | {_pc(bc['all_caps']['pct'])} | {_pc(bc['unmarked']['pct'])} "
+            f"| {_pc(y['homograph_pct'])} | {_pc(y['oov_pct'])} |"
+        )
+    return out
+
+
+def _kinds_table(s: dict[str, Any], title: str) -> list[str]:
+    out = [
+        title,
+        "",
+        "| System | Wrong syllable | Wrong tone | Missing mark | Spurious mark | Other |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    for y in s["systems"]:
+        k = y["error_kinds"]
+        out.append(
+            f"| {y['system']} | {k['wrong_syllable']:,} | {k['wrong_tone']:,} | {k['missing_mark']:,} | {k['spurious_mark']:,} | {k['other']:,} |"
+        )
+    return out
+
+
+def _paired_cells(pr: dict[str, Any]) -> str:
+    return (
+        f"{pr['only_system_correct']:,} | {pr['only_versus_correct']:,} | {pr['diff_pp']:+.2f} "
+        f"| {pr['diff_ci95_pp'][0]:+.2f} to {pr['diff_ci95_pp'][1]:+.2f} | {_p(pr['mcnemar_p'])} |"
+    )
+
+
 def suite_2_tables(s2: dict[str, Any]) -> list[str]:
     out: list[str] = []
     docs = s2.get("docs") or {}
@@ -49,30 +106,9 @@ def suite_2_tables(s2: dict[str, Any]) -> list[str]:
         f"Strata: {s2['homograph_tokens']:,} lexicon homographs, {s2['oov_tokens']:,} tokens absent from the lexicon."
     )
     out.append("")
-    # Tokens/s is left out: ensemble rows reuse the standalone rows' memoised model outputs.
-    out.append("| System | Token agreement | 95% CI | Errors | Whole sentences | 95% CI | ECE |")
-    out.append("| --- | --- | --- | --- | --- | --- | --- |")
-    for y in s2["systems"]:
-        out.append(
-            f"| {y['system']} | {_frac(y['token_exact'], y['token_total'])} ({y['token_pct']:.2f}%) | {_ci(y['token_ci95'])} "
-            f"| {y['token_errors']:,} | {_frac(y['sent_exact'], y['sent_total'])} ({y['sent_pct']:.2f}%) | {_ci(y['sent_ci95'])} "
-            f"| {y['ece']:.4f} |"
-        )
+    out += _main_table(s2, "agreement")
     out.append("")
-    out.append("By token class and lexicon stratum (agreement %, count in the header):")
-    out.append("")
-    tc = s2["token_classes"]
-    out.append(
-        f"| System | Regular words ({tc['regular']:,}) | ALL-CAPS ({tc['all_caps']:,}) | Unmarked ({tc['unmarked']:,}) "
-        f"| Homographs ({s2['homograph_tokens']:,}) | Not in lexicon ({s2['oov_tokens']:,}) |"
-    )
-    out.append("| --- | --- | --- | --- | --- | --- |")
-    for y in s2["systems"]:
-        bc = y["by_class"]
-        out.append(
-            f"| {y['system']} | {_pc(bc['regular']['pct'])} | {_pc(bc['all_caps']['pct'])} | {_pc(bc['unmarked']['pct'])} "
-            f"| {_pc(y['homograph_pct'])} | {_pc(y['oov_pct'])} |"
-        )
+    out += _class_table(s2, "agreement")
     out.append("")
     out.append("By document (token agreement %, tokens in the header):")
     out.append("")
@@ -82,15 +118,7 @@ def suite_2_tables(s2: dict[str, Any]) -> list[str]:
     for y in s2["systems"]:
         out.append(f"| {y['system']} | " + " | ".join(_pc(y["by_doc"][d]["pct"]) for d in names) + " |")
     out.append("")
-    out.append("Disagreements by kind:")
-    out.append("")
-    out.append("| System | Wrong syllable | Wrong tone | Missing mark | Spurious mark | Other |")
-    out.append("| --- | --- | --- | --- | --- | --- |")
-    for y in s2["systems"]:
-        k = y["error_kinds"]
-        out.append(
-            f"| {y['system']} | {k['wrong_syllable']:,} | {k['wrong_tone']:,} | {k['missing_mark']:,} | {k['spurious_mark']:,} | {k['other']:,} |"
-        )
+    out += _kinds_table(s2, "Disagreements by kind:")
     if s2.get("paired"):
         out.append("")
         ref = s2["paired"][0]["system"]
@@ -99,10 +127,103 @@ def suite_2_tables(s2: dict[str, Any]) -> list[str]:
         out.append("| Versus | Only it is right | Only the other is right | Difference (pp) | 95% CI (pp) | McNemar p |")
         out.append("| --- | --- | --- | --- | --- | --- |")
         for pr in s2["paired"]:
-            out.append(
-                f"| {pr['versus']} | {pr['only_system_correct']:,} | {pr['only_versus_correct']:,} | {pr['diff_pp']:+.2f} "
-                f"| {pr['diff_ci95_pp'][0]:+.2f} to {pr['diff_ci95_pp'][1]:+.2f} | {_p(pr['mcnemar_p'])} |"
-            )
+            out.append(f"| {pr['versus']} | {_paired_cells(pr)}")
+    return out
+
+
+def suite_3_tables(s3: dict[str, Any]) -> list[str]:
+    """Tables for the hand-stressed reference: counts, intervals, genre parts, error kinds, every pair."""
+    out: list[str] = []
+    src = s3.get("source") or {}
+    parts = s3.get("parts") or {}
+    tc = s3["token_classes"]
+    part_txt = ", ".join(f"{name} {parts[name]['sentences']:,} sentences / {parts[name]['tokens']:,} tokens" for name in sorted(parts))
+    cite = (
+        f"*{src['title']}* (ed. {src['editor']}; {src['publisher']}, {src['year']}; ISBN {src['isbn']})"
+        if src.get("title")
+        else f"`{src.get('id', 'user-supplied file')}`"
+    )
+    out.append(
+        f"{s3['sentences_used']:,} sentences / {s3['tokens_used']:,} word tokens carrying {s3['stress_marks']:,} hand-placed stress marks, "
+        f"from {cite}: {part_txt}. {s3['duplicates_skipped']} repeated sentences skipped. "
+        f"Token classes: {tc['regular']:,} regular words, {tc['all_caps']:,} ALL-CAPS words, "
+        f"{tc['unmarked']:,} tokens the reference leaves unmarked (foreign words, initials, letter names, a few bare words in the print). "
+        f"Strata: {s3['homograph_tokens']:,} lexicon homographs, {s3['oov_tokens']:,} tokens absent from the lexicon."
+    )
+    if s3.get("subsample"):
+        out.append(f"Evenly spaced subsample of {s3['subsample']:,} sentences, not the full set.")
+    ov = s3.get("corpus_overlap")
+    if ov:
+        out.append("")
+        out.append(
+            f"Overlap with the training corpus: {ov['shared_with_rows_below_100k']} of the {ov['sentences_checked']:,} sentences long enough to check "
+            f"share a {ov['ngram']}-word sequence with rows below 100,000 of `meldynamics/lt-stressed-corpus`, "
+            f"and {ov['shared_with_rows_from_100k']} more with the rows from 100,000 on."
+        )
+    out.append("")
+    out += _main_table(s3, "accuracy", with_position=True)
+    out.append("")
+    names = sorted(parts)
+    out.append("By genre (token accuracy with its 95% CI; tokens in the header):")
+    out.append("")
+    out.append("| System | " + " | ".join(f"{d.capitalize()} ({parts[d]['tokens']:,}) | 95% CI" for d in names) + " |")
+    out.append("| --- |" + " --- | --- |" * len(names))
+    for y in s3["systems"]:
+        cells = " | ".join(f"{_pc(y['by_part'][d]['pct'])} | {_ci(y['by_part'][d]['ci95'])}" for d in names)
+        out.append(f"| {y['system']} | {cells} |")
+    out.append("")
+    out += _class_table(s3, "accuracy")
+    out.append("")
+    out += _kinds_table(s3, "Errors by kind:")
+    if s3.get("paired"):
+        out.append("")
+        out.append("Paired comparison of every two systems on the same tokens (difference = first minus second; p-values are not adjusted for the number of comparisons):")
+        out.append("")
+        out.append("| System | Versus | Only the first is right | Only the second is right | Difference (pp) | 95% CI (pp) | McNemar p |")
+        out.append("| --- | --- | --- | --- | --- | --- | --- |")
+        for pr in s3["paired"]:
+            out.append(f"| {pr['system']} | {pr['versus']} | {_paired_cells(pr)}")
+    return out
+
+
+def suite_7_tables(s7: dict[str, Any]) -> list[str]:
+    """Tables for the LIEPA prompts: agreement on the words the reference marks, every pair of systems."""
+    out: list[str] = []
+    src = s7.get("source") or {}
+    out.append(
+        f"{s7['phrases_used']:,} unique phrases of [`{src.get('repo', 'meldynamics/liepa-tts')}`]({src.get('url', '')}) "
+        f"({src.get('licence', 'CC BY 4.0')}) holding {s7['words_in_phrases']:,} words, of which the reference marks {s7['tokens_used']:,}; "
+        f"only those are scored. {src.get('recordings', 0):,} recordings by four speakers reduce to {src.get('unique_phrases', 0):,} phrases; "
+        f"{s7['phrases_too_short']:,} with fewer than three words and {s7['phrases_without_marks']:,} without any mark are left out. "
+        f"Strata of the scored words: {s7['homograph_tokens']:,} lexicon homographs, {s7['oov_tokens']:,} absent from the lexicon."
+    )
+    ov = s7.get("corpus_overlap")
+    if ov:
+        out.append("")
+        out.append(
+            f"Overlap with the training corpus: {ov['shared_with_rows_below_100k']} of the {ov['sentences_checked']:,} phrases long enough to check "
+            f"share a {ov['ngram']}-word sequence with rows below 100,000 of `meldynamics/lt-stressed-corpus`, "
+            f"and {ov['shared_with_rows_from_100k']} more with the rows from 100,000 on."
+        )
+    out.append("")
+    out += _main_table(s7, "agreement", with_position=True)
+    out.append("")
+    out.append("By lexicon stratum (agreement %, scored words in the header):")
+    out.append("")
+    out.append(f"| System | Homographs ({s7['homograph_tokens']:,}) | Not in lexicon ({s7['oov_tokens']:,}) |")
+    out.append("| --- | --- | --- |")
+    for y in s7["systems"]:
+        out.append(f"| {y['system']} | {_pc(y['homograph_pct'])} | {_pc(y['oov_pct'])} |")
+    out.append("")
+    out += _kinds_table(s7, "Disagreements by kind:")
+    if s7.get("paired"):
+        out.append("")
+        out.append("Paired comparison of every two systems on the same words (difference = first minus second; p-values are not adjusted for the number of comparisons):")
+        out.append("")
+        out.append("| System | Versus | Only the first agrees | Only the second agrees | Difference (pp) | 95% CI (pp) | McNemar p |")
+        out.append("| --- | --- | --- | --- | --- | --- | --- |")
+        for pr in s7["paired"]:
+            out.append(f"| {pr['system']} | {pr['versus']} | {_paired_cells(pr)}")
     return out
 
 
@@ -150,6 +271,10 @@ def main(argv: list[str] | None = None) -> int:
     lines: list[str] = []
     if report.get("suite_2", {}).get("systems"):
         lines += ["### Corpus agreement", ""] + suite_2_tables(report["suite_2"]) + [""]
+    if report.get("suite_3", {}).get("systems"):
+        lines += ["### Accuracy against hand-verified stress", ""] + suite_3_tables(report["suite_3"]) + [""]
+    if report.get("suite_7", {}).get("systems"):
+        lines += ["### Agreement with LIEPA synthesizer stress", ""] + suite_7_tables(report["suite_7"]) + [""]
     cur = curated_tables(report)
     if cur:
         lines += ["### Curated regression suites", ""] + cur
