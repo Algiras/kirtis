@@ -19,6 +19,8 @@ When installing optional neural weights, audio forced-alignment models, or compi
 | **Lithuanian G2P / LIEPA-3 + VDU EMO Lexicon** | ~233k stress-annotated pronunciation lexicon (OOV coverage expansion) | [`svogunas/g2p-lt-lexicon`](https://github.com/svogunas/g2p-lt-lexicon) / HF mirror | Based on LIEPA-3 and VDU EMO pronunciation resources; follow upstream repo attribution. |
 | **Wav2Vec2 XLSR Lithuanian** | CTC character posterior forced word alignment (`words_json`-free audio verification) | [`m3hrdadfi/wav2vec2-large-xlsr-lithuanian`](https://huggingface.co/m3hrdadfi/wav2vec2-large-xlsr-lithuanian) | Fine-tuned XLSR-53 Lithuanian ASR model; **Apache-2.0**. |
 
+The [TTS resource guide](benchmarks/data/tts/README.md) lists additional external sources and clip-specific attribution. The opt-in acoustic checker uses `ltstress` code (Apache-2.0) and `renaldux/lt-stress-detector` weights (CC BY-SA 4.0). Both are downloaded separately. The existing `kirtis-v2` card lists CC BY 4.0 and its training word set lists CC BY-SA 4.0. The portable source exports in this guide are built from their cited corpora and lexicon.
+
 > **Important:** Do not commit the chrestomathy PDF, its extracted sentences, or any file derived from them to this repository or to a published dataset.
 >
 > **Important:** The compiled SQLite lexicon (`lt_morph_lexicon.sqlite`) is **not** committed to git. Users compile it locally via `kirtis corpus-build` so provenance, filtering, and held-out split boundaries (`rows >= 100,000`) remain reproducible.
