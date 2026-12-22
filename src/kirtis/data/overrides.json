@@ -344,6 +344,232 @@
         "slogos": "slogõs",
         "slogų": "slogų̃"
       }
+    },
+    {
+      "lemma": "geidulys",
+      "upos": "NOUN",
+      "accent_class": "3b",
+      "note": "desire",
+      "sources": [
+        "LKŽ, geidulys 1 (3b): http://lkz.lt/?zodis=geidulys&id=11026180000",
+        "VDU Kirčiuoklis (every form): https://kalbu.vdu.lt/mokymosi-priemones/kirciuoklis/"
+      ],
+      "forms": {
+        "geidulys": "geidulỹs",
+        "geidulio": "geĩdulio",
+        "geiduly": "geidulỹ",
+        "geiduliams": "geiduliáms",
+        "geidulius": "geĩdulius",
+        "geiduliais": "geiduliaĩs",
+        "geiduliuose": "geiduliuosè",
+        "geiduliui": "geĩduliui",
+        "geidulį": "geĩdulį",
+        "geiduliu": "geĩduliu",
+        "geidulyje": "geidulyjè",
+        "geiduliai": "geiduliaĩ",
+        "geidulių": "geidulių̃"
+      }
+    },
+    {
+      "lemma": "graudulys",
+      "upos": "NOUN",
+      "accent_class": "3b",
+      "note": "sorrow; plural left out because it is spelled like another noun or adjective in -ulis",
+      "sources": [
+        "LKŽ, graudulys 1 (3b): http://lkz.lt/?zodis=graudulys&id=11073560000",
+        "VDU Kirčiuoklis (every form): https://kalbu.vdu.lt/mokymosi-priemones/kirciuoklis/"
+      ],
+      "forms": {
+        "graudulys": "graudulỹs",
+        "graudulio": "graũdulio",
+        "grauduly": "graudulỹ",
+        "grauduliui": "graũduliui",
+        "graudulį": "graũdulį",
+        "grauduliu": "graũduliu",
+        "graudulyje": "graudulyjè"
+      }
+    },
+    {
+      "lemma": "jaudulys",
+      "upos": "NOUN",
+      "accent_class": "3a",
+      "note": "excitement; VDU also accepts 3b (jaũdulį)",
+      "sources": [
+        "LKŽ, jaudulys (3a): http://lkz.lt/?zodis=jaudulys&id=16001740000",
+        "VDU Kirčiuoklis (every form): https://kalbu.vdu.lt/mokymosi-priemones/kirciuoklis/"
+      ],
+      "forms": {
+        "jaudulys": "jaudulỹs",
+        "jaudulio": "jáudulio",
+        "jauduly": "jaudulỹ",
+        "jauduliams": "jauduliáms",
+        "jaudulius": "jáudulius",
+        "jauduliais": "jauduliaĩs",
+        "jauduliuose": "jauduliuosè",
+        "jauduliui": "jáuduliui",
+        "jaudulį": "jáudulį",
+        "jauduliu": "jáuduliu",
+        "jaudulyje": "jaudulyjè",
+        "jauduliai": "jauduliaĩ",
+        "jaudulių": "jaudulių̃"
+      }
+    },
+    {
+      "lemma": "maudulys",
+      "upos": "NOUN",
+      "accent_class": "3b",
+      "note": "ache; plural left out because it is spelled like another noun or adjective in -ulis",
+      "sources": [
+        "LKŽ, maudulys (3b): http://lkz.lt/?zodis=maudulys&id=19024000000",
+        "VDU Kirčiuoklis (every form): https://kalbu.vdu.lt/mokymosi-priemones/kirciuoklis/"
+      ],
+      "forms": {
+        "maudulys": "maudulỹs",
+        "maudulio": "maũdulio",
+        "mauduly": "maudulỹ",
+        "mauduliui": "maũduliui",
+        "maudulį": "maũdulį",
+        "mauduliu": "maũduliu",
+        "maudulyje": "maudulyjè"
+      }
+    },
+    {
+      "lemma": "niežulys",
+      "upos": "NOUN",
+      "accent_class": "3b",
+      "note": "itch; plural left out because it is spelled like another noun or adjective in -ulis",
+      "sources": [
+        "LKŽ, niežulys (3b): http://lkz.lt/?zodis=nie%C5%BEulys&id=20038740000",
+        "VDU Kirčiuoklis (every form): https://kalbu.vdu.lt/mokymosi-priemones/kirciuoklis/"
+      ],
+      "forms": {
+        "niežulys": "niežulỹs",
+        "niežulio": "niẽžulio",
+        "niežuly": "niežulỹ",
+        "niežuliui": "niẽžuliui",
+        "niežulį": "niẽžulį",
+        "niežuliu": "niẽžuliu",
+        "niežulyje": "niežulyjè"
+      }
+    },
+    {
+      "lemma": "ryšulys",
+      "upos": "NOUN",
+      "accent_class": "3b",
+      "note": "bundle",
+      "sources": [
+        "LKŽ, ryšulys (3b): http://lkz.lt/?zodis=ry%C5%A1ulys&id=23060970000",
+        "VDU Kirčiuoklis (every form): https://kalbu.vdu.lt/mokymosi-priemones/kirciuoklis/"
+      ],
+      "forms": {
+        "ryšulys": "ryšulỹs",
+        "ryšulio": "rỹšulio",
+        "ryšuly": "ryšulỹ",
+        "ryšuliams": "ryšuliáms",
+        "ryšulius": "rỹšulius",
+        "ryšuliais": "ryšuliaĩs",
+        "ryšuliuose": "ryšuliuosè",
+        "ryšuliui": "rỹšuliui",
+        "ryšulį": "rỹšulį",
+        "ryšuliu": "rỹšuliu",
+        "ryšulyje": "ryšulyjè",
+        "ryšuliai": "ryšuliaĩ",
+        "ryšulių": "ryšulių̃"
+      }
+    },
+    {
+      "lemma": "snaudulys",
+      "upos": "NOUN",
+      "accent_class": "3b",
+      "note": "drowsiness; VDU also accepts 3a (snáudulį); plural left out because it is spelled like another noun or adjective in -ulis",
+      "sources": [
+        "LKŽ, snaudulys 1 (3b, 3a): http://lkz.lt/?zodis=snaudulys&id=24154260000",
+        "VDU Kirčiuoklis (every form): https://kalbu.vdu.lt/mokymosi-priemones/kirciuoklis/"
+      ],
+      "forms": {
+        "snaudulys": "snaudulỹs",
+        "snaudulio": "snaũdulio",
+        "snauduly": "snaudulỹ",
+        "snauduliui": "snaũduliui",
+        "snaudulį": "snaũdulį",
+        "snauduliu": "snaũduliu",
+        "snaudulyje": "snaudulyjè"
+      }
+    },
+    {
+      "lemma": "virpulys",
+      "upos": "NOUN",
+      "accent_class": "3a",
+      "note": "tremor; LKŽ also lists 3b",
+      "sources": [
+        "LKŽ, virpulys (3a, 3b): http://lkz.lt/?zodis=virpulys&id=30116150000",
+        "VDU Kirčiuoklis (every form): https://kalbu.vdu.lt/mokymosi-priemones/kirciuoklis/"
+      ],
+      "forms": {
+        "virpulys": "virpulỹs",
+        "virpulio": "vìrpulio",
+        "virpuly": "virpulỹ",
+        "virpuliams": "virpuliáms",
+        "virpulius": "vìrpulius",
+        "virpuliais": "virpuliaĩs",
+        "virpuliuose": "virpuliuosè",
+        "virpuliui": "vìrpuliui",
+        "virpulį": "vìrpulį",
+        "virpuliu": "vìrpuliu",
+        "virpulyje": "virpulyjè",
+        "virpuliai": "virpuliaĩ",
+        "virpulių": "virpulių̃"
+      }
+    },
+    {
+      "lemma": "šviesulys",
+      "upos": "NOUN",
+      "accent_class": "3b",
+      "note": "luminary",
+      "sources": [
+        "LKŽ, šviesulys (3b): http://lkz.lt/?zodis=%C5%A1viesulys&id=25140810000",
+        "VDU Kirčiuoklis (every form): https://kalbu.vdu.lt/mokymosi-priemones/kirciuoklis/"
+      ],
+      "forms": {
+        "šviesulys": "šviesulỹs",
+        "šviesulio": "šviẽsulio",
+        "šviesuly": "šviesulỹ",
+        "šviesuliams": "šviesuliáms",
+        "šviesulius": "šviẽsulius",
+        "šviesuliais": "šviesuliaĩs",
+        "šviesuliuose": "šviesuliuosè",
+        "šviesuliui": "šviẽsuliui",
+        "šviesulį": "šviẽsulį",
+        "šviesuliu": "šviẽsuliu",
+        "šviesulyje": "šviesulyjè",
+        "šviesuliai": "šviesuliaĩ",
+        "šviesulių": "šviesulių̃"
+      }
+    },
+    {
+      "lemma": "traukulys",
+      "upos": "NOUN",
+      "accent_class": "3b",
+      "note": "cramp; 3b follows DŽ, VDU also accepts 3a (tráukulį)",
+      "sources": [
+        "LKŽ, traukulys (3a, 3b): http://lkz.lt/?zodis=traukulys&id=26087030000",
+        "VDU Kirčiuoklis (every form): https://kalbu.vdu.lt/mokymosi-priemones/kirciuoklis/"
+      ],
+      "forms": {
+        "traukulys": "traukulỹs",
+        "traukulio": "traũkulio",
+        "traukuliams": "traukuliáms",
+        "traukulius": "traũkulius",
+        "traukuliais": "traukuliaĩs",
+        "traukuliuose": "traukuliuosè",
+        "traukuliai": "traukuliaĩ",
+        "traukulių": "traukulių̃",
+        "traukuliui": "traũkuliui",
+        "traukulį": "traũkulį",
+        "traukuliu": "traũkuliu",
+        "traukulyje": "traukulyjè",
+        "traukuly": "traukulỹ"
+      }
     }
   ]
 }
