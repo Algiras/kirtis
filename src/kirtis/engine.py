@@ -111,8 +111,8 @@ DEFAULT_PROFILE = replace(
     oov_max_primary=None,
     oov_min_pos_conf=0.0,
 )
-# Opt-in: trusts the lexicon more when the tagger agrees with its reading. Chosen on isolated words with
-# the kirtis-v2 backbone and not measured with Banano-kirtis-v2, so it is not the default.
+# Opt-in: trusts the lexicon more when the tagger agrees with its reading. The bonus was chosen on
+# isolated words; the README has the results. Suite 2 has not been run with it, so it is not the default.
 LEXICON_PROFILE = replace(DEFAULT_PROFILE, name="lexicon", w_lex_reading=5.0)
 FUSION_PROFILES: dict[str, FusionProfile] = {
     "default": DEFAULT_PROFILE,
