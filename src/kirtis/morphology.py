@@ -162,6 +162,25 @@ HOMOGRAPH_PARADIGMS: dict[str, list[ParadigmCandidate]] = {
         ParadigmCandidate("senõs", ("ADJ",), {"Case": ("Gen",), "Number": ("Sing",)}, "vns. kilm."),
         ParadigmCandidate("sẽnos", ("ADJ",), {"Case": ("Nom", "Voc"), "Number": ("Plur",)}, "dgs. vard."),
     ],
+    # Readings the compiled lexicon lacks or the models lose in context; forms from Wiktionary's
+    # tables, headwords and accent classes from LKŽ
+    "vienos": [
+        ParadigmCandidate("vienõs", ("ADJ", "NUM", "PRON", "DET"), {"Case": ("Gen",), "Number": ("Sing",)}, "vns. kilm."),
+        ParadigmCandidate("víenos", ("ADJ", "NUM", "PRON", "DET"), {"Case": ("Nom", "Voc"), "Number": ("Plur",)}, "dgs. vard."),
+    ],
+    "valdžios": [
+        ParadigmCandidate("valdžiõs", ("NOUN",), {"Case": ("Gen",), "Number": ("Sing",)}, "vns. kilm."),
+        ParadigmCandidate("val̃džios", ("NOUN",), {"Case": ("Nom", "Voc"), "Number": ("Plur",)}, "dgs. vard."),
+    ],
+    "naudos": [
+        ParadigmCandidate("naudõs", ("NOUN",), {"Case": ("Gen",), "Number": ("Sing",)}, "daikt. vns. kilm."),
+        ParadigmCandidate("náudos", ("NOUN",), {"Case": ("Nom", "Voc"), "Number": ("Plur",)}, "daikt. dgs. vard."),
+        ParadigmCandidate("naudós", ("VERB",), {}, "veiksm. (naudoti, būs. l.)"),
+    ],
+    "tikras": [
+        ParadigmCandidate("tìkras", ("ADJ",), {"Case": ("Nom", "Voc"), "Number": ("Sing",)}, "vyr. g. vns. vard."),
+        ParadigmCandidate("tikràs", ("ADJ",), {"Case": ("Acc",), "Number": ("Plur",)}, "mot. g. dgs. gal."),
+    ],
 }
 
 HIGH_IMPACT_FEATS = frozenset({"VerbForm", "Voice", "Case", "Number"})

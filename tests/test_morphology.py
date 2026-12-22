@@ -44,6 +44,31 @@ def test_homograph_paradigm_disambiguation():
     assert cells_nom != cells_gen
 
 
+
+def test_homograph_paradigms_added_from_wiktionary_and_lkz():
+    gen_sg = parse_pos_label("NOUN|Case=Gen|Number=Sing")
+    nom_pl = parse_pos_label("NOUN|Case=Nom|Number=Plur")
+    # valdžià (4): gen. sg. valdžiõs, nom. pl. val̃džios
+    _, v, _ = resolve_homograph_by_morph("valdžios", [gen_sg, nom_pl], [0.05, 0.95])
+    assert v[0]["kirtis"] == "val̃džios"
+    _, v, _ = resolve_homograph_by_morph("valdžios", [gen_sg, nom_pl], [0.95, 0.05])
+    assert v[0]["kirtis"] == "valdžiõs"
+    # víenas (3): "iš vienõs pusės", but "liko víenos"
+    _, v, _ = resolve_homograph_by_morph("vienos", [parse_pos_label("ADJ|Case=Gen|Number=Sing|Gender=Fem")], [1.0])
+    assert v[0]["kirtis"] == "vienõs"
+    _, v, _ = resolve_homograph_by_morph("vienos", [parse_pos_label("ADJ|Case=Nom|Number=Plur|Gender=Fem")], [1.0])
+    assert v[0]["kirtis"] == "víenos"
+    # naudà (3) gen. sg. naudõs; naudóti fut. 3 naudós
+    _, v, _ = resolve_homograph_by_morph("naudos", [gen_sg], [1.0])
+    assert v[0]["kirtis"] == "naudõs"
+    _, v, _ = resolve_homograph_by_morph("naudos", [parse_pos_label("VERB|Tense=Fut|Person=3")], [1.0])
+    assert v[0]["kirtis"] == "naudós"
+    # tìkras (4): nom. sg. masc. tìkras, acc. pl. fem. tikràs
+    _, v, _ = resolve_homograph_by_morph("tikras", [parse_pos_label("ADJ|Case=Acc|Number=Plur|Gender=Fem")], [1.0])
+    assert v[0]["kirtis"] == "tikràs"
+    _, v, _ = resolve_homograph_by_morph("tikras", [parse_pos_label("ADJ|Case=Nom|Number=Sing|Gender=Masc")], [1.0])
+    assert v[0]["kirtis"] == "tìkras"
+
 def test_sqlite_morph_scoring_and_lookup(tmp_path: Path):
     db_path = tmp_path / "morph.sqlite"
     conn = sqlite3.connect(str(db_path))
