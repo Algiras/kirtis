@@ -29,6 +29,7 @@ pytest
    - List every inflected form of the paradigm, the accent class, and at least one dictionary source (LKŽ, DŽ, VDU Kirčiuoklis, Wiktionary).
    - If two meanings differ only in stress and share their grammar, use the common one and name the other in `note`. If grammar can tell them apart, use `HOMOGRAPH_PARADIGMS` instead.
    - Set `upos`, and look for other words that share a spelling with any listed form (*sūri* is also the adjective *sūrùs*). With the neural models the override is skipped when the tagger reports a different part of speech; lexicon mode has no tagger. Leave out forms that usually belong to the other word, and test a sentence for each collision.
+   - `python training/find_stress_conflicts.py` lists nouns whose stem stress changes between cases, which are good candidates to review. `--lemma sūris` shows one noun and the other words that share its spellings (not a second meaning of the same noun, so check the dictionary for that). It needs the cache built by `training/build_word_dataset.py --download`. Look every candidate up before adding it: either side of a conflict can be the wrong one.
    - Do not take entries from Suite 3 errors: that text is for evaluation only.
    - Suite 2 agreement may drop when an override corrects the automatic reference. That is expected; say so in the PR.
 6. **Add adversarial cases:** If you discover a systematic accentuation failure or homograph trap, please add it to `benchmarks/data/curated_adversarial.json` or `tests/`.
