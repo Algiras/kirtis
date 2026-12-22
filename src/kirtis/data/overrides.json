@@ -5,7 +5,7 @@
       "lemma": "sūris",
       "upos": "NOUN",
       "accent_class": "1",
-      "note": "cheese; the rare homonym sū̃ris (2) 'saltiness' has the same grammar, so it needs a user lexicon",
+      "note": "cheese; the rare homonym sū̃ris (2) 'saltiness' has the same grammar, so it needs a user lexicon; vocative sūri is left out because it is nearly always the adjective sūrì",
       "sources": [
         "LKŽ, sūris 1 (1): http://lkz.lt/?zodis=s%C5%ABris&id=24254660000",
         "https://en.wiktionary.org/wiki/sūris"
@@ -17,7 +17,6 @@
         "sūrį": "sū́rį",
         "sūriu": "sū́riu",
         "sūryje": "sū́ryje",
-        "sūri": "sū́ri",
         "sūriai": "sū́riai",
         "sūrių": "sū́rių",
         "sūriams": "sū́riams",

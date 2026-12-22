@@ -28,6 +28,7 @@ pytest
 5. **Fix wrong dictionary words with a sourced override:** Add the word to `src/kirtis/data/overrides.json` when the lexicon or the models are wrong.
    - List every inflected form of the paradigm, the accent class, and at least one dictionary source (LKŽ, DŽ, VDU Kirčiuoklis, Wiktionary).
    - If two meanings differ only in stress and share their grammar, use the common one and name the other in `note`. If grammar can tell them apart, use `HOMOGRAPH_PARADIGMS` instead.
+   - Set `upos`, and look for other words that share a spelling with any listed form (*sūri* is also the adjective *sūrùs*). With the neural models the override is skipped when the tagger reports a different part of speech; lexicon mode has no tagger. Leave out forms that usually belong to the other word, and test a sentence for each collision.
    - Do not take entries from Suite 3 errors: that text is for evaluation only.
    - Suite 2 agreement may drop when an override corrects the automatic reference. That is expected; say so in the PR.
 6. **Add adversarial cases:** If you discover a systematic accentuation failure or homograph trap, please add it to `benchmarks/data/curated_adversarial.json` or `tests/`.

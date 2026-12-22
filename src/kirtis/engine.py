@@ -16,6 +16,7 @@ from .backends import BananoBackend, LexiconBackend, LitLatOnnxBackend, has_neur
 from .morphology import (
     HOMOGRAPH_PARADIGMS,
     MorphLexicon,
+    _upos_compatible,
     describe_pos_lt,
     has_distinguishable_morph,
     oov_morph_prior,
@@ -226,6 +227,7 @@ class UserLexicon:
                     continue
                 lemma = str(entry.get("lemma") or "").strip()
                 note = str(entry.get("note") or "").strip()
+                upos = str(entry.get("upos") or "").strip()
                 raw_forms = entry.get("forms")
                 if not isinstance(raw_forms, dict):
                     continue
@@ -240,7 +242,7 @@ class UserLexicon:
                         and word_key(norm_k) == clean
                         and not validate_kirtis(norm_k)
                     ):
-                        forms[clean] = {"kirtis": norm_k, "lemma": lemma or raw_w, "note": note}
+                        forms[clean] = {"kirtis": norm_k, "lemma": lemma or raw_w, "note": note, "upos": upos}
         else:
             for raw_w, val in data.items():
                 if isinstance(val, dict):
@@ -514,6 +516,9 @@ class KirtisEngine:
                 if u_entry is None:
                     u_entry = self.overrides.get(key)
                     u_source = "curated_override"
+                    # Same spelling, other part of speech: `sūri ašara` is the adjective sūrùs, not sū́ris
+                    if u_entry is not None and use_ensemble and not _upos_compatible(upos, u_entry["upos"]):
+                        u_entry = None
                 if u_entry is not None:
                     matched_kirtis = match_case(clean, u_entry["kirtis"])
                     sent_out_parts.append(matched_kirtis)

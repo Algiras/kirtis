@@ -7,10 +7,10 @@ import pytest
 
 from kirtis import KirtisEngine
 from kirtis.engine import OVERRIDES_PATH, UserLexicon
-from kirtis.phonology import ACUTE, stress_of, word_key
+from kirtis.phonology import ACUTE, GRAVE, stress_of, word_key
 
 SURIS_FORMS = [
-    "sū́ris", "sū́rio", "sū́riui", "sū́rį", "sū́riu", "sū́ryje", "sū́ri",
+    "sū́ris", "sū́rio", "sū́riui", "sū́rį", "sū́riu", "sū́ryje",
     "sū́riai", "sū́rių", "sū́riams", "sū́rius", "sū́riais", "sū́riuose",
 ]  # fmt: skip
 
@@ -23,7 +23,7 @@ def test_every_bundled_entry_is_sourced_and_loads() -> None:
     entries = json.loads(OVERRIDES_PATH.read_text(encoding="utf-8"))["entries"]
     keys: list[str] = []
     for entry in entries:
-        assert entry["lemma"] and entry["accent_class"], entry
+        assert entry["lemma"] and entry["accent_class"] and entry["upos"], entry
         assert entry["sources"] and all(str(s).strip() for s in entry["sources"]), entry
         assert entry["forms"], entry
         keys.extend(word_key(w) for w in entry["forms"])
@@ -56,3 +56,19 @@ def test_user_lexicon_beats_override(tmp_path: Path) -> None:
 def test_overrides_can_be_turned_off(tmp_path: Path) -> None:
     tok = _engine(tmp_path, overrides=False).accentuate("sūrio").tokens[0]
     assert tok.source != "curated_override"
+
+
+@pytest.mark.parametrize(("tag", "source"), [("NOUN", "curated_override"), ("ADJ", "other")])
+def test_override_needs_a_matching_part_of_speech(tmp_path: Path, tag: str, source: str) -> None:
+    class Tagger:
+        parsed_labels = [(tag, {})]
+
+        def predict_tokens(self, tokens: list[str]) -> list[dict]:  # type: ignore[type-arg]
+            row = {"pos_label": tag, "pos_conf": 1.0, "pos_probs": [1.0], "no_stress_prob": 0.0}
+            return [{**row, "stress_probs": {(4, GRAVE): 1.0}} for _ in tokens]
+
+    eng = KirtisEngine(mode="ensemble", lexicon_db=tmp_path / "none.sqlite")
+    eng._litlat = eng._banano = Tagger()  # type: ignore[assignment]
+    tok = eng.accentuate("sūriu").tokens[0]
+    assert (tok.source == "curated_override") == (source == "curated_override")
+    assert stress_of(tok.kirtis) == ((1, ACUTE) if source == "curated_override" else (4, GRAVE))
