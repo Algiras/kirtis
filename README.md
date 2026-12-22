@@ -478,6 +478,13 @@ variant = KirtisEngine(fusion_profile=replace(DEFAULT_PROFILE, name="no-secondar
 
 The CLI takes the same choices: `kirtis accent "..." --model Algimantas/kirtis-v1 --fusion-profile default`.
 
+**`lexicon` profile (opt-in).** `fusion_profile="lexicon"` raises the lexicon bonus, at any model confidence, when the tagger's part of speech and verb form match the lexicon entry. Measured with the `Algimantas/kirtis-v2` backbone only:
+
+- Suite 3 sentences: `41,683/42,767` tokens with `default`, `41,735/42,767` with `lexicon` (+52, 95% sentence-bootstrap CI +34 to +71). 63 tokens were fixed and 11 broken.
+- Suite 5 minimal pairs: 29/29 with `default`, 28/29 with `lexicon`. The tagger reads the verb *bálti* as the adjective *baltì*. Suites 1, 4 and 6 are unchanged.
+- The bonus was chosen on isolated lexicon words judged with VDU Kirčiuoklis. The tagger condition was added after seeing Suite 3 and Suite 5 results, so these Suite 3 figures are not an independent test of it.
+- It has not been measured with the default Banano-kirtis-v2 backbone, which is why `default` is unchanged.
+
 ### Generating Adversarial TTS Watchlists
 
 ```python

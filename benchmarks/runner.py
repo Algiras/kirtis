@@ -938,7 +938,7 @@ def main(argv: list[str] | None = None) -> int:
         help="Extra XLM-R backbone (HF id or local path) to benchmark standalone and in the ensemble; repeat to compare several",
     )
     ap.add_argument("--model-label", action="append", default=[], help="Display name for --model, in the same order")
-    ap.add_argument("--fusion-profile", default="auto", choices=("auto", "default", "kirtis", "banano"), help="Fusion profile of the ensembles")
+    ap.add_argument("--fusion-profile", default="auto", choices=("auto", "default", "lexicon", "kirtis", "banano"), help="Fusion profile of the ensembles")
     ap.add_argument("--lexicon-only", action="store_true", help="Benchmark zero-ML lexicon mode only")
     ap.add_argument("--lexicon-db", type=Path, help="Optional path to lt_morph_lexicon.sqlite")
     ap.add_argument("--json-out", type=Path)

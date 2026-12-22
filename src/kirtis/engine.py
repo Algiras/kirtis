@@ -20,6 +20,7 @@ from .morphology import (
     has_distinguishable_morph,
     oov_morph_prior,
     parse_pos_label,
+    reading_in_lexicon,
     resolve_homograph_by_morph,
     score_morph_variants,
 )
@@ -64,6 +65,9 @@ class FusionProfile:
     # Bonus for lexicon-attested cells when the primary picks an unattested one below this confidence
     w_lex_support: float = 0.0
     lex_support_max_primary: float = 0.96
+    # Replaces the two values above, at any primary confidence, when the tagged reading is one the
+    # lexicon entry was attested with; 0 turns it off
+    w_lex_reading: float = 0.0
     # Curated HOMOGRAPH_PARADIGMS scored with LitLat's morphological tags
     w_morph_curated: float = 2.4
     # Lexicon homograph variants scored with LitLat's morphological tags
@@ -107,8 +111,12 @@ DEFAULT_PROFILE = replace(
     oov_max_primary=None,
     oov_min_pos_conf=0.0,
 )
+# Opt-in: trusts the lexicon more when the tagger agrees with its reading. Chosen on isolated words with
+# the kirtis-v2 backbone and not measured with Banano-kirtis-v2, so it is not the default.
+LEXICON_PROFILE = replace(DEFAULT_PROFILE, name="lexicon", w_lex_reading=5.0)
 FUSION_PROFILES: dict[str, FusionProfile] = {
     "default": DEFAULT_PROFILE,
+    "lexicon": LEXICON_PROFILE,
     "banano": BANANO_PROFILE,
     "kirtis": KIRTIS_PROFILE,
 }
@@ -285,7 +293,7 @@ class KirtisEngine:
         lexicon_db: str | Path | None = None,
         user_lexicon: dict[str, Any] | str | Path | None = None,
         banano_model: str | None = None,
-        fusion_profile: str | FusionProfile = "auto",  # "auto" | "default" | "banano" | "kirtis" | FusionProfile
+        fusion_profile: str | FusionProfile = "auto",  # "auto" | "default" | "lexicon" | "banano" | "kirtis" | FusionProfile
         device: str | None = None,
         lazy: bool = True,
     ) -> None:
@@ -293,7 +301,7 @@ class KirtisEngine:
             raise ValueError(f"Unsupported mode {mode!r}; expected 'auto', 'ensemble', or 'lexicon'.")
         if not isinstance(fusion_profile, FusionProfile) and fusion_profile not in ("auto", *FUSION_PROFILES):
             raise ValueError(
-                f"Unsupported fusion_profile {fusion_profile!r}; expected 'auto', 'default', 'banano', "
+                f"Unsupported fusion_profile {fusion_profile!r}; expected 'auto', 'default', 'lexicon', 'banano', "
                 "'kirtis', or a FusionProfile."
             )
         self.mode = mode
@@ -593,6 +601,12 @@ class KirtisEngine:
                     if mst and valid_stress_cell(clean, mst[0], mst[1]):
                         dict_cell = mst
 
+                trust_reading = bool(
+                    profile.w_lex_reading > 0.0
+                    and morph_entry
+                    and reading_in_lexicon(morph_entry.get("variants") or [], upos, feats)
+                )
+
                 if use_ensemble:
                     best_cell, conf, agreed, ranked = fuse_stress_distributions(
                         clean,
@@ -607,8 +621,8 @@ class KirtisEngine:
                         dict_disagree_bonus=profile.dict_disagree_bonus,
                         dict_low_neural_bonus=profile.dict_low_neural_bonus,
                         lex_cells=lex_cells or None,
-                        w_lex_support=profile.w_lex_support,
-                        lex_support_max_primary=profile.lex_support_max_primary,
+                        w_lex_support=profile.w_lex_reading if trust_reading else profile.w_lex_support,
+                        lex_support_max_primary=math.inf if trust_reading else profile.lex_support_max_primary,
                     )
                 else:
                     # Pure lexicon/heuristic distribution
