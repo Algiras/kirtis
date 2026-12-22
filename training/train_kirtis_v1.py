@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import glob
+import hashlib
 import json
 import math
 import random
@@ -28,21 +29,20 @@ from transformers import (
     get_cosine_schedule_with_warmup,
 )
 
+from kirtis.backends.banano import decode_word, stress_distribution
 from kirtis.phonology import (
     ACC_NAMES,
     MARK_TO_ACC,
     TOKEN_RE,
-    apply_stress,
     mark_word,
-    match_case,
     normalize_kirtis,
     nucleus_groups,
     stress_of,
     strip_kirtis,
-    valid_stress_cell,
     validate_kirtis,
     word_key,
 )
+from kirtis.training_labels import corpus_labels
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "benchmarks" / "data"
@@ -110,7 +110,7 @@ class EncodedExample:
 
 def _encode_word_labels(
     plain_tokens: list[str],
-    gold_tokens: list[str],
+    gold_tokens: list[str | None],
     stats: dict[str, int],
 ) -> list[int] | None:
     if len(plain_tokens) != len(gold_tokens) or not plain_tokens:
@@ -118,6 +118,10 @@ def _encode_word_labels(
     out: list[int] = []
     for p_tok, g_tok in zip(plain_tokens, gold_tokens, strict=False):
         if not p_tok or not p_tok[0].isalpha():
+            out.append(-100)
+            continue
+        if g_tok is None:
+            stats["masked_unknown_or_fallback"] = stats.get("masked_unknown_or_fallback", 0) + 1
             out.append(-100)
             continue
         if word_key(p_tok) != word_key(g_tok):
@@ -216,38 +220,63 @@ def build_datasets(
     max_length: int = 160,
     caps_prob: float = 0.03,
     seed: int = 42,
+    label_policy: str = "provenance",
 ) -> tuple[list[EncodedExample], list[EncodedExample], dict[str, int]]:
-    """Build strictly leak-free train (`0..97,999`) and dev (`98,000..99,999`) datasets."""
+    """Build row-based dev and exclude its documents from the fine-tuning split."""
     blocked = load_blocked_sentences()
     pf = pq.ParquetFile(parquet_path)
+    columns = ["original_text", "stressed_text_unicode", "source_file", "newdoc_id"]
+    if label_policy == "provenance":
+        columns.append("tokens")
+    doc_columns = ["source_file", "newdoc_id"]
+    dev_docs = set()
+    offset = 0
+    for batch in pf.iter_batches(batch_size=8192, columns=doc_columns):
+        start = max(0, 98_000 - offset)
+        stop = min(batch.num_rows, 100_000 - offset)
+        if start < stop:
+            dev_docs.update(
+                (row["source_file"], row["newdoc_id"])
+                for row in batch.slice(start, stop - start).to_pylist()
+            )
+        offset += batch.num_rows
+        if offset >= 100_000:
+            break
 
     seen_norm: set[str] = set()
-    train_pairs: list[tuple[str, str]] = []
-    dev_pairs: list[tuple[str, str]] = []
+    train_pairs: list[tuple[list[str], list[str | None]]] = []
+    dev_pairs: list[tuple[list[str], list[str | None]]] = []
     row_idx = 0
-
-    for batch in pf.iter_batches(batch_size=8192, columns=["original_text", "stressed_text_unicode"]):
-        if row_idx >= 100_000:
-            break
-        origs = batch["original_text"].to_pylist()
-        stressed = batch["stressed_text_unicode"].to_pylist()
-        for orig_raw, st_raw in zip(origs, stressed, strict=False):
-            if row_idx >= 100_000:
-                break
+    doc_filtered = 0
+    unmapped_rows = 0
+    for batch in pf.iter_batches(batch_size=2048, columns=columns):
+        for row in batch.slice(0, min(batch.num_rows, 100_000 - row_idx)).to_pylist():
             cur_idx = row_idx
             row_idx += 1
-            plain = " ".join(str(orig_raw or "").split())
-            gold = " ".join(str(st_raw or "").split())
+            if cur_idx < 98_000 and (row["source_file"], row["newdoc_id"]) in dev_docs:
+                doc_filtered += 1
+                continue
+            plain = " ".join(str(row["original_text"] or "").split())
+            gold = " ".join(str(row["stressed_text_unicode"] or "").split())
             if not plain or not gold:
                 continue
-            norm_key = plain.casefold()
+            norm_key = normalize_kirtis(strip_kirtis(plain)).casefold()
             if norm_key in blocked or norm_key in seen_norm:
                 continue
             seen_norm.add(norm_key)
-            if cur_idx < 98_000:
-                train_pairs.append((plain, gold))
+            p_toks = TOKEN_RE.findall(plain)
+            gold_toks: list[str | None]
+            if label_policy == "provenance":
+                aligned = corpus_labels(p_toks, row["tokens"])
+                if aligned is None:
+                    unmapped_rows += 1
+                    continue
+                gold_toks = aligned
             else:
-                dev_pairs.append((plain, gold))
+                gold_toks = list(TOKEN_RE.findall(gold))
+            (train_pairs if cur_idx < 98_000 else dev_pairs).append((p_toks, gold_toks))
+        if row_idx >= 100_000:
+            break
 
     rng = random.Random(seed)
     if len(train_pairs) > max_train:
@@ -268,30 +297,34 @@ def build_datasets(
         "caps_augmented": 0,
     }
 
-    train_ex: list[EncodedExample] = []
-    for plain, gold in train_pairs:
-        p_toks = [m.group(0) for m in TOKEN_RE.finditer(plain)]
-        g_toks = [m.group(0) for m in TOKEN_RE.finditer(gold)]
-        w_labels = _encode_word_labels(p_toks, g_toks, stats)
-        if w_labels is None:
-            continue
-        if rng.random() < caps_prob and any(t and t[0].isalpha() for t in p_toks):
-            p_toks = [t.upper() if (t and t[0].isalpha()) else t for t in p_toks]
-            stats["caps_augmented"] += 1
-        ex = _tokenize_example(p_toks, w_labels, g_toks, tokenizer, max_length)
-        if ex is not None:
-            train_ex.append(ex)
+    stats["train_rows_in_dev_documents"] = doc_filtered
+    stats["dev_document_count"] = len(dev_docs)
 
-    dev_ex: list[EncodedExample] = []
-    for plain, gold in dev_pairs:
-        p_toks = [m.group(0) for m in TOKEN_RE.finditer(plain)]
-        g_toks = [m.group(0) for m in TOKEN_RE.finditer(gold)]
-        w_labels = _encode_word_labels(p_toks, g_toks, stats)
-        if w_labels is None:
-            continue
-        ex = _tokenize_example(p_toks, w_labels, g_toks, tokenizer, max_length)
-        if ex is not None:
-            dev_ex.append(ex)
+    stats["unmapped_rows"] = unmapped_rows
+
+    def encode_rows(
+        rows: list[tuple[list[str], list[str | None]]], *, augment: bool
+    ) -> list[EncodedExample]:
+        examples = []
+        for p_toks, gold in rows:
+            w_labels = _encode_word_labels(p_toks, gold, stats)
+            if w_labels is None:
+                continue
+            # Keep evaluation spelling in sync with augmentation.
+            if augment and rng.random() < caps_prob:
+                p_toks = [t.upper() for t in p_toks]
+                gold = [g.upper() if g else None for g in gold]
+                stats["caps_augmented"] += 1
+            ex = _tokenize_example(
+                p_toks, w_labels, [g or p for p, g in zip(p_toks, gold, strict=True)],
+                tokenizer, max_length,
+            )
+            if ex is not None:
+                examples.append(ex)
+        return examples
+
+    train_ex = encode_rows(train_pairs, augment=True)
+    dev_ex = encode_rows(dev_pairs, augment=False)
 
     stats["train_examples"] = len(train_ex)
     stats["dev_examples"] = len(dev_ex)
@@ -424,47 +457,10 @@ def evaluate_dev(
             sent_has_tok = False
             for wid, sw_idx in ex.word_subword_pos:
                 gold_w = normalize_kirtis(ex.gold_words[wid])
-                p_vec = probs[b_idx, sw_idx]
-                if stress_of(gold_w) is None:
-                    # A word the reference leaves bare: right only if "no stress" (class 0) wins.
-                    if ex.word_labels[wid] != 0:
-                        continue
-                    sent_has_tok = True
-                    correct = int(p_vec.argmax()) == 0
-                    tok_tot += 1
-                    if correct:
-                        tok_ok += 1
-                    else:
-                        sent_all_ok = False
-                    conf_pairs.append((float(p_vec.max()), correct))
-                    continue
                 sent_has_tok = True
-                clean = strip_kirtis(ex.tokens[wid])
-
-                # Mask to phonologically valid Lithuanian stress cells
-                cell_probs: dict[tuple[int, str], float] = {}
-                for cls_id in range(1, len(p_vec)):
-                    pr = float(p_vec[cls_id])
-                    if pr < 1e-6:
-                        continue
-                    syl = (cls_id - 1) // 3
-                    acc = ACC_NAMES[(cls_id - 1) % 3]
-                    marked = mark_word(clean, syl, acc)
-                    st = stress_of(marked)
-                    if st and valid_stress_cell(clean, st[0], st[1]):
-                        cell_probs[st] = cell_probs.get(st, 0.0) + pr
-                if float(p_vec[0]) > 0.5:
-                    # Same rule as the runtime backend: a confident "no stress" leaves the word bare.
-                    pred_w = clean
-                    conf = float(p_vec[0])
-                elif cell_probs:
-                    tot_m = sum(cell_probs.values())
-                    best_cell, best_mass = max(cell_probs.items(), key=lambda x: x[1])
-                    pred_w = normalize_kirtis(match_case(clean, apply_stress(clean, best_cell[0], best_cell[1])))
-                    conf = best_mass / tot_m if tot_m > 0 else 0.0
-                else:
-                    pred_w = clean
-                    conf = 0.0
+                word = ex.tokens[wid]
+                pred_w, conf = decode_word(word, stress_distribution(word, probs[b_idx, sw_idx]))
+                pred_w = normalize_kirtis(pred_w)
 
                 correct = pred_w == gold_w
                 tok_tot += 1
@@ -505,6 +501,8 @@ def evaluate_dev(
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Fine-tune Algimantas/kirtis-v1 on meldynamics/lt-stressed-corpus rows 0..97,999.")
     ap.add_argument("--base-model", type=str, default="kristijonas/banano-kirtis-v2")
+    ap.add_argument("--base-revision", help="Hugging Face model commit SHA")
+    ap.add_argument("--label-policy", choices=("provenance", "legacy"), default="provenance")
     ap.add_argument("--parquet", type=Path, default=None)
     ap.add_argument("--out-dir", type=Path, default=DEFAULT_OUT)
     ap.add_argument("--max-train", type=int, default=36_000)
@@ -548,7 +546,7 @@ def main(argv: list[str] | None = None) -> int:
     pq_path = args.parquet or find_cached_parquet()
     print(f"[kirtis-v1] device={device} base={args.base_model} parquet={pq_path}", flush=True)
 
-    tokenizer = AutoTokenizer.from_pretrained(args.base_model, local_files_only=True)
+    tokenizer = AutoTokenizer.from_pretrained(args.base_model, revision=args.base_revision, local_files_only=True)
     train_items, dev_items, data_stats = build_datasets(
         pq_path,
         tokenizer,
@@ -557,6 +555,7 @@ def main(argv: list[str] | None = None) -> int:
         max_length=args.max_length,
         caps_prob=args.caps_prob,
         seed=args.seed,
+        label_policy=args.label_policy,
     )
     map_rate = 100.0 * data_stats["mapped_stressed"] / max(1, data_stats["stressed_alpha"])
     print(f"[kirtis-v1] dataset stats: {json.dumps(data_stats)} map_rate={map_rate:.2f}%", flush=True)
@@ -594,6 +593,7 @@ def main(argv: list[str] | None = None) -> int:
 
     model = AutoModelForTokenClassification.from_pretrained(
         args.base_model,
+        revision=args.base_revision,
         local_files_only=True,
         attn_implementation="eager",
     )
@@ -617,6 +617,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.kl_weight > 0.0:
         teacher_model = AutoModelForTokenClassification.from_pretrained(
             args.base_model,
+            revision=args.base_revision,
             local_files_only=True,
             attn_implementation="eager",
         ).eval()
@@ -783,8 +784,22 @@ def main(argv: list[str] | None = None) -> int:
             _save_best(args.out_dir)
             print(f"[kirtis-v1] Saved new best checkpoint ({args.select_on} score {best_tok_acc:.3f}%)", flush=True)
 
+    def sha256(path: Path) -> str:
+        digest = hashlib.sha256()
+        with path.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(chunk)
+        return digest.hexdigest()
+
     summary = {
         "base_model": args.base_model,
+        "base_revision": args.base_revision or getattr(model.config, "_commit_hash", None),
+        "inputs_sha256": {
+            name: sha256(path) for name, path in (
+                ("parquet", pq_path), ("word_data", args.word_data), ("word_dev", args.word_dev)
+            ) if path is not None
+        },
+        "arguments": {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()},
         "device": device,
         "trainable_params": trainable_params,
         "total_params": total_params,

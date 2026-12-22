@@ -13,6 +13,7 @@ from typing import Any
 
 from kirtis.adversarial import _is_legal_trap
 from kirtis.backends import BananoBackend, LitLatOnnxBackend, has_neural_deps
+from kirtis.backends.banano import decode_word
 from kirtis.engine import KirtisEngine
 from kirtis.evalstats import (
     ERROR_KINDS,
@@ -27,10 +28,7 @@ from kirtis.liepaset import load_liepa_phrases
 from kirtis.morphology import default_cache_dir
 from kirtis.phonology import (
     TOKEN_RE,
-    apply_stress,
-    match_case,
     normalize_kirtis,
-    should_skip_stress,
     stress_of,
     strip_kirtis,
     valid_stress_cell,
@@ -147,19 +145,10 @@ def _standalone_predictor(backend: Any, source: str) -> PredictorFn:
         for tok, r in zip(toks, preds, strict=False):
             if not tok or not tok[0].isalpha():
                 continue
-            clean = strip_kirtis(tok)
-            if should_skip_stress(clean) or r["no_stress_prob"] > 0.5 or not r["stress_probs"]:
-                entries.append({"word": clean, "kirtis": clean, "conf": float(r["no_stress_prob"]), "source": source})
-            else:
-                cell, prob = max(r["stress_probs"].items(), key=lambda x: x[1])
-                entries.append(
-                    {
-                        "word": clean,
-                        "kirtis": match_case(clean, apply_stress(clean, cell[0], cell[1])),
-                        "conf": float(prob),
-                        "source": source,
-                    }
-                )
+            accented, confidence = decode_word(tok, r)
+            entries.append({
+                "word": strip_kirtis(tok), "kirtis": accented, "conf": confidence, "source": source
+            })
         return align_predictions(words, entries)
 
     return predict
