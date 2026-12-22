@@ -8,7 +8,7 @@ really belongs to another word.
 
 This is a list to review, not a list of errors:
 
-- either side can be the wrong one, whatever its frequency;
+- either side can be the wrong one, whatever its frequency, and sometimes both are accepted;
 - many conflicts are another word with the same spelling (*tiẽkime* is a verb), shown as `shared`;
   `--unshared` leaves those out and gives a shorter, more reliable list;
 - a noun that is wrong in every form does not show up at all.
