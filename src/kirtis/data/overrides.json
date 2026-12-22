@@ -705,6 +705,138 @@
         "aukštumomis": "aukštumomìs",
         "aukštumose": "aukštumosè"
       }
+    },
+    {
+      "lemma": "paisyti",
+      "upos": "VERB",
+      "accent_class": "–",
+      "note": "to heed, with nepaisyti; nepaisant left out because it is also a preposition and already right",
+      "sources": [
+        "LKŽ, paisyti 1 páisyti, -o, -ė (paisýti is dialectal): http://lkz.lt/?zodis=paisyti&id=22021170000",
+        "VDU Kirčiuoklis (every form): https://kalbu.vdu.lt/mokymosi-priemones/kirciuoklis/"
+      ],
+      "forms": {
+        "paisyti": "páisyti",
+        "paiso": "páiso",
+        "paisė": "páisė",
+        "paisau": "páisau",
+        "paisai": "páisai",
+        "paisome": "páisome",
+        "paisote": "páisote",
+        "paisiau": "páisiau",
+        "paisei": "páisei",
+        "paisėme": "páisėme",
+        "paisėte": "páisėte",
+        "paisys": "páisys",
+        "paisysiu": "páisysiu",
+        "paisysi": "páisysi",
+        "paisysime": "páisysime",
+        "paisysite": "páisysite",
+        "paisydavo": "páisydavo",
+        "paisytų": "páisytų",
+        "paisyčiau": "páisyčiau",
+        "paisytum": "páisytum",
+        "paisytume": "páisytume",
+        "paisykite": "páisykite",
+        "paisyk": "páisyk",
+        "paisykime": "páisykime",
+        "paisant": "páisant",
+        "paisydamas": "páisydamas",
+        "paisydama": "páisydama",
+        "paisydami": "páisydami",
+        "paisydamos": "páisydamos",
+        "paisius": "páisius",
+        "paisęs": "páisęs",
+        "paisantis": "páisantis",
+        "nepaiso": "nepáiso",
+        "nepaisė": "nepáisė",
+        "nepaisyti": "nepáisyti",
+        "nepaisydamas": "nepáisydamas",
+        "nepaisydama": "nepáisydama",
+        "nepaisydami": "nepáisydami",
+        "nepaisydamos": "nepáisydamos",
+        "nepaisau": "nepáisau",
+        "nepaisys": "nepáisys",
+        "nepaisoma": "nepáisoma",
+        "nepaisyta": "nepáisyta",
+        "nepaisęs": "nepáisęs",
+        "nepaisę": "nepáisę",
+        "nepaisius": "nepáisius",
+        "nepaisytų": "nepáisytų"
+      }
+    },
+    {
+      "lemma": "paisymas",
+      "upos": "NOUN",
+      "accent_class": "1",
+      "note": "heeding, with nepaisymas",
+      "sources": [
+        "LKŽ, paisyti 1 páisyti, -o, -ė: http://lkz.lt/?zodis=paisyti&id=22021170000",
+        "VDU Kirčiuoklis (every form): https://kalbu.vdu.lt/mokymosi-priemones/kirciuoklis/"
+      ],
+      "forms": {
+        "paisymas": "páisymas",
+        "paisymo": "páisymo",
+        "paisymą": "páisymą",
+        "nepaisymas": "nepáisymas",
+        "nepaisymo": "nepáisymo",
+        "nepaisymą": "nepáisymą"
+      }
+    },
+    {
+      "lemma": "varpinė",
+      "upos": "NOUN",
+      "accent_class": "1",
+      "note": "bell tower; the adjective várpinis has the same spelling",
+      "sources": [
+        "LKŽ, varpinė (1; varpìnė 2 is also listed): http://lkz.lt/?zodis=varpin%C4%97&id=30035370000",
+        "VDU Kirčiuoklis (every form): https://kalbu.vdu.lt/mokymosi-priemones/kirciuoklis/"
+      ],
+      "forms": {
+        "varpinė": "var̃pinė",
+        "varpinės": "var̃pinės",
+        "varpine": "var̃pine",
+        "varpinei": "var̃pinei",
+        "varpinę": "var̃pinę",
+        "varpinėje": "var̃pinėje",
+        "varpinėms": "var̃pinėms",
+        "varpines": "var̃pines",
+        "varpinėmis": "var̃pinėmis",
+        "varpinėse": "var̃pinėse",
+        "varpinių": "var̃pinių"
+      }
+    },
+    {
+      "lemma": "džiaugtis",
+      "upos": "VERB",
+      "accent_class": "–",
+      "note": "to rejoice; imperative",
+      "sources": [
+        "LKŽ, džiaugtis džiaũgtis, -iasi, -ėsi: http://lkz.lt/?zodis=d%C5%BEiaugtis&id=06111910000",
+        "VDU Kirčiuoklis (every form): https://kalbu.vdu.lt/mokymosi-priemones/kirciuoklis/"
+      ],
+      "forms": {
+        "džiaukis": "džiaũkis",
+        "džiaukitės": "džiaũkitės",
+        "džiaukimės": "džiaũkimės"
+      }
+    },
+    {
+      "lemma": "jaustis",
+      "upos": "VERB",
+      "accent_class": "–",
+      "note": "to feel; future",
+      "sources": [
+        "LKŽ, jausti 1 jaũsti, jaũčia, jaũtė: http://lkz.lt/?zodis=jausti&id=16004140000",
+        "VDU Kirčiuoklis (every form): https://kalbu.vdu.lt/mokymosi-priemones/kirciuoklis/"
+      ],
+      "forms": {
+        "jausiuosi": "jaũsiuosi",
+        "jausiesi": "jaũsiesi",
+        "jausis": "jaũsis",
+        "jausimės": "jaũsimės",
+        "jausitės": "jaũsitės"
+      }
     }
   ]
 }

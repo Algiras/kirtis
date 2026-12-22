@@ -389,7 +389,7 @@ Notes on this table:
 
 ### Suites 1, 4, 5, 6: curated regression suites
 
-Suite 1 is 204 tokens in 15 adversarial sentences with 13 minimal pairs; Suite 5 is 29 morphological contrast pairs plus 50 complex tokens; Suite 4 checks invariants (idempotency, spelling preservation, legality, quote-wrapping, stray `U+0307`); Suite 6 is a 61-token hard subset plus watchlist checks. The samples are small, so the intervals are wide.
+Suite 1 is 204 tokens in 15 adversarial sentences with 13 minimal pairs; Suite 5 is 62 morphological contrast pairs plus 50 complex tokens (the table below was run on the first 29 pairs, before the 33 `hg_*` pairs were added; on all 62 the ensemble with `kirtis-v2` passes 57); Suite 4 checks invariants (idempotency, spelling preservation, legality, quote-wrapping, stray `U+0307`); Suite 6 is a 61-token hard subset plus watchlist checks. The samples are small, so the intervals are wide.
 
 | System | Suite 1 tokens | 95% CI | Suite 1 sentences | Suite 1 pairs | Suite 5 pairs | 95% CI | Suite 5 tokens |
 | --- | --- | --- | --- | --- | --- | --- | --- |
