@@ -94,7 +94,7 @@ HOMOGRAPH_PARADIGMS: dict[str, list[ParadigmCandidate]] = {
     ],
     "galvos": [
         ParadigmCandidate("galvõs", ("NOUN",), {"Case": ("Gen",), "Number": ("Sing",)}, "vns. kilm."),
-        ParadigmCandidate("gal̃vos", ("NOUN",), {"Case": ("Nom", "Voc"), "Number": ("Plur",)}, "dgs. vard."),
+        ParadigmCandidate("gálvos", ("NOUN",), {"Case": ("Nom", "Voc"), "Number": ("Plur",)}, "dgs. vard."),
     ],
     "gėlė": [
         ParadigmCandidate("gėlė̃", ("NOUN",), {}, "daikt. (gėlė)"),
@@ -130,7 +130,7 @@ HOMOGRAPH_PARADIGMS: dict[str, list[ParadigmCandidate]] = {
         ParadigmCandidate("vaikaĩ", ("NOUN",), {"Case": ("Nom", "Voc"), "Number": ("Plur",)}, "dgs. vard."),
     ],
     "vaišių": [
-        ParadigmCandidate("vaĩšių", ("NOUN",), {"Case": ("Gen",), "Number": ("Plur",)}, "dgs. kilm."),
+        ParadigmCandidate("váišių", ("NOUN",), {"Case": ("Gen",), "Number": ("Plur",)}, "dgs. kilm."),
     ],
     "šventinių": [
         ParadigmCandidate("šveñtinių", ("ADJ",), {"Case": ("Gen",), "Number": ("Plur",)}, "dgs. kilm."),
