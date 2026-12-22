@@ -72,3 +72,10 @@ def test_override_needs_a_matching_part_of_speech(tmp_path: Path, tag: str, sour
     tok = eng.accentuate("sūriu").tokens[0]
     assert (tok.source == "curated_override") == (source == "curated_override")
     assert stress_of(tok.kirtis) == ((1, ACUTE) if source == "curated_override" else (4, GRAVE))
+
+
+def test_issue_4_words(tmp_path: Path) -> None:
+    text = "Rudenį klieriką kankino troškulys, o troškulį numalšino vanduo. Rudeniui klierikas pasiruošė."
+    res = _engine(tmp_path).accentuate(text)
+    got = [t.kirtis for t in res.tokens if t.source == "curated_override"]
+    assert got == ["Rùdenį", "kliẽriką", "troškulỹs", "tróškulį", "Rùdeniui", "kliẽrikas"]

@@ -8,7 +8,8 @@
       "note": "cheese; the rare homonym sū̃ris (2) 'saltiness' has the same grammar, so it needs a user lexicon; vocative sūri is left out because it is nearly always the adjective sūrì",
       "sources": [
         "LKŽ, sūris 1 (1): http://lkz.lt/?zodis=s%C5%ABris&id=24254660000",
-        "https://en.wiktionary.org/wiki/sūris"
+        "https://en.wiktionary.org/wiki/sūris",
+        "VDU Kirčiuoklis (every form): https://kalbu.vdu.lt/mokymosi-priemones/kirciuoklis/"
       ],
       "forms": {
         "sūris": "sū́ris",
@@ -23,6 +24,80 @@
         "sūrius": "sū́rius",
         "sūriais": "sū́riais",
         "sūriuose": "sū́riuose"
+      }
+    },
+    {
+      "lemma": "troškulys",
+      "upos": "NOUN",
+      "accent_class": "3a",
+      "note": "thirst; LKŽ also lists 3b (trõškulį); 3a follows DŽ and VDU",
+      "sources": [
+        "LKŽ, troškulys 1 (3a, 3b): http://lkz.lt/?zodis=tro%C5%A1kulys&id=26110210000",
+        "VDU Kirčiuoklis (every form): https://kalbu.vdu.lt/mokymosi-priemones/kirciuoklis/"
+      ],
+      "forms": {
+        "troškulys": "troškulỹs",
+        "troškulio": "tróškulio",
+        "troškuliui": "tróškuliui",
+        "troškulį": "tróškulį",
+        "troškuliu": "tróškuliu",
+        "troškulyje": "troškulyjè",
+        "troškuliai": "troškuliaĩ",
+        "troškulių": "troškulių̃",
+        "troškuliams": "troškuliáms",
+        "troškulius": "tróškulius",
+        "troškuliais": "troškuliaĩs",
+        "troškuliuose": "troškuliuosè"
+      }
+    },
+    {
+      "lemma": "ruduo",
+      "upos": "NOUN",
+      "accent_class": "3b",
+      "note": "autumn; the lexicon has these forms, but the models move the stress",
+      "sources": [
+        "LKŽ, ruduo (3b): http://lkz.lt/?zodis=ruduo&id=23075770000",
+        "https://en.wiktionary.org/wiki/ruduo",
+        "VDU Kirčiuoklis (every form): https://kalbu.vdu.lt/mokymosi-priemones/kirciuoklis/"
+      ],
+      "forms": {
+        "ruduo": "ruduõ",
+        "rudens": "rudeñs",
+        "rudeniui": "rùdeniui",
+        "rudenį": "rùdenį",
+        "rudeniu": "rùdeniu",
+        "rudenyje": "rudenyjè",
+        "rudenie": "rudeniẽ",
+        "rudenys": "rùdenys",
+        "rudenų": "rudenų̃",
+        "rudenims": "rudenìms",
+        "rudenis": "rùdenis",
+        "rudenimis": "rudenimìs",
+        "rudenyse": "rudenysè"
+      }
+    },
+    {
+      "lemma": "klierikas",
+      "upos": "NOUN",
+      "accent_class": "1",
+      "note": "seminarian; LKŽ also lists 3b from NdŽ; 1 follows DŽ and VDU",
+      "sources": [
+        "LKŽ, klierikas (1, 3b): http://lkz.lt/?zodis=klierikas&id=17147150000",
+        "VDU Kirčiuoklis (every form): https://kalbu.vdu.lt/mokymosi-priemones/kirciuoklis/"
+      ],
+      "forms": {
+        "klierikas": "kliẽrikas",
+        "klieriko": "kliẽriko",
+        "klierikui": "kliẽrikui",
+        "klieriką": "kliẽriką",
+        "klieriku": "kliẽriku",
+        "klierike": "kliẽrike",
+        "klierikai": "kliẽrikai",
+        "klierikų": "kliẽrikų",
+        "klierikams": "kliẽrikams",
+        "klierikus": "kliẽrikus",
+        "klierikais": "kliẽrikais",
+        "klierikuose": "kliẽrikuose"
       }
     }
   ]
