@@ -175,7 +175,7 @@ REFLEXIVE_VERB_PREFIXES = ("apsi", "pasi", "nusi", "atsi", "susi", "prisi", "už
 
 
 def _upos_compatible(u1: str, u2: str) -> bool:
-    return any(u1 in grp and u2 in grp for grp in COMPAT_UPOS_GROUPS)
+    return u1 == u2 or any(u1 in grp and u2 in grp for grp in COMPAT_UPOS_GROUPS)
 
 
 def _softmax_floats(vals: list[float]) -> list[float]:

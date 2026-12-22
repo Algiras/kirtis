@@ -7,6 +7,7 @@ import pytest
 
 from kirtis import KirtisEngine
 from kirtis.engine import OVERRIDES_PATH, UserLexicon
+from kirtis.morphology import _upos_compatible
 from kirtis.phonology import ACUTE, GRAVE, stress_of, word_key
 
 SURIS_FORMS = [
@@ -72,6 +73,11 @@ def test_override_needs_a_matching_part_of_speech(tmp_path: Path, tag: str, sour
     tok = eng.accentuate("sūriu").tokens[0]
     assert (tok.source == "curated_override") == (source == "curated_override")
     assert stress_of(tok.kirtis) == ((1, ACUTE) if source == "curated_override" else (4, GRAVE))
+
+
+@pytest.mark.parametrize("upos", ["NOUN", "ADJ", "ADV", "VERB", "INTJ"])
+def test_a_part_of_speech_matches_itself(upos: str) -> None:
+    assert _upos_compatible(upos, upos)
 
 
 def test_issue_4_words(tmp_path: Path) -> None:
