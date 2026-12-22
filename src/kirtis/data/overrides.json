@@ -570,6 +570,141 @@
         "traukulyje": "traukulyjè",
         "traukuly": "traukulỹ"
       }
+    },
+    {
+      "lemma": "demonas",
+      "upos": "NOUN",
+      "accent_class": "1",
+      "note": "demon",
+      "sources": [
+        "LKŽ, demonas (1): http://lkz.lt/?zodis=demonas&id=06026040000",
+        "VDU Kirčiuoklis (every form): https://kalbu.vdu.lt/mokymosi-priemones/kirciuoklis/"
+      ],
+      "forms": {
+        "demonams": "dèmonams",
+        "demonus": "dèmonus",
+        "demonais": "dèmonais",
+        "demonuose": "dèmonuose",
+        "demonas": "dèmonas",
+        "demono": "dèmono",
+        "demonai": "dèmonai",
+        "demonų": "dèmonų",
+        "demone": "dèmone",
+        "demonui": "dèmonui",
+        "demoną": "dèmoną",
+        "demonu": "dèmonu"
+      }
+    },
+    {
+      "lemma": "persona",
+      "upos": "NOUN",
+      "accent_class": "2",
+      "note": "person; VDU also accepts the nominative persòna",
+      "sources": [
+        "LKŽ, persona (2; persóna 1 is older): http://lkz.lt/?zodis=persona&id=22139590000",
+        "VDU Kirčiuoklis (every form): https://kalbu.vdu.lt/mokymosi-priemones/kirciuoklis/"
+      ],
+      "forms": {
+        "personos": "persònos",
+        "persona": "personà",
+        "personai": "persònai",
+        "personą": "persòną",
+        "personoje": "persònoje",
+        "personų": "persònų",
+        "personoms": "persònoms",
+        "personas": "personàs",
+        "personomis": "persònomis",
+        "personose": "persònose"
+      }
+    },
+    {
+      "lemma": "viešnagė",
+      "upos": "NOUN",
+      "accent_class": "2",
+      "note": "visit; LKŽ also lists 3b",
+      "sources": [
+        "LKŽ, viešnagė (2, 3b): http://lkz.lt/?zodis=vie%C5%A1nag%C4%97&id=30095340000",
+        "VDU Kirčiuoklis (every form): https://kalbu.vdu.lt/mokymosi-priemones/kirciuoklis/"
+      ],
+      "forms": {
+        "viešnagės": "viešnãgės",
+        "viešnagė": "viešnãgė",
+        "viešnagei": "viešnãgei",
+        "viešnagę": "viešnãgę",
+        "viešnagėje": "viešnãgėje",
+        "viešnagėms": "viešnãgėms",
+        "viešnages": "viešnagès",
+        "viešnagėmis": "viešnãgėmis",
+        "viešnagėse": "viešnãgėse",
+        "viešnagių": "viešnãgių"
+      }
+    },
+    {
+      "lemma": "pamiškė",
+      "upos": "NOUN",
+      "accent_class": "3b",
+      "note": "edge of a forest; pamiškės left out because the genitive singular and nominative plural differ",
+      "sources": [
+        "LKŽ, pamiškė (3b): http://lkz.lt/?zodis=pami%C5%A1k%C4%97&id=22050520000",
+        "VDU Kirčiuoklis (every form): https://kalbu.vdu.lt/mokymosi-priemones/kirciuoklis/"
+      ],
+      "forms": {
+        "pamiške": "pãmiške",
+        "pamiškė": "pamiškė̃",
+        "pamiškei": "pãmiškei",
+        "pamiškę": "pãmiškę",
+        "pamiškėje": "pamiškėjè",
+        "pamiškėms": "pamiškė́ms",
+        "pamiškes": "pãmiškes",
+        "pamiškėmis": "pamiškėmìs",
+        "pamiškėse": "pamiškėsè",
+        "pamiškių": "pamiškių̃"
+      }
+    },
+    {
+      "lemma": "kumelys",
+      "upos": "NOUN",
+      "accent_class": "3b",
+      "note": "stallion, colt; kumelių left out because it is also the genitive plural of kumelė",
+      "sources": [
+        "LKŽ, kumelys (3b): http://lkz.lt/?zodis=kumelys&id=17248270000",
+        "VDU Kirčiuoklis (every form): https://kalbu.vdu.lt/mokymosi-priemones/kirciuoklis/"
+      ],
+      "forms": {
+        "kumeliui": "kùmeliui",
+        "kumelį": "kùmelį",
+        "kumeliu": "kùmeliu",
+        "kumelyje": "kumelyjè",
+        "kumeliai": "kumeliaĩ",
+        "kumeliams": "kumeliáms",
+        "kumelius": "kùmelius",
+        "kumeliais": "kumeliaĩs",
+        "kumeliuose": "kumeliuosè",
+        "kumely": "kumelỹ",
+        "kumelys": "kumelỹs",
+        "kumelio": "kùmelio"
+      }
+    },
+    {
+      "lemma": "aukštuma",
+      "upos": "NOUN",
+      "accent_class": "3a",
+      "note": "highland; VDU also accepts aukštùmą; aukštumos left out because the genitive singular and nominative plural differ",
+      "sources": [
+        "LKŽ, aukštuma (3a, 3b): http://lkz.lt/?zodis=auk%C5%A1tuma&id=01100220000",
+        "VDU Kirčiuoklis (every form): https://kalbu.vdu.lt/mokymosi-priemones/kirciuoklis/"
+      ],
+      "forms": {
+        "aukštumai": "áukštumai",
+        "aukštumą": "áukštumą",
+        "aukštuma": "aukštumà",
+        "aukštumoje": "aukštumojè",
+        "aukštumų": "aukštumų̃",
+        "aukštumoms": "aukštumóms",
+        "aukštumas": "áukštumas",
+        "aukštumomis": "aukštumomìs",
+        "aukštumose": "aukštumosè"
+      }
     }
   ]
 }
