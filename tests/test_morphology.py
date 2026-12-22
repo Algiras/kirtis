@@ -44,6 +44,18 @@ def test_homograph_paradigm_disambiguation():
     assert cells_nom != cells_gen
 
 
+def test_curated_paradigm_tones_follow_the_dictionary():
+    # galvà (3) has an acute root: LKŽ "Gálvai šalta"; Wiktionary nom. pl. gálvos
+    labels = [parse_pos_label("NOUN|Case=Gen|Number=Sing"), parse_pos_label("NOUN|Case=Nom|Number=Plur")]
+    _, vars_nom, _ = resolve_homograph_by_morph("galvos", labels, [0.05, 0.95])
+    assert vars_nom[0]["kirtis"] == "gálvos"
+    _, vars_gen, _ = resolve_homograph_by_morph("galvos", labels, [0.95, 0.05])
+    assert vars_gen[0]["kirtis"] == "galvõs"
+    # váišės (1) in DŽ; vaĩšės (2) is dialectal. Wiktionary gen. pl. váišių
+    _, vars_vaisiu, _ = resolve_homograph_by_morph("vaišių", [parse_pos_label("NOUN|Case=Gen|Number=Plur")], [1.0])
+    assert vars_vaisiu[0]["kirtis"] == "váišių"
+
+
 def test_sqlite_morph_scoring_and_lookup(tmp_path: Path):
     db_path = tmp_path / "morph.sqlite"
     conn = sqlite3.connect(str(db_path))

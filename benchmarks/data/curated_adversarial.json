@@ -89,7 +89,7 @@
       "expected_a": ["galvõs"],
       "sent_b": "Visų vaikų galvos pakilo į žvaigždes.",
       "idx_b": 2,
-      "expected_b": ["gal̃vos"]
+      "expected_b": ["gálvos"]
     },
     {
       "pair_id": "mp_keli",
