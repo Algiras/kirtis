@@ -175,7 +175,7 @@ HOMOGRAPH_PARADIGMS: dict[str, list[ParadigmCandidate]] = {
     "naudos": [
         ParadigmCandidate("naudõs", ("NOUN",), {"Case": ("Gen",), "Number": ("Sing",)}, "daikt. vns. kilm."),
         ParadigmCandidate("náudos", ("NOUN",), {"Case": ("Nom", "Voc"), "Number": ("Plur",)}, "daikt. dgs. vard."),
-        ParadigmCandidate("naudós", ("VERB",), {}, "veiksm. (naudoti, būs. l.)"),
+        ParadigmCandidate("naudõs", ("VERB",), {}, "veiksm. (naudoti, būs. l.)"),
     ],
     "tikras": [
         ParadigmCandidate("tìkras", ("ADJ",), {"Case": ("Nom", "Voc"), "Number": ("Sing",)}, "vyr. g. vns. vard."),

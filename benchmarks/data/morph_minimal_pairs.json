@@ -543,12 +543,12 @@
     },
     {
       "pair_id": "hg_naudos",
-      "category": "gen_vs_verb",
+      "category": "gen_vs_nompl",
       "word": "naudos",
       "sent_a": "Iš to nebus jokios naudos.",
       "expected_a": ["naudõs"],
-      "sent_b": "Rytoj jis naudos naują programą.",
-      "expected_b": ["naudós"]
+      "sent_b": "Abi naudos buvo aiškios visiems.",
+      "expected_b": ["náudos"]
     },
     {
       "pair_id": "hg_tikras",

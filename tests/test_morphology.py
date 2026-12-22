@@ -58,11 +58,13 @@ def test_homograph_paradigms_added_from_wiktionary_and_lkz():
     assert v[0]["kirtis"] == "vienõs"
     _, v, _ = resolve_homograph_by_morph("vienos", [parse_pos_label("ADJ|Case=Nom|Number=Plur|Gender=Fem")], [1.0])
     assert v[0]["kirtis"] == "víenos"
-    # naudà (3) gen. sg. naudõs; naudóti fut. 3 naudós
+    # naudà (3) gen. sg. naudõs; naudóti fut. 3 naudõs (an acute ending turns circumflex, as in rašýti, rašỹs)
     _, v, _ = resolve_homograph_by_morph("naudos", [gen_sg], [1.0])
     assert v[0]["kirtis"] == "naudõs"
     _, v, _ = resolve_homograph_by_morph("naudos", [parse_pos_label("VERB|Tense=Fut|Person=3")], [1.0])
-    assert v[0]["kirtis"] == "naudós"
+    assert v[0]["kirtis"] == "naudõs"
+    _, v, _ = resolve_homograph_by_morph("naudos", [nom_pl], [1.0])
+    assert v[0]["kirtis"] == "náudos"
     # tìkras (4): nom. sg. masc. tìkras, acc. pl. fem. tikràs
     _, v, _ = resolve_homograph_by_morph("tikras", [parse_pos_label("ADJ|Case=Acc|Number=Plur|Gender=Fem")], [1.0])
     assert v[0]["kirtis"] == "tikràs"
