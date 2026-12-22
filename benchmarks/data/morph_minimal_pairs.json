@@ -1,5 +1,5 @@
 {
-  "description": "Expanded morphological adversarial minimal-pair & complex morphosyntax suite (60 minimal pairs + complex sentences). Pairs hg_* are stress homographs whose expected forms are cells of the English Wiktionary's inflection tables (CC BY-SA).",
+  "description": "Expanded morphological adversarial minimal-pair & complex morphosyntax suite (62 minimal pairs + complex sentences). Pairs hg_* are stress homographs whose expected forms are cells of the English Wiktionary's inflection tables (CC BY-SA).",
   "minimal_pairs": [
     {
       "pair_id": "part_nuslepti",
@@ -540,6 +540,24 @@
       "expected_a": ["Tautõs"],
       "sent_b": "Visos Europos tautos susirinko.",
       "expected_b": ["taũtos"]
+    },
+    {
+      "pair_id": "hg_naudos",
+      "category": "gen_vs_verb",
+      "word": "naudos",
+      "sent_a": "Iš to nebus jokios naudos.",
+      "expected_a": ["naudõs"],
+      "sent_b": "Rytoj jis naudos naują programą.",
+      "expected_b": ["naudós"]
+    },
+    {
+      "pair_id": "hg_tikras",
+      "category": "nom_vs_accpl",
+      "word": "tikras",
+      "sent_a": "Tai tikras draugas.",
+      "expected_a": ["tìkras"],
+      "sent_b": "Ji pasakojo tikras istorijas.",
+      "expected_b": ["tikràs"]
     }
   ],
   "complex_sentences": [
