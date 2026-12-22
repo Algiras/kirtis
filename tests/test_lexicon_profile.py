@@ -38,8 +38,8 @@ def _lexicon(path: Path) -> Path:
         "default_form TEXT, default_lemma TEXT, variants_json TEXT)"
     )
     con.execute("CREATE TABLE lemmas (lemma TEXT, upos TEXT, accent_class TEXT, canonical_form TEXT)")
-    variants = [{"form": "demònas", "lemma": "demonas", "count": 2, "sigs": [["NOUN", {"Case": "Nom"}, 2]]}]
-    con.execute("INSERT INTO words VALUES ('demonas', 0, 2, 'demònas', 'demonas', ?)", (json.dumps(variants),))
+    variants = [{"form": "ramùnas", "lemma": "ramunas", "count": 2, "sigs": [["NOUN", {"Case": "Nom"}, 2]]}]
+    con.execute("INSERT INTO words VALUES ('ramunas', 0, 2, 'ramùnas', 'ramunas', ?)", (json.dumps(variants),))
     con.commit()
     con.close()
     return path
@@ -64,4 +64,4 @@ def test_confident_model_against_lexicon(tmp_path: Path, profile: str, tag: str,
 
     eng = KirtisEngine(mode="ensemble", lexicon_db=_lexicon(tmp_path / "lex.sqlite"), fusion_profile=profile)
     eng._litlat = eng._banano = Model()  # type: ignore[assignment]
-    assert stress_of(eng.accentuate("demonas").tokens[0].kirtis) == expected
+    assert stress_of(eng.accentuate("ramunas").tokens[0].kirtis) == expected
