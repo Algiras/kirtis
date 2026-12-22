@@ -178,6 +178,22 @@ def _upos_compatible(u1: str, u2: str) -> bool:
     return any(u1 in grp and u2 in grp for grp in COMPAT_UPOS_GROUPS)
 
 
+def reading_in_lexicon(variants: list[dict[str, Any]], upos: str, feats: dict[str, Any]) -> bool:
+    """Whether the tagged reading is one the lexicon entry was attested with.
+
+    Compares the part of speech and `VerbForm`: an entry seen only as the infinitive *supràsti* says
+    nothing about the participle *suprastì*. Entries without a known part of speech always match.
+    """
+    known = [s for v in variants for s in v.get("sigs") or [] if s[0] not in ("X", "", None)]
+    if not known:
+        return True
+    return any(
+        (upos == s[0] or _upos_compatible(upos, str(s[0])))
+        and (not s[1] or s[1].get("VerbForm") == feats.get("VerbForm"))
+        for s in [s for s in known if s[1]] or known
+    )
+
+
 def _softmax_floats(vals: list[float]) -> list[float]:
     if not vals:
         return []

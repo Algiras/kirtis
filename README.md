@@ -478,6 +478,24 @@ variant = KirtisEngine(fusion_profile=replace(DEFAULT_PROFILE, name="no-secondar
 
 The CLI takes the same choices: `kirtis accent "..." --model Algimantas/kirtis-v1 --fusion-profile default`.
 
+**`lexicon` profile (opt-in).** `fusion_profile="lexicon"` raises the lexicon bonus, at any model confidence, when the tagger's part of speech and verb form match the lexicon entry.
+
+| Check | Backbone | `default` | `lexicon` | Fixed / broken | Net, 95% CI |
+| --- | --- | --- | --- | --- | --- |
+| Suite 3 | Banano-kirtis-v2 | `41,642/42,767` | `41,686/42,767` | 51 / 7 | +44 (+28 to +59) |
+| Suite 3 | `kirtis-v2` | `41,683/42,767` | `41,735/42,767` | 63 / 11 | +52 (+34 to +71) |
+| Suite 7 | Banano-kirtis-v2 | `20,464/21,187` | `20,511/21,187` | 51 / 4 | +47 (+33 to +62) |
+| Suite 7 | `kirtis-v2` | `20,519/21,187` | `20,548/21,187` | 32 / 3 | +29 (+18 to +41) |
+| Suite 2 | Banano-kirtis-v2 | `79,882/80,222` | `79,873/80,222` | 12 / 21 | −9 (−21 to +4) |
+| Suite 5 minimal pairs | both | `29/29` | `28/29` | | |
+
+Counts are words with a reference stress, scored by a separate paired script, so they can differ by a few words from the tables above. Intervals are sentence bootstraps.
+
+- Suites 1, 4 and 6 are unchanged. The lost Suite 5 pair is the verb *bálti*, which the tagger reads as the adjective *baltì*.
+- The bonus was chosen on isolated lexicon words judged with VDU Kirčiuoklis. The tagger condition was added after seeing Suite 3 and Suite 5 results, so Suite 3 is not an independent test of it. Suite 7 was first scored after the rule was fixed.
+- Suite 2 shows no measurable change. Its reference is stressed automatically, and 11 of the 21 "broken" words are *vertus* in *kita vertus* and similar phrases, which the corpus marks *vértus* and the hand-stressed Suite 3 text marks *ver̃tus*.
+- `default` is unchanged: switching it would lose the *bálti* pair and make the ensemble figures above out of date.
+
 ### Generating Adversarial TTS Watchlists
 
 ```python
