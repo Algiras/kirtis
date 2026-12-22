@@ -1,0 +1,30 @@
+{
+  "description": "Human-reviewed stress for whole paradigms the compiled lexicon or the models get wrong. Applied before fusion; a user lexicon still wins. Every entry needs a dictionary source.",
+  "entries": [
+    {
+      "lemma": "sūris",
+      "upos": "NOUN",
+      "accent_class": "1",
+      "note": "cheese; the rare homonym sū̃ris (2) 'saltiness' has the same grammar, so it needs a user lexicon",
+      "sources": [
+        "LKŽ, sūris 1 (1): http://lkz.lt/?zodis=s%C5%ABris&id=24254660000",
+        "https://en.wiktionary.org/wiki/sūris"
+      ],
+      "forms": {
+        "sūris": "sū́ris",
+        "sūrio": "sū́rio",
+        "sūriui": "sū́riui",
+        "sūrį": "sū́rį",
+        "sūriu": "sū́riu",
+        "sūryje": "sū́ryje",
+        "sūri": "sū́ri",
+        "sūriai": "sū́riai",
+        "sūrių": "sū́rių",
+        "sūriams": "sū́riams",
+        "sūrius": "sū́rius",
+        "sūriais": "sū́riais",
+        "sūriuose": "sū́riuose"
+      }
+    }
+  ]
+}

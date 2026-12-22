@@ -1,0 +1,58 @@
+"""The bundled, human-reviewed stress overrides (`kirtis/data/overrides.json`)."""
+
+import json
+from pathlib import Path
+
+import pytest
+
+from kirtis import KirtisEngine
+from kirtis.engine import OVERRIDES_PATH, UserLexicon
+from kirtis.phonology import ACUTE, stress_of, word_key
+
+SURIS_FORMS = [
+    "sū́ris", "sū́rio", "sū́riui", "sū́rį", "sū́riu", "sū́ryje", "sū́ri",
+    "sū́riai", "sū́rių", "sū́riams", "sū́rius", "sū́riais", "sū́riuose",
+]  # fmt: skip
+
+
+def _engine(tmp_path: Path, **kwargs) -> KirtisEngine:  # type: ignore[no-untyped-def]
+    return KirtisEngine(mode="lexicon", lexicon_db=tmp_path / "none.sqlite", **kwargs)
+
+
+def test_every_bundled_entry_is_sourced_and_loads() -> None:
+    entries = json.loads(OVERRIDES_PATH.read_text(encoding="utf-8"))["entries"]
+    keys: list[str] = []
+    for entry in entries:
+        assert entry["lemma"] and entry["accent_class"], entry
+        assert entry["sources"] and all(str(s).strip() for s in entry["sources"]), entry
+        assert entry["forms"], entry
+        keys.extend(word_key(w) for w in entry["forms"])
+    assert len(keys) == len(set(keys)), "a word form is listed twice"
+    # UserLexicon drops illegal or mismatched forms silently, so a typo shows up as a missing key.
+    assert set(UserLexicon(OVERRIDES_PATH).keys()) == set(keys)
+
+
+@pytest.mark.parametrize("form", SURIS_FORMS)
+def test_suris_cheese_is_acute_in_every_case(tmp_path: Path, form: str) -> None:
+    word = word_key(form)
+    tok = _engine(tmp_path).accentuate(word).tokens[0]
+    assert tok.source == "curated_override"
+    assert stress_of(tok.kirtis) == (1, ACUTE)
+    assert word_key(tok.kirtis) == word
+
+
+def test_override_keeps_case_and_applies_without_user_lexicon(tmp_path: Path) -> None:
+    res = _engine(tmp_path).accentuate("Sūrio kaina.", use_user_lexicon=False)
+    assert stress_of(res.tokens[0].kirtis) == (1, ACUTE)
+    assert res.tokens[0].kirtis[0] == "S"
+
+
+def test_user_lexicon_beats_override(tmp_path: Path) -> None:
+    tok = _engine(tmp_path, user_lexicon={"sūrio": "sū̃rio"}).accentuate("sūrio").tokens[0]
+    assert tok.source == "user_lexicon"
+    assert tok.kirtis != _engine(tmp_path).accentuate("sūrio").tokens[0].kirtis
+
+
+def test_overrides_can_be_turned_off(tmp_path: Path) -> None:
+    tok = _engine(tmp_path, overrides=False).accentuate("sūrio").tokens[0]
+    assert tok.source != "curated_override"

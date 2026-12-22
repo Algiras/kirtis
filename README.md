@@ -43,7 +43,7 @@ Lithuanian is a free-stress, pitch-accent language (`\u0300` grave/short *kairin
 ```mermaid
 flowchart LR
     T["Input Lithuanian Text"] --> P["Phonology & Normalization<br/>(strip_kirtis, TOKEN_RE, valid_stress_cells)"]
-    P --> U{"Tier 0: User Lexicon?"}
+    P --> U{"Tier 0: User Lexicon,<br/>then reviewed overrides?"}
     U -- "match" --> OUT["Accented Tokens + Syllables + IPA"]
     U -- "pass" --> B["XLM-R backbone<br/>(Banano-kirtis-v2 or kirtis-v1:<br/>Syllable/Accent Probs)"]
     U -- "pass" --> L["LitLat-BERT ONNX<br/>(Char Stress Probs + 804-Tag Morph)"]
@@ -54,6 +54,8 @@ flowchart LR
     OUT --> ADV["Adversarial Watchlist & TTS Hints<br/>(build_adversarial_audit)"]
     OUT --> VER["Audio Stress Verifier<br/>(Wav2Vec2 CTC Viterbi + Acoustic Prominence + HTML)"]
 ```
+
+**Reviewed overrides.** [`src/kirtis/data/overrides.json`](src/kirtis/data/overrides.json) fixes words that the automatic corpus, and models trained on it, stress wrongly (e.g. *sū́rio* "cheese", which the corpus marks *sū̃rio*). It is applied before fusion and reported as `source: "curated_override"`. A `--user-lexicon` entry still wins, and `KirtisEngine(overrides=False)` turns it off. The benchmark tables below were produced before this layer existed.
 
 ---
 

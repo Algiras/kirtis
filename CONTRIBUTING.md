@@ -25,4 +25,9 @@ pytest
 2. **VLKK phonological legality:** Every stress mark emitted or tested must obey Lithuanian syllable-nucleus rules (`validate_kirtis(word) == []`). No tilde (`\u0303`) on bare short `a, e, i, u` nuclei; no circumflex/acute on non-nucleus consonants.
 3. **Keep evaluation rows out of the lexicon:** Benchmark Suite 2 evaluates on `meldynamics/lt-stressed-corpus` rows `>= 100,000`. Never ingest rows `>= 100,000` into `kirtis.corpus.builder` or a training script. This is a row split, not a guarantee of independence: the upstream Banano model was trained on most of the corpus, and the reference stress marks are automatic.
 4. **Report measurements, not superlatives:** Quote counts with 95% intervals from `benchmarks/runner.py` (and paired tests when comparing two systems). Tune fusion constants on documents `ste-001-doc1` and `ste-001-doc2` only, and confirm on the other three (`--heldout-docs`). Regenerate the README tables with `benchmarks/render_tables.py` rather than editing numbers by hand.
-5. **Add adversarial cases:** If you discover a systematic accentuation failure or homograph trap, please add it to `benchmarks/data/curated_adversarial.json` or `tests/`.
+5. **Fix wrong dictionary words with a sourced override:** Add the word to `src/kirtis/data/overrides.json` when the lexicon or the models are wrong.
+   - List every inflected form of the paradigm, the accent class, and at least one dictionary source (LKŽ, DŽ, VDU Kirčiuoklis, Wiktionary).
+   - If two meanings differ only in stress and share their grammar, use the common one and name the other in `note`. If grammar can tell them apart, use `HOMOGRAPH_PARADIGMS` instead.
+   - Do not take entries from Suite 3 errors: that text is for evaluation only.
+   - Suite 2 agreement may drop when an override corrects the automatic reference. That is expected; say so in the PR.
+6. **Add adversarial cases:** If you discover a systematic accentuation failure or homograph trap, please add it to `benchmarks/data/curated_adversarial.json` or `tests/`.

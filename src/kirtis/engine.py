@@ -45,6 +45,9 @@ from .phonology import (
     word_to_ipa,
 )
 
+# Human-reviewed whole-paradigm fixes shipped with the package (`UserLexicon` format plus sources)
+OVERRIDES_PATH = Path(__file__).parent / "data" / "overrides.json"
+
 
 @dataclass(frozen=True)
 class FusionProfile:
@@ -284,6 +287,7 @@ class KirtisEngine:
         mode: str = "auto",  # "auto" | "ensemble" | "lexicon"
         lexicon_db: str | Path | None = None,
         user_lexicon: dict[str, Any] | str | Path | None = None,
+        overrides: bool = True,  # apply the bundled, human-reviewed `OVERRIDES_PATH`
         banano_model: str | None = None,
         fusion_profile: str | FusionProfile = "auto",  # "auto" | "default" | "banano" | "kirtis" | FusionProfile
         device: str | None = None,
@@ -302,6 +306,7 @@ class KirtisEngine:
         self.device = device
         self.morph_lexicon = MorphLexicon(lexicon_db)
         self.user_lexicon = UserLexicon(user_lexicon)
+        self.overrides = UserLexicon(OVERRIDES_PATH if overrides else None)
         self._litlat: LitLatOnnxBackend | None = None
         self._banano: BananoBackend | None = None
         self._lex_backend: LexiconBackend | None = None
@@ -503,8 +508,12 @@ class KirtisEngine:
                     )
                     continue
 
-                # Tier 0: Explicit user lexicon override
+                # Tier 0: Explicit user lexicon, then the bundled reviewed overrides
                 u_entry = self.user_lexicon.get(key) if use_user_lexicon else None
+                u_source = "user_lexicon"
+                if u_entry is None:
+                    u_entry = self.overrides.get(key)
+                    u_source = "curated_override"
                 if u_entry is not None:
                     matched_kirtis = match_case(clean, u_entry["kirtis"])
                     sent_out_parts.append(matched_kirtis)
@@ -514,7 +523,7 @@ class KirtisEngine:
                             kirtis=matched_kirtis,
                             key=key,
                             changed=matched_kirtis != clean,
-                            source="user_lexicon",
+                            source=u_source,
                             confidence=1.0,
                             agreed=True,
                             tts_hint=kirtis_to_tts_hint(matched_kirtis),
