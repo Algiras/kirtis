@@ -1,5 +1,5 @@
 {
-  "description": "Expanded morphological adversarial minimal-pair & complex morphosyntax suite (25 minimal pairs + complex sentences).",
+  "description": "Expanded morphological adversarial minimal-pair & complex morphosyntax suite (62 minimal pairs + complex sentences). Pairs hg_* are stress homographs whose expected forms are cells of the English Wiktionary's inflection tables (CC BY-SA).",
   "minimal_pairs": [
     {
       "pair_id": "part_nuslepti",
@@ -261,6 +261,303 @@
       "expected_a": ["pamirštà"],
       "sent_b": "Tą vakarą buvo visai pamiršta, kad lauke sninga.",
       "expected_b": ["pàmiršta"]
+    },
+    {
+      "pair_id": "hg_gali",
+      "category": "verb_2sg_3",
+      "word": "gali",
+      "sent_a": "Tu gali ateiti rytoj.",
+      "expected_a": ["galì"],
+      "sent_b": "Jis gali ateiti rytoj.",
+      "expected_b": ["gãli"]
+    },
+    {
+      "pair_id": "hg_turi",
+      "category": "verb_2sg_3",
+      "word": "turi",
+      "sent_a": "Tu turi daug laiko.",
+      "expected_a": ["turì"],
+      "sent_b": "Ji turi daug laiko.",
+      "expected_b": ["tùri"]
+    },
+    {
+      "pair_id": "hg_tiki",
+      "category": "verb_2sg_3",
+      "word": "tiki",
+      "sent_a": "Ar tu tiki stebuklais?",
+      "expected_a": ["tikì"],
+      "sent_b": "Jis tiki stebuklais.",
+      "expected_b": ["tìki"]
+    },
+    {
+      "pair_id": "hg_kuria",
+      "category": "pron_vs_verb",
+      "word": "kuria",
+      "sent_a": "Tai knyga, kuria aš didžiuojuosi.",
+      "expected_a": ["kurià"],
+      "sent_b": "Menininkas kuria naują paveikslą.",
+      "expected_b": ["kùria"]
+    },
+    {
+      "pair_id": "hg_kuriame",
+      "category": "pron_vs_verb",
+      "word": "kuriame",
+      "sent_a": "Tai namas, kuriame aš gyvenu.",
+      "expected_a": ["kuriamè"],
+      "sent_b": "Mes kuriame naują programą.",
+      "expected_b": ["kùriame"]
+    },
+    {
+      "pair_id": "hg_mes",
+      "category": "pron_vs_verb",
+      "word": "mes",
+      "sent_a": "Mes einame į mokyklą.",
+      "expected_a": ["Mẽs"],
+      "sent_b": "Jis tikrai mes rūkyti.",
+      "expected_b": ["mès"]
+    },
+    {
+      "pair_id": "hg_jo",
+      "category": "pron_vs_part",
+      "word": "jo",
+      "sent_a": "Jo namas yra didelis.",
+      "expected_a": ["Jõ"],
+      "sent_b": "Jo, aš sutinku su tavimi.",
+      "expected_b": ["Jó"]
+    },
+    {
+      "pair_id": "hg_kalba",
+      "category": "noun_vs_verb",
+      "word": "kalba",
+      "sent_a": "Lietuvių kalba yra labai sena.",
+      "expected_a": ["kalbà"],
+      "sent_b": "Jis kalba labai greitai.",
+      "expected_b": ["kal̃ba"]
+    },
+    {
+      "pair_id": "hg_kelių",
+      "category": "lexical",
+      "word": "kelių",
+      "sent_a": "Šalyje trūksta gerų kelių.",
+      "expected_a": ["kelių̃"],
+      "sent_b": "Gydytojas apžiūrėjo abiejų kelių traumas.",
+      "expected_b": ["kẽlių"]
+    },
+    {
+      "pair_id": "hg_keliais",
+      "category": "lexical",
+      "word": "keliais",
+      "sent_a": "Važiavome šalutiniais keliais.",
+      "expected_a": ["keliaĩs"],
+      "sent_b": "Jis klūpojo ant grindų abiem keliais.",
+      "expected_b": ["kẽliais"]
+    },
+    {
+      "pair_id": "hg_keisti",
+      "category": "adj_vs_verb",
+      "word": "keisti",
+      "sent_a": "Reikia keisti senas taisykles.",
+      "expected_a": ["keĩsti"],
+      "sent_b": "Tie žmonės buvo labai keisti.",
+      "expected_b": ["keistì"]
+    },
+    {
+      "pair_id": "hg_arti",
+      "category": "adv_vs_verb",
+      "word": "arti",
+      "sent_a": "Parduotuvė yra visai arti.",
+      "expected_a": ["artì"],
+      "sent_b": "Ūkininkas pradėjo arti lauką.",
+      "expected_b": ["árti"]
+    },
+    {
+      "pair_id": "hg_aukšto",
+      "category": "noun_vs_adj",
+      "word": "aukšto",
+      "sent_a": "Iš trečio aukšto matyti visas miestas.",
+      "expected_a": ["aũkšto"],
+      "sent_b": "Prie aukšto medžio stovėjo suolelis.",
+      "expected_b": ["áukšto"]
+    },
+    {
+      "pair_id": "hg_seniai",
+      "category": "adv_vs_noun",
+      "word": "seniai",
+      "sent_a": "Mes seniai nesimatėme.",
+      "expected_a": ["seniaĩ"],
+      "sent_b": "Seniai sėdėjo ant suolo ir kalbėjosi.",
+      "expected_b": ["Sẽniai"]
+    },
+    {
+      "pair_id": "hg_skaičius",
+      "category": "nom_vs_accpl",
+      "word": "skaičius",
+      "sent_a": "Gyventojų skaičius kasmet mažėja.",
+      "expected_a": ["skaĩčius"],
+      "sent_b": "Mokinys sudėjo visus skaičius.",
+      "expected_b": ["skaičiùs"]
+    },
+    {
+      "pair_id": "hg_viena",
+      "category": "nom_vs_ins",
+      "word": "viena",
+      "sent_a": "Ji gyvena viena.",
+      "expected_a": ["vienà"],
+      "sent_b": "Su viena drauge nuėjome į kiną.",
+      "expected_b": ["víena"]
+    },
+    {
+      "pair_id": "hg_tokia",
+      "category": "nom_vs_ins",
+      "word": "tokia",
+      "sent_a": "Tokia buvo jo valia.",
+      "expected_a": ["Tokià"],
+      "sent_b": "Su tokia mašina toli nenuvažiuosi.",
+      "expected_b": ["tókia"]
+    },
+    {
+      "pair_id": "hg_žmona",
+      "category": "nom_vs_ins",
+      "word": "žmona",
+      "sent_a": "Jo žmona dirba mokykloje.",
+      "expected_a": ["žmonà"],
+      "sent_b": "Jis atvyko su žmona.",
+      "expected_b": ["žmóna"]
+    },
+    {
+      "pair_id": "hg_galva",
+      "category": "nom_vs_ins",
+      "word": "galva",
+      "sent_a": "Jo galva buvo pilna idėjų.",
+      "expected_a": ["galvà"],
+      "sent_b": "Jis pritariamai linktelėjo galva.",
+      "expected_b": ["gálva"]
+    },
+    {
+      "pair_id": "hg_dauguma",
+      "category": "nom_vs_ins",
+      "word": "dauguma",
+      "sent_a": "Dauguma žmonių sutiko.",
+      "expected_a": ["Daugumà"],
+      "sent_b": "Sprendimas priimtas balsų dauguma.",
+      "expected_b": ["daũguma"]
+    },
+    {
+      "pair_id": "hg_kitas",
+      "category": "nom_vs_accpl",
+      "word": "kitas",
+      "sent_a": "Kitas autobusas atvyks po valandos.",
+      "expected_a": ["Kìtas"],
+      "sent_b": "Ji nupirko kitas knygas.",
+      "expected_b": ["kitàs"]
+    },
+    {
+      "pair_id": "hg_visas",
+      "category": "nom_vs_accpl",
+      "word": "visas",
+      "sent_a": "Visas miestas miegojo.",
+      "expected_a": ["Vìsas"],
+      "sent_b": "Jis perskaitė visas knygas.",
+      "expected_b": ["visàs"]
+    },
+    {
+      "pair_id": "hg_naujas",
+      "category": "nom_vs_accpl",
+      "word": "naujas",
+      "sent_a": "Tai naujas namas.",
+      "expected_a": ["naũjas"],
+      "sent_b": "Ji nusipirko naujas pirštines.",
+      "expected_b": ["naujàs"]
+    },
+    {
+      "pair_id": "hg_veiklos",
+      "category": "gen_vs_nompl",
+      "word": "veiklos",
+      "sent_a": "Įmonės veiklos rezultatai geri.",
+      "expected_a": ["veiklõs"],
+      "sent_b": "Šios veiklos vaikams labai patinka.",
+      "expected_b": ["veĩklos"]
+    },
+    {
+      "pair_id": "hg_šeimos",
+      "category": "gen_vs_nompl",
+      "word": "šeimos",
+      "sent_a": "Mūsų šeimos namas stovi kaime.",
+      "expected_a": ["šeimõs"],
+      "sent_b": "Visos šeimos susirinko aikštėje.",
+      "expected_b": ["šeĩmos"]
+    },
+    {
+      "pair_id": "hg_ligos",
+      "category": "gen_vs_nompl",
+      "word": "ligos",
+      "sent_a": "Ligos simptomai buvo lengvi.",
+      "expected_a": ["Ligõs"],
+      "sent_b": "Įvairios ligos plinta greitai.",
+      "expected_b": ["lìgos"]
+    },
+    {
+      "pair_id": "hg_vienos",
+      "category": "gen_vs_nompl",
+      "word": "vienos",
+      "sent_a": "Iš vienos pusės tai gerai.",
+      "expected_a": ["vienõs"],
+      "sent_b": "Mergaitės liko vienos namuose.",
+      "expected_b": ["víenos"]
+    },
+    {
+      "pair_id": "hg_kokios",
+      "category": "gen_vs_nompl",
+      "word": "kokios",
+      "sent_a": "Kokios spalvos tavo automobilis?",
+      "expected_a": ["Kokiõs"],
+      "sent_b": "Kokios gražios gėlės!",
+      "expected_b": ["Kókios"]
+    },
+    {
+      "pair_id": "hg_valdžios",
+      "category": "gen_vs_nompl",
+      "word": "valdžios",
+      "sent_a": "Valdžios sprendimas nustebino visus.",
+      "expected_a": ["Valdžiõs"],
+      "sent_b": "Abi valdžios nesutarė.",
+      "expected_b": ["val̃džios"]
+    },
+    {
+      "pair_id": "hg_dainos",
+      "category": "gen_vs_nompl",
+      "word": "dainos",
+      "sent_a": "Šios dainos žodžiai labai gražūs.",
+      "expected_a": ["dainõs"],
+      "sent_b": "Lietuvių liaudies dainos skamba visur.",
+      "expected_b": ["daĩnos"]
+    },
+    {
+      "pair_id": "hg_tautos",
+      "category": "gen_vs_nompl",
+      "word": "tautos",
+      "sent_a": "Tautos istorija yra ilga.",
+      "expected_a": ["Tautõs"],
+      "sent_b": "Visos Europos tautos susirinko.",
+      "expected_b": ["taũtos"]
+    },
+    {
+      "pair_id": "hg_naudos",
+      "category": "gen_vs_verb",
+      "word": "naudos",
+      "sent_a": "Iš to nebus jokios naudos.",
+      "expected_a": ["naudõs"],
+      "sent_b": "Rytoj jis naudos naują programą.",
+      "expected_b": ["naudós"]
+    },
+    {
+      "pair_id": "hg_tikras",
+      "category": "nom_vs_accpl",
+      "word": "tikras",
+      "sent_a": "Tai tikras draugas.",
+      "expected_a": ["tìkras"],
+      "sent_b": "Ji pasakojo tikras istorijas.",
+      "expected_b": ["tikràs"]
     }
   ],
   "complex_sentences": [
