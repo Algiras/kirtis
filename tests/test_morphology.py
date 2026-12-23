@@ -69,6 +69,11 @@ def test_homograph_paradigms_added_from_wiktionary_and_lkz():
     assert v[0]["kirtis"] == "tikràs"
     _, v, _ = resolve_homograph_by_morph("tikras", [parse_pos_label("ADJ|Case=Nom|Number=Sing|Gender=Masc")], [1.0])
     assert v[0]["kirtis"] == "tìkras"
+    # báltai "Balts" (1): gen. pl. báltų; adjective báltas (3): baltų̃
+    _, v, _ = resolve_homograph_by_morph("baltų", [parse_pos_label("NOUN|Case=Gen|Number=Plur|Gender=Masc")], [1.0])
+    assert v[0]["kirtis"] == "báltų"
+    _, v, _ = resolve_homograph_by_morph("baltų", [parse_pos_label("ADJ|Case=Gen|Number=Plur|Gender=Fem")], [1.0])
+    assert v[0]["kirtis"] == "baltų̃"
 
 
 def test_curated_paradigm_tones_follow_the_dictionary():
