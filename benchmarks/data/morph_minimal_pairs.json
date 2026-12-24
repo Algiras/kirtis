@@ -551,6 +551,15 @@
       "expected_b": ["náudos"]
     },
     {
+      "pair_id": "hg_naudos_fut",
+      "category": "verb_vs_nompl",
+      "word": "naudos",
+      "sent_a": "Rytoj jis naudos naują programą.",
+      "expected_a": ["naudõs"],
+      "sent_b": "Visos šios naudos yra laikinos.",
+      "expected_b": ["náudos"]
+    },
+    {
       "pair_id": "hg_tikras",
       "category": "nom_vs_accpl",
       "word": "tikras",
