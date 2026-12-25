@@ -44,6 +44,33 @@ def test_homograph_paradigm_disambiguation():
     assert cells_nom != cells_gen
 
 
+def test_homograph_paradigms_added_from_wiktionary_and_lkz():
+    gen_sg = parse_pos_label("NOUN|Case=Gen|Number=Sing")
+    nom_pl = parse_pos_label("NOUN|Case=Nom|Number=Plur")
+    # valdžià (4): gen. sg. valdžiõs, nom. pl. val̃džios
+    _, v, _ = resolve_homograph_by_morph("valdžios", [gen_sg, nom_pl], [0.05, 0.95])
+    assert v[0]["kirtis"] == "val̃džios"
+    _, v, _ = resolve_homograph_by_morph("valdžios", [gen_sg, nom_pl], [0.95, 0.05])
+    assert v[0]["kirtis"] == "valdžiõs"
+    # víenas (3): "iš vienõs pusės", but "liko víenos"
+    _, v, _ = resolve_homograph_by_morph("vienos", [parse_pos_label("ADJ|Case=Gen|Number=Sing|Gender=Fem")], [1.0])
+    assert v[0]["kirtis"] == "vienõs"
+    _, v, _ = resolve_homograph_by_morph("vienos", [parse_pos_label("ADJ|Case=Nom|Number=Plur|Gender=Fem")], [1.0])
+    assert v[0]["kirtis"] == "víenos"
+    # naudà (3) gen. sg. naudõs; naudóti fut. 3 naudõs (an acute ending turns circumflex, as in rašýti, rašỹs)
+    _, v, _ = resolve_homograph_by_morph("naudos", [gen_sg], [1.0])
+    assert v[0]["kirtis"] == "naudõs"
+    _, v, _ = resolve_homograph_by_morph("naudos", [parse_pos_label("VERB|Tense=Fut|Person=3")], [1.0])
+    assert v[0]["kirtis"] == "naudõs"
+    _, v, _ = resolve_homograph_by_morph("naudos", [nom_pl], [1.0])
+    assert v[0]["kirtis"] == "náudos"
+    # tìkras (4): nom. sg. masc. tìkras, acc. pl. fem. tikràs
+    _, v, _ = resolve_homograph_by_morph("tikras", [parse_pos_label("ADJ|Case=Acc|Number=Plur|Gender=Fem")], [1.0])
+    assert v[0]["kirtis"] == "tikràs"
+    _, v, _ = resolve_homograph_by_morph("tikras", [parse_pos_label("ADJ|Case=Nom|Number=Sing|Gender=Masc")], [1.0])
+    assert v[0]["kirtis"] == "tìkras"
+
+
 def test_curated_paradigm_tones_follow_the_dictionary():
     # galvà (3) has an acute root: LKŽ "Gálvai šalta"; Wiktionary nom. pl. gálvos
     labels = [parse_pos_label("NOUN|Case=Gen|Number=Sing"), parse_pos_label("NOUN|Case=Nom|Number=Plur")]

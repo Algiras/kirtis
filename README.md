@@ -43,7 +43,7 @@ Lithuanian is a free-stress, pitch-accent language (`\u0300` grave/short *kairin
 ```mermaid
 flowchart LR
     T["Input Lithuanian Text"] --> P["Phonology & Normalization<br/>(strip_kirtis, TOKEN_RE, valid_stress_cells)"]
-    P --> U{"Tier 0: User Lexicon?"}
+    P --> U{"Tier 0: User Lexicon,<br/>then reviewed overrides?"}
     U -- "match" --> OUT["Accented Tokens + Syllables + IPA"]
     U -- "pass" --> B["XLM-R backbone<br/>(Banano-kirtis-v2 or kirtis-v1:<br/>Syllable/Accent Probs)"]
     U -- "pass" --> L["LitLat-BERT ONNX<br/>(Char Stress Probs + 804-Tag Morph)"]
@@ -54,6 +54,8 @@ flowchart LR
     OUT --> ADV["Adversarial Watchlist & TTS Hints<br/>(build_adversarial_audit)"]
     OUT --> VER["Audio Stress Verifier<br/>(Wav2Vec2 CTC Viterbi + Acoustic Prominence + HTML)"]
 ```
+
+**Reviewed overrides.** [`src/kirtis/data/overrides.json`](src/kirtis/data/overrides.json) fixes words that the automatic corpus, and models trained on it, stress wrongly (e.g. *sū́rio* "cheese", which the corpus marks *sū̃rio*). It is applied before fusion, unless the tagger reports a different part of speech, and reported as `source: "curated_override"`. A `--user-lexicon` entry still wins, and `KirtisEngine(overrides=False)` turns it off. The benchmark tables below were produced before this layer existed.
 
 ---
 
@@ -387,7 +389,7 @@ Notes on this table:
 
 ### Suites 1, 4, 5, 6: curated regression suites
 
-Suite 1 is 204 tokens in 15 adversarial sentences with 13 minimal pairs; Suite 5 is 29 morphological contrast pairs plus 50 complex tokens; Suite 4 checks invariants (idempotency, spelling preservation, legality, quote-wrapping, stray `U+0307`); Suite 6 is a 61-token hard subset plus watchlist checks. The samples are small, so the intervals are wide.
+Suite 1 is 204 tokens in 15 adversarial sentences with 13 minimal pairs; Suite 5 is 62 morphological contrast pairs plus 50 complex tokens (the table below was run on the first 29 pairs, before the 33 `hg_*` pairs were added; on all 62 the ensemble with `kirtis-v2` passes 57); Suite 4 checks invariants (idempotency, spelling preservation, legality, quote-wrapping, stray `U+0307`); Suite 6 is a 61-token hard subset plus watchlist checks. The samples are small, so the intervals are wide.
 
 | System | Suite 1 tokens | 95% CI | Suite 1 sentences | Suite 1 pairs | Suite 5 pairs | 95% CI | Suite 5 tokens |
 | --- | --- | --- | --- | --- | --- | --- | --- |

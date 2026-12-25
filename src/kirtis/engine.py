@@ -16,6 +16,7 @@ from .backends import BananoBackend, LexiconBackend, LitLatOnnxBackend, has_neur
 from .morphology import (
     HOMOGRAPH_PARADIGMS,
     MorphLexicon,
+    _upos_compatible,
     describe_pos_lt,
     has_distinguishable_morph,
     oov_morph_prior,
@@ -44,6 +45,9 @@ from .phonology import (
     word_key,
     word_to_ipa,
 )
+
+# Human-reviewed whole-paradigm fixes shipped with the package (`UserLexicon` format plus sources)
+OVERRIDES_PATH = Path(__file__).parent / "data" / "overrides.json"
 
 
 @dataclass(frozen=True)
@@ -223,6 +227,7 @@ class UserLexicon:
                     continue
                 lemma = str(entry.get("lemma") or "").strip()
                 note = str(entry.get("note") or "").strip()
+                upos = str(entry.get("upos") or "").strip()
                 raw_forms = entry.get("forms")
                 if not isinstance(raw_forms, dict):
                     continue
@@ -237,7 +242,7 @@ class UserLexicon:
                         and word_key(norm_k) == clean
                         and not validate_kirtis(norm_k)
                     ):
-                        forms[clean] = {"kirtis": norm_k, "lemma": lemma or raw_w, "note": note}
+                        forms[clean] = {"kirtis": norm_k, "lemma": lemma or raw_w, "note": note, "upos": upos}
         else:
             for raw_w, val in data.items():
                 if isinstance(val, dict):
@@ -284,6 +289,7 @@ class KirtisEngine:
         mode: str = "auto",  # "auto" | "ensemble" | "lexicon"
         lexicon_db: str | Path | None = None,
         user_lexicon: dict[str, Any] | str | Path | None = None,
+        overrides: bool = True,  # apply the bundled, human-reviewed `OVERRIDES_PATH`
         banano_model: str | None = None,
         fusion_profile: str | FusionProfile = "auto",  # "auto" | "default" | "banano" | "kirtis" | FusionProfile
         device: str | None = None,
@@ -302,6 +308,7 @@ class KirtisEngine:
         self.device = device
         self.morph_lexicon = MorphLexicon(lexicon_db)
         self.user_lexicon = UserLexicon(user_lexicon)
+        self.overrides = UserLexicon(OVERRIDES_PATH if overrides else None)
         self._litlat: LitLatOnnxBackend | None = None
         self._banano: BananoBackend | None = None
         self._lex_backend: LexiconBackend | None = None
@@ -476,6 +483,19 @@ class KirtisEngine:
                 is_single_initial = (
                     len(clean) == 1 and clean.isupper() and (followed_by_dot or key not in ("o", "į", "a"))
                 )
+                # Tier 0: Explicit user lexicon, then the bundled reviewed overrides. Looked up before the
+                # no-stress skip below, so a listed word is not dropped as unadapted when the models
+                # give it no stress.
+                u_entry = self.user_lexicon.get(key) if use_user_lexicon else None
+                u_source = "user_lexicon"
+                if u_entry is None:
+                    u_entry = self.overrides.get(key)
+                    u_source = "curated_override"
+                    # Same spelling, other part of speech: `sūri ašara` is the adjective sūrùs, not sū́ris.
+                    # `X` means the tagger has no part of speech for the word, so it does not block.
+                    if u_entry is not None and use_ensemble and upos != "X" and not _upos_compatible(upos, u_entry["upos"]):
+                        u_entry = None
+
                 l_no = float(l_res.get("no_stress_prob", 0.0))
                 b_no = float(b_res.get("no_stress_prob", 0.0))
                 avg_no = (l_no + b_no) / 2.0
@@ -484,6 +504,7 @@ class KirtisEngine:
                     and (l_no > 0.65 or b_no > 0.85 or avg_no > 0.60)
                     and key not in HOMOGRAPH_PARADIGMS
                     and morph_entry is None
+                    and u_entry is None
                 ):
                     sent_out_parts.append(clean)
                     token_records.append(
@@ -503,8 +524,6 @@ class KirtisEngine:
                     )
                     continue
 
-                # Tier 0: Explicit user lexicon override
-                u_entry = self.user_lexicon.get(key) if use_user_lexicon else None
                 if u_entry is not None:
                     matched_kirtis = match_case(clean, u_entry["kirtis"])
                     sent_out_parts.append(matched_kirtis)
@@ -514,7 +533,7 @@ class KirtisEngine:
                             kirtis=matched_kirtis,
                             key=key,
                             changed=matched_kirtis != clean,
-                            source="user_lexicon",
+                            source=u_source,
                             confidence=1.0,
                             agreed=True,
                             tts_hint=kirtis_to_tts_hint(matched_kirtis),
