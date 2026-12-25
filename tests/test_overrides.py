@@ -140,7 +140,8 @@ def test_cli_and_helpers_can_turn_overrides_off(capsys: pytest.CaptureFixture[st
     assert predict("sūrio", mode="lexicon").tokens[0].source == "curated_override"
     assert predict("sūrio", mode="lexicon", overrides=False).tokens[0].source != "curated_override"
     assert stress_of(accentuate("sūrio", mode="lexicon")) == (1, ACUTE)
-    assert stress_of(accentuate("sūrio", mode="lexicon", overrides=False)) != (1, ACUTE)
+    # without the layer the stress depends on the installed lexicon, so only the spelling is checked
+    assert word_key(accentuate("sūrio", mode="lexicon", overrides=False)) == "sūrio"
 
 
 @pytest.mark.parametrize("content", [None, "{not json", "[1, 2]"])
