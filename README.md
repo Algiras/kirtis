@@ -57,17 +57,19 @@ flowchart LR
 
 **Reviewed overrides.** [`src/kirtis/data/overrides.json`](src/kirtis/data/overrides.json) fixes words that the automatic corpus, and models trained on it, stress wrongly (e.g. *sū́rio* "cheese", which the corpus marks *sū̃rio*). It is applied before fusion, unless the tagger reports a different part of speech, and reported as `source: "curated_override"`. A `--user-lexicon` entry still wins, and `KirtisEngine(overrides=False)` or the CLI flag `--no-overrides` turns it off. A lexicon or override file that is missing or not valid JSON raises a `RuntimeWarning`. The curated suites (1, 4, 5, 6) below were run with this layer. The main tables for Suites 2, 3 and 7 were produced before it existed; [a rerun](#rerun-with-the-override-layer-and-the-newer-homograph-rules) gives what it changed there.
 
-**Homographs that grammar cannot separate.** Some spellings have two readings with the same part of speech and the same grammatical tags (*klausė*: *kláusė* "asked" and *klaũsė* "listened"; *kelių*: *kẽlių* "of knees" and *kelių̃* "of roads"), so the tagger gives no way to choose. For the six spellings in [`src/kirtis/data/lexical_homographs.json`](src/kirtis/data/lexical_homographs.json) kirtis writes a default reading unless a neighbouring word marks the other one (*ant kelių*, *abiem keliais*, *klausė muzikos*). The default is the meaning found in most of the corpus sentences below row 100,000 that hold the word; the file gives the counts. Tokens decided by a neighbouring word have `source: "lexical_context"`. Tokens decided by the default alone have `source: "lexical_default"` and `ambiguous: true`, and `kirtis adversarial` lists them apart from the stress traps with both readings, without calling either one correct. `variants` holds every reading with its lemma. `overrides=False` or `--no-overrides` turns the choice off and keeps the flag.
+**Homographs that grammar cannot separate.** Some spellings have two readings with the same part of speech and the same grammatical tags (*klausė*: *kláusė* "asked" and *klaũsė* "listened"; *kelių*: *kẽlių* "of knees" and *kelių̃* "of roads"), so the tagger gives no way to choose. For the 20 spellings in [`src/kirtis/data/lexical_homographs.json`](src/kirtis/data/lexical_homographs.json) kirtis writes a default reading unless a neighbouring word marks the other one (*ant kelių*, *klausė muzikos*, *pusantro metro*). The default is the meaning found in most of the corpus sentences below row 100,000 that hold the word; the file gives the counts. Tokens decided by a neighbouring word have `source: "lexical_context"`. Tokens decided by the default alone have `source: "lexical_default"` and `ambiguous: true`, and `kirtis adversarial` lists them apart from the stress traps with both readings, without calling either one correct. `variants` holds every reading with its lemma. `overrides=False` or `--no-overrides` turns the choice off and keeps the flag.
 
-On the sentences of Suites 2, 3 and 7 that hold one of the six words, right (Suite 3) or in agreement (2 and 7) without and with this step:
+On the sentences of Suites 2, 3 and 7 that hold one of these words, right (Suite 3) or in agreement (2 and 7) without and with this step:
 
 | Suite | Tokens | Default ensemble | Ensemble with `kirtis-v2` |
 | --- | --- | --- | --- |
-| 3, hand-placed stress | 17 | 8 → 14 (6 gained, 0 lost) | 9 → 14 (5 gained, 0 lost) |
-| 2, automatic reference | 14 | 13 → 12 (1 gained, 2 lost) | 14 → 12 (0 gained, 2 lost) |
-| 7, automatic reference | 12 | 12 → 10 (0 gained, 2 lost) | 11 → 10 (1 gained, 2 lost) |
+| 3, hand-placed stress | 33 | 19 → 29 (10 gained, 0 lost) | 12 → 29 (17 gained, 0 lost) |
+| 2, automatic reference | 24 | 21 → 12 (1 gained, 10 lost) | 24 → 12 (0 gained, 12 lost) |
+| 7, automatic reference | 14 | 14 → 12 (0 gained, 2 lost) | 13 → 12 (1 gained, 2 lost) |
 
-The rules were fixed before these suites were run. Afterwards the cues were narrowed with sentences written to break them (*abiejų kelių sankryžoje*, *ant kelių trūksta ženklų*, *klausė muzikos mokytojo*), and *žinių* was added for *klausė*; the counts stayed the same. Other sentences like these will still trigger a wrong cue. The samples are small (exact McNemar p = 0.03 and 0.06 on Suite 3). The four losses are *klaupiasi ant kelių*, *pultų prieš jį ant kelių*, *ant kelių spėjai užlipti* and *klausė kokių konkrečių valstybių*; reading them, the new stress is right and the automatic reference is not. No other word changes. The tables below for Suites 2, 3 and 7 were produced before this step existed; the curated suites were rerun with it.
+The automatic reference of Suite 2 nearly always writes the "listened" stress for *klausė*, *paklausė* and their other persons, also in *aš klausiau, kas oponuoja* "I asked who objects", so agreement drops there. Reading the lost sentences of Suites 2 and 7, the new stress is right in all but two: *aš ilgai klausiau, ką kalbėjo...* means "listened", and *daugelis to paklausė* most likely "obeyed". Both come from the default and are marked `ambiguous`. One person read them.
+
+The rules were written on corpus rows below 100,000 and fixed before these suites were run. Two later changes: some cues were narrowed with sentences written to break them (*abiejų kelių sankryžoje*, *klausė muzikos mokytojo*), and *pečių*, *pečiais* and *keliuose* were taken out of the list again. A Suite 7 sentence (*koklinį pečių*, a stove) showed the default overruling a correct prediction, and the training rows then showed that the models already get these three right without help. Other phrases can still trigger a wrong cue. No other word changes. The tables below for Suites 2, 3 and 7 were produced before this step existed; the curated suites were rerun with it.
 
 ---
 
@@ -478,7 +480,7 @@ Suite 1 is 204 tokens in 15 adversarial sentences with 13 minimal pairs; Suite 5
 - Definite long feminine dative/oblique adjective endings (`šventãjai` vs `šveñtajai`) when absent from neural vocabulary.
 - Aspectual/infinitive homographs in tight infinitival clauses (`pradėjo bálti` vs `baltì`).
 - Impersonal vs predicative neuter passive participles without overt agreement cues (`ìškelta` vs `iškélta`).
-- Homographs with the same grammar and different lemmas (`kláusė` "asked" vs `klaũsė` "listened", `kẽlių` vs `kelių̃`): six spellings are chosen by a default and a few neighbouring words; other spellings of this kind are not covered, and a sentence without a listed cue gets the default.
+- Homographs with the same grammar and different lemmas (`kláusė` "asked" vs `klaũsė` "listened", `kẽlių` vs `kelių̃`): 20 spellings are chosen by a default and a few neighbouring words; other spellings of this kind are not covered, and a sentence without a listed cue gets the default.
 - Surnames and other proper names, which dominate the remaining corpus disagreements and are often stressed inconsistently by the reference itself.
 
 ---

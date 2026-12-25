@@ -60,8 +60,6 @@
                 "simfonijos",
                 "operos",
                 "mišių",
-                "patarimo",
-                "patarimų",
                 "mokymų",
                 "įsakymo",
                 "įsakymų",
@@ -333,6 +331,630 @@
       "default_counts": [
         57,
         62
+      ]
+    },
+    {
+      "word": "klausiau",
+      "upos": "VERB",
+      "readings": [
+        {
+          "kirtis": "kláusiau",
+          "lemma": "klausti",
+          "gloss": "I asked (kláusti, kláusia, kláusė)"
+        },
+        {
+          "kirtis": "klaũsiau",
+          "lemma": "klausyti",
+          "gloss": "I listened (klausýti, klaũso, klaũsė)",
+          "cues": [
+            {
+              "near": [
+                "muzikos",
+                "radijo",
+                "koncerto",
+                "koncertų",
+                "dainos",
+                "dainų",
+                "giesmės",
+                "giesmių",
+                "paskaitos",
+                "paskaitų",
+                "pamokslo",
+                "pamokslų",
+                "plokštelės",
+                "plokštelių",
+                "simfonijos",
+                "operos",
+                "mišių",
+                "mokymų",
+                "įsakymo",
+                "įsakymų",
+                "žinių"
+              ],
+              "unless": [
+                "apie",
+                "mokytoj*"
+              ],
+              "not_next": [
+                "ar",
+                "kodėl"
+              ]
+            },
+            {
+              "near": [
+                "įdėmiai",
+                "atidžiai",
+                "ausis"
+              ],
+              "not_next": [
+                "ar",
+                "kodėl"
+              ]
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://en.wiktionary.org/wiki/klausti",
+        "https://en.wiktionary.org/wiki/klausyti"
+      ],
+      "default": "kláusiau",
+      "default_counts": [
+        4,
+        5
+      ]
+    },
+    {
+      "word": "klausėme",
+      "upos": "VERB",
+      "readings": [
+        {
+          "kirtis": "kláusėme",
+          "lemma": "klausti",
+          "gloss": "we asked (kláusti, kláusia, kláusė)"
+        },
+        {
+          "kirtis": "klaũsėme",
+          "lemma": "klausyti",
+          "gloss": "we listened (klausýti, klaũso, klaũsė)",
+          "cues": [
+            {
+              "near": [
+                "muzikos",
+                "radijo",
+                "koncerto",
+                "koncertų",
+                "dainos",
+                "dainų",
+                "giesmės",
+                "giesmių",
+                "paskaitos",
+                "paskaitų",
+                "pamokslo",
+                "pamokslų",
+                "plokštelės",
+                "plokštelių",
+                "simfonijos",
+                "operos",
+                "mišių",
+                "mokymų",
+                "įsakymo",
+                "įsakymų",
+                "žinių"
+              ],
+              "unless": [
+                "apie",
+                "mokytoj*"
+              ],
+              "not_next": [
+                "ar",
+                "kodėl"
+              ]
+            },
+            {
+              "near": [
+                "įdėmiai",
+                "atidžiai",
+                "ausis"
+              ],
+              "not_next": [
+                "ar",
+                "kodėl"
+              ]
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://en.wiktionary.org/wiki/klausti",
+        "https://en.wiktionary.org/wiki/klausyti"
+      ],
+      "default": "kláusėme",
+      "default_counts": [
+        1,
+        1
+      ]
+    },
+    {
+      "word": "paklausė",
+      "upos": "VERB",
+      "readings": [
+        {
+          "kirtis": "pakláusė",
+          "lemma": "paklausti",
+          "gloss": "asked (pa- + kláusti, kláusia, kláusė)"
+        },
+        {
+          "kirtis": "paklaũsė",
+          "lemma": "paklausyti",
+          "gloss": "obeyed, listened (pa- + klausýti, klaũso, klaũsė)",
+          "cues": [
+            {
+              "near": [
+                "raginimo",
+                "raginimų",
+                "įsakymo",
+                "įsakymų",
+                "liepimo",
+                "liepimų",
+                "muzikos"
+              ],
+              "unless": [
+                "apie",
+                "mokytoj*"
+              ],
+              "not_next": [
+                "ar",
+                "kodėl"
+              ]
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://en.wiktionary.org/wiki/klausti",
+        "https://en.wiktionary.org/wiki/klausyti"
+      ],
+      "default": "pakláusė",
+      "default_counts": [
+        152,
+        153
+      ]
+    },
+    {
+      "word": "paklausiau",
+      "upos": "VERB",
+      "readings": [
+        {
+          "kirtis": "pakláusiau",
+          "lemma": "paklausti",
+          "gloss": "I asked (pa- + kláusti, kláusia, kláusė)"
+        },
+        {
+          "kirtis": "paklaũsiau",
+          "lemma": "paklausyti",
+          "gloss": "I obeyed, listened (pa- + klausýti, klaũso, klaũsė)",
+          "cues": [
+            {
+              "near": [
+                "raginimo",
+                "raginimų",
+                "įsakymo",
+                "įsakymų",
+                "liepimo",
+                "liepimų",
+                "muzikos"
+              ],
+              "unless": [
+                "apie",
+                "mokytoj*"
+              ],
+              "not_next": [
+                "ar",
+                "kodėl"
+              ]
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://en.wiktionary.org/wiki/klausti",
+        "https://en.wiktionary.org/wiki/klausyti"
+      ],
+      "default": "pakláusiau",
+      "default_counts": [
+        42,
+        42
+      ]
+    },
+    {
+      "word": "paklausėme",
+      "upos": "VERB",
+      "readings": [
+        {
+          "kirtis": "pakláusėme",
+          "lemma": "paklausti",
+          "gloss": "we asked (pa- + kláusti, kláusia, kláusė)"
+        },
+        {
+          "kirtis": "paklaũsėme",
+          "lemma": "paklausyti",
+          "gloss": "we obeyed, listened (pa- + klausýti, klaũso, klaũsė)",
+          "cues": [
+            {
+              "near": [
+                "raginimo",
+                "raginimų",
+                "įsakymo",
+                "įsakymų",
+                "liepimo",
+                "liepimų",
+                "muzikos"
+              ],
+              "unless": [
+                "apie",
+                "mokytoj*"
+              ],
+              "not_next": [
+                "ar",
+                "kodėl"
+              ]
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://en.wiktionary.org/wiki/klausti",
+        "https://en.wiktionary.org/wiki/klausyti"
+      ],
+      "default": "pakláusėme",
+      "default_counts": [
+        4,
+        4
+      ]
+    },
+    {
+      "word": "paklausęs",
+      "upos": "VERB",
+      "readings": [
+        {
+          "kirtis": "pakláusęs",
+          "lemma": "paklausti",
+          "gloss": "having asked (pa- + kláusti, kláusia, kláusė)"
+        },
+        {
+          "kirtis": "paklaũsęs",
+          "lemma": "paklausyti",
+          "gloss": "having obeyed, listened (pa- + klausýti, klaũso, klaũsė)",
+          "cues": [
+            {
+              "near": [
+                "raginimo",
+                "raginimų",
+                "įsakymo",
+                "įsakymų",
+                "liepimo",
+                "liepimų",
+                "muzikos"
+              ],
+              "unless": [
+                "apie",
+                "mokytoj*"
+              ],
+              "not_next": [
+                "ar",
+                "kodėl"
+              ]
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://en.wiktionary.org/wiki/klausti",
+        "https://en.wiktionary.org/wiki/klausyti"
+      ],
+      "default": "pakláusęs",
+      "default_counts": [
+        4,
+        5
+      ]
+    },
+    {
+      "word": "mirštu",
+      "upos": "VERB",
+      "readings": [
+        {
+          "kirtis": "mìrštu",
+          "lemma": "mirti",
+          "gloss": "I die (mir̃ti, mìršta, mìrė)"
+        },
+        {
+          "kirtis": "mirštù",
+          "lemma": "miršti",
+          "gloss": "I forget (mir̃šti, mir̃šta, mir̃šo; rare without a prefix)"
+        }
+      ],
+      "sources": [
+        "https://en.wiktionary.org/wiki/mirti",
+        "https://en.wiktionary.org/wiki/miršti"
+      ],
+      "default": "mìrštu",
+      "default_counts": [
+        1,
+        1
+      ]
+    },
+    {
+      "word": "mirštame",
+      "upos": "VERB",
+      "readings": [
+        {
+          "kirtis": "mìrštame",
+          "lemma": "mirti",
+          "gloss": "we die (mir̃ti, mìršta, mìrė)"
+        },
+        {
+          "kirtis": "mir̃štame",
+          "lemma": "miršti",
+          "gloss": "we forget (mir̃šti, mir̃šta, mir̃šo; rare without a prefix)"
+        }
+      ],
+      "sources": [
+        "https://en.wiktionary.org/wiki/mirti",
+        "https://en.wiktionary.org/wiki/miršti"
+      ],
+      "default": "mìrštame",
+      "default_counts": [
+        3,
+        3
+      ]
+    },
+    {
+      "word": "mirštantys",
+      "upos": "VERB",
+      "readings": [
+        {
+          "kirtis": "mìrštantys",
+          "lemma": "mirti",
+          "gloss": "dying (mir̃ti, mìršta, mìrė)"
+        },
+        {
+          "kirtis": "mir̃štantys",
+          "lemma": "miršti",
+          "gloss": "forgetting (mir̃šti, mir̃šta, mir̃šo; rare without a prefix)"
+        }
+      ],
+      "sources": [
+        "https://en.wiktionary.org/wiki/mirti",
+        "https://en.wiktionary.org/wiki/miršti"
+      ],
+      "default": "mìrštantys",
+      "default_counts": [
+        2,
+        2
+      ]
+    },
+    {
+      "word": "mirštančių",
+      "upos": "VERB",
+      "readings": [
+        {
+          "kirtis": "mìrštančių",
+          "lemma": "mirti",
+          "gloss": "dying (mir̃ti, mìršta, mìrė)"
+        },
+        {
+          "kirtis": "mir̃štančių",
+          "lemma": "miršti",
+          "gloss": "forgetting (mir̃šti, mir̃šta, mir̃šo; rare without a prefix)"
+        }
+      ],
+      "sources": [
+        "https://en.wiktionary.org/wiki/mirti",
+        "https://en.wiktionary.org/wiki/miršti"
+      ],
+      "default": "mìrštančių",
+      "default_counts": [
+        2,
+        2
+      ]
+    },
+    {
+      "word": "mirštančios",
+      "upos": "VERB",
+      "readings": [
+        {
+          "kirtis": "mìrštančios",
+          "lemma": "mirti",
+          "gloss": "dying (mir̃ti, mìršta, mìrė)"
+        },
+        {
+          "kirtis": "mir̃štančios",
+          "lemma": "miršti",
+          "gloss": "forgetting (mir̃šti, mir̃šta, mir̃šo; rare without a prefix)"
+        }
+      ],
+      "sources": [
+        "https://en.wiktionary.org/wiki/mirti",
+        "https://en.wiktionary.org/wiki/miršti"
+      ],
+      "default": "mìrštančios",
+      "default_counts": [
+        2,
+        2
+      ]
+    },
+    {
+      "word": "metro",
+      "upos": "NOUN",
+      "readings": [
+        {
+          "kirtis": "metrò",
+          "lemma": "metro",
+          "gloss": "underground railway (indeclinable)"
+        },
+        {
+          "kirtis": "mètro",
+          "lemma": "metras",
+          "gloss": "of a metre (genitive singular)",
+          "cues": [
+            {
+              "prev": [
+                "pusantro",
+                "pusės",
+                "pusė",
+                "pusę",
+                "ketvirčio",
+                "ketvirtis",
+                "trečdalio",
+                "kvadratinio",
+                "kubinio",
+                "vieno",
+                "kiekvieno"
+              ],
+              "not_next": [
+                "stot*",
+                "linij*",
+                "trauk*",
+                "vagon*",
+                "tunel*"
+              ]
+            },
+            {
+              "prev_number": true,
+              "not_next": [
+                "stot*",
+                "linij*",
+                "trauk*",
+                "vagon*",
+                "tunel*"
+              ]
+            },
+            {
+              "next": [
+                "atstumu",
+                "atstumo",
+                "aukštyje",
+                "aukščio",
+                "aukštumo",
+                "ilgio",
+                "ilgumo",
+                "pločio",
+                "storio",
+                "gylio",
+                "gylyje",
+                "skersmens",
+                "ūgio"
+              ]
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://en.wiktionary.org/wiki/metro",
+        "https://en.wiktionary.org/wiki/metras"
+      ],
+      "default": "metrò",
+      "default_counts": [
+        15,
+        15
+      ]
+    },
+    {
+      "word": "audinių",
+      "upos": "NOUN",
+      "readings": [
+        {
+          "kirtis": "audinių̃",
+          "lemma": "audinys",
+          "gloss": "of fabrics, of tissues"
+        },
+        {
+          "kirtis": "audìnių",
+          "lemma": "audinė",
+          "gloss": "of minks",
+          "cues": [
+            {
+              "next": [
+                "kailin*",
+                "kailių",
+                "kailio",
+                "kailis",
+                "kailiai",
+                "ferm*"
+              ]
+            },
+            {
+              "near": [
+                "kačių",
+                "lapių",
+                "kiaunių",
+                "bebrų",
+                "šeškų",
+                "ūdrų",
+                "lingių",
+                "ferm*"
+              ]
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://en.wiktionary.org/wiki/audinys",
+        "https://en.wiktionary.org/wiki/audinė"
+      ],
+      "default": "audinių̃",
+      "default_counts": [
+        28,
+        28
+      ]
+    },
+    {
+      "word": "keliai",
+      "upos": "NOUN",
+      "readings": [
+        {
+          "kirtis": "keliaĩ",
+          "lemma": "kelias",
+          "gloss": "roads"
+        },
+        {
+          "kirtis": "kẽliai",
+          "lemma": "kelis",
+          "gloss": "knees",
+          "cues": [
+            {
+              "near": [
+                "skauda",
+                "skaudėj*",
+                "maudžia",
+                "maudė",
+                "virpa",
+                "virpėj*",
+                "suvirpėj*",
+                "dreba",
+                "drebėj*",
+                "sudrebėj*",
+                "linksta",
+                "linko",
+                "sulinko",
+                "tirtėj*"
+              ],
+              "unless": [
+                "automobil*"
+              ]
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://en.wiktionary.org/wiki/kelias",
+        "https://en.wiktionary.org/wiki/kelis"
+      ],
+      "default": "keliaĩ",
+      "default_counts": [
+        24,
+        24
       ]
     }
   ]
