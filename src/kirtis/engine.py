@@ -14,6 +14,7 @@ from typing import Any
 from ._types import AccentResult, AdversarialAuditPlan, TokenStress
 from .adversarial import build_adversarial_audit
 from .backends import BananoBackend, LexiconBackend, LitLatOnnxBackend, has_neural_deps
+from .lexical import choose_reading
 from .morphology import (
     HOMOGRAPH_PARADIGMS,
     MorphLexicon,
@@ -49,11 +50,11 @@ from .phonology import (
 
 # Human-reviewed whole-paradigm fixes shipped with the package (`UserLexicon` format plus sources)
 OVERRIDES_PATH = Path(__file__).parent / "data" / "overrides.json"
-# Spellings whose readings share their grammar and differ only in lemma: reported, never resolved
+# Spellings whose readings share their grammar and differ only in lemma: chosen by default and context cue
 LEXICAL_HOMOGRAPHS_PATH = Path(__file__).parent / "data" / "lexical_homographs.json"
 
 
-def load_lexical_homographs(path: str | Path) -> dict[str, list[dict[str, str]]]:
+def load_lexical_homographs(path: str | Path) -> dict[str, list[dict[str, Any]]]:
     """Read `{entries: [{word, readings: [{kirtis, lemma, gloss}]}]}` into `{word key: readings}`.
 
     A reading that is illegal or spells another word is dropped, and so is an entry left with fewer
@@ -69,19 +70,30 @@ def load_lexical_homographs(path: str | Path) -> dict[str, list[dict[str, str]]]
     if not isinstance(entries, list):
         warnings.warn(f"kirtis: homograph list {p} has no `entries` list; no word is flagged from it", RuntimeWarning, stacklevel=2)
         return {}
-    out: dict[str, list[dict[str, str]]] = {}
+    out: dict[str, list[dict[str, Any]]] = {}
     for entry in entries:
         if not isinstance(entry, dict):
             continue
         key = word_key(str(entry.get("word") or ""))
-        readings: list[dict[str, str]] = []
+        readings: list[dict[str, Any]] = []
+        default = normalize_kirtis(str(entry.get("default") or ""))
+        right, total = entry.get("default_counts") or (0, 0)
         raw = entry.get("readings")
         for r in raw if isinstance(raw, list) else []:
             if not isinstance(r, dict):
                 continue
             form = normalize_kirtis(str(r.get("kirtis") or ""))
             if key and word_key(form) == key and stress_of(form) and not validate_kirtis(form):
-                readings.append({"kirtis": form, "lemma": str(r.get("lemma") or "").strip(), "gloss": str(r.get("gloss") or "").strip()})
+                reading: dict[str, Any] = {
+                    "kirtis": form,
+                    "lemma": str(r.get("lemma") or "").strip(),
+                    "gloss": str(r.get("gloss") or "").strip(),
+                    "cues": [c for c in r.get("cues") or [] if isinstance(c, dict) and c],
+                }
+                if form == default:
+                    # Share of the default among the sentences read, pulled in from 1 for small counts
+                    reading.update(default=True, share=(right + 1) / (total + 2))
+                readings.append(reading)
         if len({stress_of(r["kirtis"]) for r in readings}) >= 2:
             out[key] = readings
     return out
@@ -333,7 +345,7 @@ class KirtisEngine:
         mode: str = "auto",  # "auto" | "ensemble" | "lexicon"
         lexicon_db: str | Path | None = None,
         user_lexicon: dict[str, Any] | str | Path | None = None,
-        overrides: bool = True,  # apply the bundled, human-reviewed `OVERRIDES_PATH`
+        overrides: bool = True,  # apply the bundled, human-reviewed `OVERRIDES_PATH` and `LEXICAL_HOMOGRAPHS_PATH`
         banano_model: str | None = None,
         fusion_profile: str | FusionProfile = "auto",  # "auto" | "default" | "banano" | "kirtis" | FusionProfile
         device: str | None = None,
@@ -354,6 +366,7 @@ class KirtisEngine:
         self.user_lexicon = UserLexicon(user_lexicon)
         self.overrides = UserLexicon(OVERRIDES_PATH if overrides else None)
         self.lexical_homographs = load_lexical_homographs(LEXICAL_HOMOGRAPHS_PATH)
+        self.use_overrides = overrides
         self._litlat: LitLatOnnxBackend | None = None
         self._banano: BananoBackend | None = None
         self._lex_backend: LexiconBackend | None = None
@@ -489,8 +502,8 @@ class KirtisEngine:
             sent_out_parts: list[str] = []
             last_end = 0
 
-            for m, tok, is_prot, allow_caps, l_res, b_res in zip(
-                matches, tokens, protected_flags, allow_caps_flags, lit_out, ban_out, strict=False
+            for tok_idx, (m, tok, is_prot, allow_caps, l_res, b_res) in enumerate(
+                zip(matches, tokens, protected_flags, allow_caps_flags, lit_out, ban_out, strict=False)
             ):
                 sent_out_parts.append(sent[last_end : m.start()])
                 last_end = m.end()
@@ -703,6 +716,16 @@ class KirtisEngine:
                     else:
                         source = "dual_fused"
 
+                # Readings that grammar cannot separate: a reviewed default, or a neighbouring word, decides
+                lex_readings = self.lexical_homographs.get(key)
+                lex_cue = False
+                lex_choice = choose_reading(lex_readings, tokens, tok_idx) if lex_readings and self.use_overrides else None
+                if lex_choice is not None:
+                    chosen, lex_cue, conf = lex_choice
+                    accented = match_case(clean, chosen["kirtis"])
+                    source = "lexical_context" if lex_cue else "lexical_default"
+                    agreed = lex_cue
+
                 is_hom = bool(morph_entry and morph_entry["is_homograph"]) or key in HOMOGRAPH_PARADIGMS
                 dist_morph = bool(morph_entry and has_distinguishable_morph(morph_entry["variants"]))
                 resolved_lemma = clean
@@ -736,9 +759,7 @@ class KirtisEngine:
                             }
                         )
 
-                # Readings that grammar cannot separate: list them all and leave the prediction as it is
                 lex_note = ""
-                lex_readings = self.lexical_homographs.get(key)
                 if lex_readings:
                     is_hom = True
                     cell_prob = dict(ranked)
@@ -749,6 +770,8 @@ class KirtisEngine:
                         r_cell = stress_of(r["kirtis"])
                         own_prob = float(cell_prob.get(r_cell, 0.0)) if r_cell else 0.0
                         prob = by_form.get(vk, {}).get("prob", round(own_prob, 4))
+                        if lex_choice is not None:
+                            prob = round(conf if vk == accented else (1.0 - conf) / (len(lex_readings) - 1), 4)
                         lex_out.append({"kirtis": vk, "meaning": r["gloss"], "prob": prob, "lemma": r["lemma"]})
                         if vk == accented:
                             resolved_lemma = r["lemma"]
@@ -775,7 +798,7 @@ class KirtisEngine:
                         lemma=resolved_lemma,
                         variants=variants_out[:4],
                         note=lex_note,
-                        ambiguous=bool(lex_readings),
+                        ambiguous=bool(lex_readings) and not lex_cue,
                     )
                 )
 

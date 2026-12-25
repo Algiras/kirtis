@@ -1,4 +1,4 @@
-"""Spellings whose readings share their grammar (`kirtis/data/lexical_homographs.json`): reported, not resolved."""
+"""Spellings whose readings share their grammar (`kirtis/data/lexical_homographs.json`): reported with every reading."""
 
 import json
 from pathlib import Path
@@ -16,8 +16,8 @@ from kirtis.morphology import HOMOGRAPH_PARADIGMS
 from kirtis.phonology import stress_of, validate_kirtis, word_key
 
 
-def _engine(tmp_path: Path) -> KirtisEngine:
-    return KirtisEngine(mode="lexicon", lexicon_db=tmp_path / "none.sqlite")
+def _engine(tmp_path: Path, **kwargs) -> KirtisEngine:  # type: ignore[no-untyped-def]
+    return KirtisEngine(mode="lexicon", lexicon_db=tmp_path / "none.sqlite", **kwargs)
 
 
 def _token(eng: KirtisEngine, text: str, word: str):  # type: ignore[no-untyped-def]
@@ -64,9 +64,9 @@ def test_token_is_flagged_and_lists_every_reading(tmp_path: Path, text: str, wor
         assert tok.lemma == readings[tok.kirtis]
 
 
-def test_the_prediction_itself_does_not_change(tmp_path: Path) -> None:
+def test_without_overrides_the_prediction_itself_does_not_change(tmp_path: Path) -> None:
     text = "Mokytojas klausė mokinių, ar jie suprato. Jam skauda kairiajame kelyje."
-    eng = _engine(tmp_path)
+    eng = _engine(tmp_path, overrides=False)
     with_list = eng.accentuate(text)
     eng.lexical_homographs = {}
     without = eng.accentuate(text)
@@ -97,7 +97,7 @@ def test_an_unreadable_file_warns_and_flags_nothing(tmp_path: Path, content: str
 
 def test_token_is_marked_ambiguous(tmp_path: Path) -> None:
     eng = _engine(tmp_path)
-    assert _token(eng, "Jis klausė muzikos.", "klausė").ambiguous
+    assert _token(eng, "Jis klausė mokinių.", "klausė").ambiguous
     assert not _token(eng, "Jis klausė muzikos.", "muzikos").ambiguous
 
 
