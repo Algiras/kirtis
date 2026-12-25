@@ -143,6 +143,8 @@ def build_adversarial_audit(
     hint_variants: dict[str, set[str]] = {}
     hint_first: dict[str, str] = {}
     custom_keys = {word_key(w) for w in (custom_words or []) if word_key(w)}
+    ambiguous: list[dict[str, Any]] = []
+    seen_ambiguous: set[str] = set()
 
     for sent in clean_sents:
         res = engine.accentuate(sent).to_dict()
@@ -160,6 +162,18 @@ def build_adversarial_audit(
                 continue
 
             variants = list(tok.get("variants") or [])
+            if tok.get("ambiguous"):
+                # Grammar cannot choose between the readings, so the prediction is a guess: it is neither
+                # hinted to the TTS nor set against the other reading as a trap.
+                readings = [
+                    {"kirtis": str(v["kirtis"]), "lemma": str(v["lemma"]), "meaning": str(v.get("meaning") or "")}
+                    for v in variants
+                    if v.get("lemma")
+                ]
+                if key not in seen_ambiguous and len(readings) >= 2:
+                    seen_ambiguous.add(key)
+                    ambiguous.append({"word": strip_kirtis(word), "key": key, "predicted": kirtis, "readings": readings})
+                continue
             is_homograph = bool(tok.get("homograph"))
             conf = float(tok.get("confidence") or 1.0)
             src = str(tok.get("source") or "")
@@ -267,6 +281,26 @@ def build_adversarial_audit(
                     f"≠ SPĄSTAI {t.trap_kirtis} ({t.trap_caps}){ctx_sfx}"
                 )
 
+    if ambiguous:
+        if language == "en":
+            guide_lines.append(
+                "AMBIGUOUS WORDS — one spelling and one grammatical form, two different words. Spelling and "
+                "grammar do not show which is meant, so the written accent is a guess: decide from the meaning, and do not flag "
+                "either reading as an error on stress alone:"
+            )
+            for a in ambiguous:
+                opts = " OR ".join(f"{r['kirtis']} ({r['lemma']}: {r['meaning']})" for r in a["readings"])
+                guide_lines.append(f"- {a['word']}: {opts}; the text has {a['predicted']}")
+        else:
+            guide_lines.append(
+                "DVIPRASMĖS FORMOS — ta pati rašyba ir ta pati gramatinė forma, bet skirtingi žodžiai. Iš rašybos ir "
+                "gramatikos negalima nustatyti, kuris žodis pavartotas, todėl užrašytas kirtis yra spėjimas: spręskite pagal "
+                "prasmę ir nė vieno iš šių tarimų nežymėkite kaip klaidos vien dėl kirčio:"
+            )
+            for a in ambiguous:
+                opts = " ARBA ".join(f"{r['kirtis']} ({r['lemma']})" for r in a["readings"])
+                guide_lines.append(f"- {a['word']}: {opts}; tekste parašyta {a['predicted']}")
+
     return AdversarialAuditPlan(
         targets=targets,
         stress_hints=stress_hints,
@@ -274,4 +308,5 @@ def build_adversarial_audit(
         adversarial_guide="\n".join(guide_lines),
         accented_sentences=accented_sents,
         sentence_results=sent_results,
+        ambiguous=ambiguous,
     )
