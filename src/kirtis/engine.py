@@ -6,6 +6,7 @@ import json
 import math
 import sys
 import time
+import warnings
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
@@ -206,11 +207,18 @@ class UserLexicon:
     def load(self, source: dict[str, Any] | str | Path) -> None:
         if isinstance(source, (str, Path)):
             p = Path(source).expanduser()
+            # A file that was asked for and cannot be used is reported: without it the words it
+            # lists silently fall back to the models.
             if not p.is_file():
+                warnings.warn(f"kirtis: lexicon file {p} not found; its entries are not applied", RuntimeWarning, stacklevel=3)
                 return
             try:
                 data = json.loads(p.read_text(encoding="utf-8"))
-            except json.JSONDecodeError:
+            except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+                warnings.warn(f"kirtis: lexicon file {p} is not valid JSON ({exc}); its entries are not applied", RuntimeWarning, stacklevel=3)
+                return
+            if not isinstance(data, dict):
+                warnings.warn(f"kirtis: lexicon file {p} is not a JSON object; its entries are not applied", RuntimeWarning, stacklevel=3)
                 return
         elif isinstance(source, dict):
             data = source

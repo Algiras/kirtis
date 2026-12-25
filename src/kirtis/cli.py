@@ -38,6 +38,7 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--fusion-profile", choices=("auto", "default", "kirtis", "banano"), default="auto")
         p.add_argument("--lexicon-db", type=Path)
         p.add_argument("--user-lexicon", type=Path)
+        p.add_argument("--no-overrides", action="store_true", help="Do not apply the bundled reviewed stress overrides")
         p.add_argument("--lang", choices=("lt", "en"), default="lt")
         p.add_argument("--json", action="store_true")
 
@@ -89,6 +90,7 @@ def main(argv: list[str] | None = None) -> int:
     p_srv.add_argument("--fusion-profile", choices=("auto", "default", "kirtis", "banano"), default="auto")
     p_srv.add_argument("--lexicon-db", type=Path)
     p_srv.add_argument("--user-lexicon", type=Path)
+    p_srv.add_argument("--no-overrides", action="store_true", help="Do not apply the bundled reviewed stress overrides")
 
     args = ap.parse_args(argv)
 
@@ -149,6 +151,7 @@ def main(argv: list[str] | None = None) -> int:
             mode=args.mode,
             lexicon_db=args.lexicon_db,
             user_lexicon=args.user_lexicon,
+            overrides=not args.no_overrides,
             banano_model=args.model,
             fusion_profile=args.fusion_profile,
             lazy=False,
@@ -163,6 +166,7 @@ def main(argv: list[str] | None = None) -> int:
             mode=args.mode,
             lexicon_db=args.lexicon_db,
             user_lexicon=args.user_lexicon,
+            overrides=not args.no_overrides,
             banano_model=args.model,
             fusion_profile=args.fusion_profile,
         )

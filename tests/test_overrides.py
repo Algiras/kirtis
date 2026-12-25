@@ -125,3 +125,35 @@ def test_spellings_shared_with_another_noun_are_not_overridden(form: str) -> Non
     lex = UserLexicon(OVERRIDES_PATH)
     assert form not in lex
     assert "aukštumoje" in lex
+
+
+def test_cli_and_helpers_can_turn_overrides_off(capsys: pytest.CaptureFixture[str]) -> None:
+    from kirtis import accentuate, predict
+    from kirtis.cli import main
+
+    def cli_source(*flags: str) -> str:
+        assert main(["accent", "--mode", "lexicon", "--json", *flags, "sūrio"]) == 0
+        return str(json.loads(capsys.readouterr().out)["tokens"][0]["source"])
+
+    assert cli_source() == "curated_override"
+    assert cli_source("--no-overrides") != "curated_override"
+    assert predict("sūrio", mode="lexicon").tokens[0].source == "curated_override"
+    assert predict("sūrio", mode="lexicon", overrides=False).tokens[0].source != "curated_override"
+    assert stress_of(accentuate("sūrio", mode="lexicon")) == (1, ACUTE)
+    assert stress_of(accentuate("sūrio", mode="lexicon", overrides=False)) != (1, ACUTE)
+
+
+@pytest.mark.parametrize("content", [None, "{not json", "[1, 2]"])
+def test_an_unreadable_lexicon_file_warns(tmp_path: Path, content: str | None) -> None:
+    path = tmp_path / "lexicon.json"
+    if content is not None:
+        path.write_text(content, encoding="utf-8")
+    with pytest.warns(RuntimeWarning, match="lexicon.json"):
+        assert len(UserLexicon(path)) == 0
+
+
+def test_a_missing_bundled_overrides_file_warns(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("kirtis.engine.OVERRIDES_PATH", tmp_path / "overrides.json")
+    with pytest.warns(RuntimeWarning, match="overrides.json"):
+        eng = _engine(tmp_path)
+    assert eng.accentuate("sūrio").tokens[0].source != "curated_override"
