@@ -181,6 +181,11 @@ HOMOGRAPH_PARADIGMS: dict[str, list[ParadigmCandidate]] = {
         ParadigmCandidate("tìkras", ("ADJ",), {"Case": ("Nom", "Voc"), "Number": ("Sing",)}, "vyr. g. vns. vard."),
         ParadigmCandidate("tikràs", ("ADJ",), {"Case": ("Acc",), "Number": ("Plur",)}, "mot. g. dgs. gal."),
     ],
+    # báltai "Balts" (LKŽ: sm. pl. (1) DŽ) against the adjective báltas, -à (3)
+    "baltų": [
+        ParadigmCandidate("báltų", ("NOUN", "PROPN"), {"Case": ("Gen",), "Number": ("Plur",)}, "daikt. (baltai) dgs. kilm."),
+        ParadigmCandidate("baltų̃", ("ADJ",), {"Case": ("Gen",), "Number": ("Plur",)}, "būdv. dgs. kilm."),
+    ],
 }
 
 HIGH_IMPACT_FEATS = frozenset({"VerbForm", "Voice", "Case", "Number"})

@@ -567,6 +567,15 @@
       "expected_a": ["tìkras"],
       "sent_b": "Ji pasakojo tikras istorijas.",
       "expected_b": ["tikràs"]
+    },
+    {
+      "pair_id": "hg_baltu",
+      "category": "noun_vs_adj",
+      "word": "baltų",
+      "sent_a": "Kūčių tradicija siekia baltų religijos laikus.",
+      "expected_a": ["báltų"],
+      "sent_b": "Ant stalo stovėjo baltų rožių puokštė.",
+      "expected_b": ["baltų̃"]
     }
   ],
   "complex_sentences": [
