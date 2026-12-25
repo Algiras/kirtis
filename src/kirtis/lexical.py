@@ -24,6 +24,7 @@ def cue_matches(cue: dict[str, Any], tokens: list[str], idx: int) -> bool:
     """Every condition of `cue` holds for the word at `tokens[idx]`.
 
     - `prev`: the words right before it end with one of these phrases ("ant", "iki pat")
+    - `prev_number`: a number written in digits comes right before it ("2,5 metro")
     - `next`: the word right after it, with no punctuation between, matches one of these
     - `near`: one of these is within `NEAR_WINDOW` words on either side
     - `not_next_ending`: the word right after it does not end like this
@@ -34,6 +35,8 @@ def cue_matches(cue: dict[str, Any], tokens: list[str], idx: int) -> bool:
     after = [word_key(t) for t, w in zip(tokens[idx + 1 :], is_word[idx + 1 :], strict=True) if w]
     nxt = [word_key(tokens[idx + 1])] if idx + 1 < len(tokens) and is_word[idx + 1] else []
     if "prev" in cue and not any(before[-len(p.split()) :] == p.split() for p in cue["prev"]):
+        return False
+    if cue.get("prev_number") and not (idx and tokens[idx - 1].isdigit()):
         return False
     if "next" in cue and not _hit(nxt, cue["next"]):
         return False
