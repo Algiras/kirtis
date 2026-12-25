@@ -1,5 +1,5 @@
 {
-  "description": "Expanded morphological adversarial minimal-pair & complex morphosyntax suite (62 minimal pairs + complex sentences). Pairs hg_* are stress homographs whose expected forms are cells of the English Wiktionary's inflection tables (CC BY-SA).",
+  "description": "Expanded morphological adversarial minimal-pair & complex morphosyntax suite (64 minimal pairs + complex sentences). Pairs hg_* are stress homographs whose expected forms are cells of the English Wiktionary's inflection tables (CC BY-SA).",
   "minimal_pairs": [
     {
       "pair_id": "part_nuslepti",
