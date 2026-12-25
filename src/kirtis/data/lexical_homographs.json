@@ -1,0 +1,59 @@
+{
+  "description": "Spellings with two readings that share their part of speech and grammatical tags and differ only in lemma, so neither the tagger nor a HOMOGRAPH_PARADIGMS rule can choose between them. kirtis does not change its prediction for these words: it reports the token as a homograph and lists every reading, so the choice can be reviewed or fixed with a user lexicon. Every entry needs a dictionary source for each reading.",
+  "entries": [
+    {
+      "word": "miršta",
+      "upos": "VERB",
+      "readings": [
+        {"kirtis": "mìršta", "lemma": "mirti", "gloss": "dies (mir̃ti, mìršta, mìrė)"},
+        {"kirtis": "mir̃šta", "lemma": "miršti", "gloss": "forgets (mir̃šti, mir̃šta, mir̃šo; rare without a prefix)"}
+      ],
+      "sources": ["https://en.wiktionary.org/wiki/mirti", "https://en.wiktionary.org/wiki/miršti", "LKŽ headwords, as reported in https://github.com/Algiras/kirtis/issues/9"]
+    },
+    {
+      "word": "klausė",
+      "upos": "VERB",
+      "readings": [
+        {"kirtis": "kláusė", "lemma": "klausti", "gloss": "asked (kláusti, kláusia, kláusė)"},
+        {"kirtis": "klaũsė", "lemma": "klausyti", "gloss": "listened (klausýti, klaũso, klaũsė)"}
+      ],
+      "sources": ["https://en.wiktionary.org/wiki/klausti", "https://en.wiktionary.org/wiki/klausyti", "LKŽ headwords, as reported in https://github.com/Algiras/kirtis/issues/9"]
+    },
+    {
+      "word": "statinių",
+      "upos": "NOUN",
+      "readings": [
+        {"kirtis": "statìnių", "lemma": "statinė", "gloss": "of barrels (statìnė, 2)"},
+        {"kirtis": "statinių̃", "lemma": "statinys", "gloss": "of structures (statinỹs, 3b)"}
+      ],
+      "sources": ["https://en.wiktionary.org/wiki/statinė", "https://en.wiktionary.org/wiki/statinys", "LKŽ headwords, as reported in https://github.com/Algiras/kirtis/issues/9"]
+    },
+    {
+      "word": "kelių",
+      "upos": "NOUN",
+      "readings": [
+        {"kirtis": "kẽlių", "lemma": "kelis", "gloss": "of knees (kẽlis, 2)"},
+        {"kirtis": "kelių̃", "lemma": "kelias", "gloss": "of roads (kẽlias, 4); also of knees for the variant kelỹs (4) that LKŽ lists"}
+      ],
+      "sources": ["https://en.wiktionary.org/wiki/kelis", "https://en.wiktionary.org/wiki/kelias", "LKŽ headwords, as reported in https://github.com/Algiras/kirtis/issues/9"]
+    },
+    {
+      "word": "kelyje",
+      "upos": "NOUN",
+      "readings": [
+        {"kirtis": "kẽlyje", "lemma": "kelis", "gloss": "in the knee (kẽlis, 2)"},
+        {"kirtis": "kelyjè", "lemma": "kelias", "gloss": "on the road (kẽlias, 4)"}
+      ],
+      "sources": ["https://en.wiktionary.org/wiki/kelis", "https://en.wiktionary.org/wiki/kelias", "LKŽ headwords, as reported in https://github.com/Algiras/kirtis/issues/9"]
+    },
+    {
+      "word": "keliais",
+      "upos": "NOUN",
+      "readings": [
+        {"kirtis": "kẽliais", "lemma": "kelis", "gloss": "with knees (kẽlis, 2)"},
+        {"kirtis": "keliaĩs", "lemma": "kelias", "gloss": "by roads (kẽlias, 4)"}
+      ],
+      "sources": ["https://en.wiktionary.org/wiki/kelis", "https://en.wiktionary.org/wiki/kelias", "LKŽ headwords, as reported in https://github.com/Algiras/kirtis/issues/9"]
+    }
+  ]
+}

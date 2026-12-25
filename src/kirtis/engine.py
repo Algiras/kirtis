@@ -49,6 +49,42 @@ from .phonology import (
 
 # Human-reviewed whole-paradigm fixes shipped with the package (`UserLexicon` format plus sources)
 OVERRIDES_PATH = Path(__file__).parent / "data" / "overrides.json"
+# Spellings whose readings share their grammar and differ only in lemma: reported, never resolved
+LEXICAL_HOMOGRAPHS_PATH = Path(__file__).parent / "data" / "lexical_homographs.json"
+
+
+def load_lexical_homographs(path: str | Path) -> dict[str, list[dict[str, str]]]:
+    """Read `{entries: [{word, readings: [{kirtis, lemma, gloss}]}]}` into `{word key: readings}`.
+
+    A reading that is illegal or spells another word is dropped, and so is an entry left with fewer
+    than two stress patterns. A file that cannot be read is reported and flags nothing.
+    """
+    p = Path(path).expanduser()
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError, UnicodeDecodeError) as exc:
+        warnings.warn(f"kirtis: homograph list {p} cannot be read ({exc}); no word is flagged from it", RuntimeWarning, stacklevel=2)
+        return {}
+    entries = data.get("entries") if isinstance(data, dict) else None
+    if not isinstance(entries, list):
+        warnings.warn(f"kirtis: homograph list {p} has no `entries` list; no word is flagged from it", RuntimeWarning, stacklevel=2)
+        return {}
+    out: dict[str, list[dict[str, str]]] = {}
+    for entry in entries:
+        if not isinstance(entry, dict):
+            continue
+        key = word_key(str(entry.get("word") or ""))
+        readings: list[dict[str, str]] = []
+        raw = entry.get("readings")
+        for r in raw if isinstance(raw, list) else []:
+            if not isinstance(r, dict):
+                continue
+            form = normalize_kirtis(str(r.get("kirtis") or ""))
+            if key and word_key(form) == key and stress_of(form) and not validate_kirtis(form):
+                readings.append({"kirtis": form, "lemma": str(r.get("lemma") or "").strip(), "gloss": str(r.get("gloss") or "").strip()})
+        if len({stress_of(r["kirtis"]) for r in readings}) >= 2:
+            out[key] = readings
+    return out
 
 
 @dataclass(frozen=True)
@@ -317,6 +353,7 @@ class KirtisEngine:
         self.morph_lexicon = MorphLexicon(lexicon_db)
         self.user_lexicon = UserLexicon(user_lexicon)
         self.overrides = UserLexicon(OVERRIDES_PATH if overrides else None)
+        self.lexical_homographs = load_lexical_homographs(LEXICAL_HOMOGRAPHS_PATH)
         self._litlat: LitLatOnnxBackend | None = None
         self._banano: BananoBackend | None = None
         self._lex_backend: LexiconBackend | None = None
@@ -699,6 +736,27 @@ class KirtisEngine:
                             }
                         )
 
+                # Readings that grammar cannot separate: list them all and leave the prediction as it is
+                lex_note = ""
+                lex_readings = self.lexical_homographs.get(key)
+                if lex_readings:
+                    is_hom = True
+                    cell_prob = dict(ranked)
+                    by_form = {v["kirtis"]: v for v in variants_out}
+                    lex_out: list[dict[str, Any]] = []
+                    for r in lex_readings:
+                        vk = match_case(clean, r["kirtis"])
+                        r_cell = stress_of(r["kirtis"])
+                        own_prob = float(cell_prob.get(r_cell, 0.0)) if r_cell else 0.0
+                        prob = by_form.get(vk, {}).get("prob", round(own_prob, 4))
+                        lex_out.append({"kirtis": vk, "meaning": r["gloss"], "prob": prob, "lemma": r["lemma"]})
+                        if vk == accented:
+                            resolved_lemma = r["lemma"]
+                    lex_out.sort(key=lambda v: v["kirtis"] != accented)
+                    listed = {v["kirtis"] for v in lex_out}
+                    variants_out = lex_out + [v for v in variants_out if v["kirtis"] not in listed]
+                    lex_note = "same grammar, different word: " + " / ".join(f"{r['kirtis']} ({r['lemma']})" for r in lex_readings)
+
                 sent_out_parts.append(accented)
                 token_records.append(
                     TokenStress(
@@ -716,6 +774,8 @@ class KirtisEngine:
                         distinguishable_morph=dist_morph,
                         lemma=resolved_lemma,
                         variants=variants_out[:4],
+                        note=lex_note,
+                        ambiguous=bool(lex_readings),
                     )
                 )
 

@@ -57,6 +57,8 @@ flowchart LR
 
 **Reviewed overrides.** [`src/kirtis/data/overrides.json`](src/kirtis/data/overrides.json) fixes words that the automatic corpus, and models trained on it, stress wrongly (e.g. *sū́rio* "cheese", which the corpus marks *sū̃rio*). It is applied before fusion, unless the tagger reports a different part of speech, and reported as `source: "curated_override"`. A `--user-lexicon` entry still wins, and `KirtisEngine(overrides=False)` or the CLI flag `--no-overrides` turns it off. A lexicon or override file that is missing or not valid JSON raises a `RuntimeWarning`. Of the benchmark tables below, only the curated suites (1, 4, 5, 6) were rerun with this layer; the others were produced before it existed.
 
+**Homographs that grammar cannot separate.** Some spellings have two readings with the same part of speech and the same grammatical tags (*klausė*: *kláusė* "asked" and *klaũsė* "listened"; *kelių*: *kẽlių* "of knees" and *kelių̃* "of roads"), so the tagger gives no way to choose. For the spellings in [`src/kirtis/data/lexical_homographs.json`](src/kirtis/data/lexical_homographs.json) the prediction is left as it is, and the token is reported with `homograph: true`, every reading with its lemma in `variants`, and a `note`. It also carries `ambiguous: true`, and `kirtis adversarial` lists it apart from the stress traps with both readings, without calling either one correct. The list has six spellings so far; it marks the words to check by ear and does not make them right.
+
 ---
 
 ## Benchmarks
@@ -422,6 +424,7 @@ Suite 1 is 204 tokens in 15 adversarial sentences with 13 minimal pairs; Suite 5
 - Definite long feminine dative/oblique adjective endings (`šventãjai` vs `šveñtajai`) when absent from neural vocabulary.
 - Aspectual/infinitive homographs in tight infinitival clauses (`pradėjo bálti` vs `baltì`).
 - Impersonal vs predicative neuter passive participles without overt agreement cues (`ìškelta` vs `iškélta`).
+- Homographs with the same grammar and different lemmas (`kláusė` "asked" vs `klaũsė` "listened", `kẽlių` vs `kelių̃`): six spellings are reported with both readings, none is resolved from context.
 - Surnames and other proper names, which dominate the remaining corpus disagreements and are often stressed inconsistently by the reference itself.
 
 ---

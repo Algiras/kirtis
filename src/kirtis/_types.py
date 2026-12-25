@@ -43,6 +43,8 @@ class TokenStress:
     lemma: str | None = None
     variants: list[dict[str, Any]] = field(default_factory=list)
     note: str = ""
+    # The spelling has readings that grammar cannot separate, so `kirtis` is a guess between `variants`
+    ambiguous: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -96,6 +98,8 @@ class AdversarialAuditPlan:
     adversarial_guide: str
     accented_sentences: list[str]
     sentence_results: list[dict[str, Any]] = field(default_factory=list)
+    # Words whose readings grammar cannot separate: `{word, key, predicted, readings}`, never a target
+    ambiguous: list[dict[str, Any]] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -105,6 +109,7 @@ class AdversarialAuditPlan:
             "adversarial_guide": self.adversarial_guide,
             "accented_sentences": list(self.accented_sentences),
             "sentence_results": list(self.sentence_results),
+            "ambiguous": list(self.ambiguous),
         }
 
 
