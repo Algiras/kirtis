@@ -1,0 +1,86 @@
+"""Choosing a reading of a same-grammar homograph from a reviewed default and context cues."""
+
+import json
+from pathlib import Path
+
+import pytest
+
+from kirtis import KirtisEngine
+from kirtis.engine import LEXICAL_HOMOGRAPHS_PATH
+from kirtis.phonology import word_key
+
+CASES = [
+    # klausė: "asked" unless something is being listened to
+    ("Mokytojas klausė mokinių, ar jie suprato.", "kláusė", False),
+    ("„Kur eini?“ – klausė jis.", "kláusė", False),
+    ("Žurnalistas klausė apie muziką ir radijo laidas.", "kláusė", False),
+    ("Vakare jis klausė muzikos.", "klaũsė", True),
+    ("Vaikai įdėmiai klausė senelio.", "klaũsė", True),
+    ("Klausė, suglaudę ausis.", "Klaũsė", True),
+    # kelių: "of roads" / "of several" unless the phrase is about knees
+    ("Šalyje trūksta gerų kelių.", "kelių̃", False),
+    ("Grįžo po kelių dienų.", "kelių̃", False),
+    ("Knygos gulėjo ant kelių stalų.", "kelių̃", False),
+    ("Ant kelių plikledis, vairuotojai turi būti atsargūs.", "kelių̃", False),
+    ("Jis puolė ant kelių.", "kẽlių", True),
+    ("Ji pasidėjo ant kelių žydrą krepšį.", "kẽlių", True),
+    ("Gydytojas apžiūrėjo abiejų kelių traumas.", "kẽlių", True),
+    ("Įbrido iki kelių.", "kẽlių", True),
+    ("Vaikas atsisėdo man ant kelių ir užmigo.", "kẽlių", True),
+    ("Katė nenulipa nuo kelių.", "kẽlių", True),
+    ("Laukė nuo kelių iki keliolikos minučių.", "kelių̃", False),
+    ("Važiavome šalutiniais keliais.", "keliaĩs", False),
+    ("Persimetėme keliais žodžiais.", "keliaĩs", False),
+    ("Jis klūpojo ant grindų abiem keliais.", "kẽliais", True),
+    ("Eik keliais aplink bažnyčią.", "kẽliais", True),
+    ("Kelyje susidarė spūstis.", "Kelyjè", False),
+    ("Jam skauda kairiajame kelyje.", "kẽlyje", True),
+    ("Kasmet nuo šios ligos miršta tūkstančiai.", "mìršta", False),
+    ("Mieste pastatyta daug naujų statinių.", "statinių̃", False),
+    ("Rūsyje stovėjo dešimt alaus statinių.", "statìnių", True),
+]
+
+
+def _engine(tmp_path: Path, **kwargs) -> KirtisEngine:  # type: ignore[no-untyped-def]
+    return KirtisEngine(mode="lexicon", lexicon_db=tmp_path / "none.sqlite", **kwargs)
+
+
+@pytest.mark.parametrize(("text", "expected", "by_cue"), CASES)
+def test_reading_is_chosen_from_context(tmp_path: Path, text: str, expected: str, by_cue: bool) -> None:
+    tok = next(t for t in _engine(tmp_path).accentuate(text).tokens if t.key == word_key(expected))
+    assert tok.kirtis == expected
+    assert tok.source == ("lexical_context" if by_cue else "lexical_default")
+    # Only a cue settles the question; a default stays flagged for review
+    assert tok.ambiguous is not by_cue
+    assert tok.homograph
+    assert tok.variants[0]["kirtis"] == expected
+    assert tok.lemma == tok.variants[0]["lemma"]
+    assert 0.5 < tok.confidence < 1.0
+
+
+def test_user_lexicon_wins(tmp_path: Path) -> None:
+    eng = _engine(tmp_path, user_lexicon={"klausė": "klaũsė"})
+    tok = eng.accentuate("Mokytojas klausė mokinių.").tokens[1]
+    assert (tok.kirtis, tok.source) == ("klaũsė", "user_lexicon")
+
+
+def test_no_overrides_keeps_the_model_prediction_but_still_flags(tmp_path: Path) -> None:
+    tok = _engine(tmp_path, overrides=False).accentuate("Mokytojas klausė mokinių.").tokens[1]
+    assert tok.source not in ("lexical_context", "lexical_default")
+    assert tok.ambiguous and tok.homograph
+
+
+def test_every_entry_has_a_counted_default() -> None:
+    for entry in json.loads(LEXICAL_HOMOGRAPHS_PATH.read_text(encoding="utf-8"))["entries"]:
+        forms = [r["kirtis"] for r in entry["readings"]]
+        assert entry["default"] in forms, entry["word"]
+        right, total = entry["default_counts"]
+        assert 0 < right <= total and right / total > 0.5, entry["word"]
+        assert not next(r for r in entry["readings"] if r["kirtis"] == entry["default"]).get("cues"), entry["word"]
+
+
+def test_a_context_word_settles_the_watchlist_entry(tmp_path: Path) -> None:
+    plan = _engine(tmp_path).build_adversarial_audit(["Vakare jis klausė muzikos."])
+    target = next(t for t in plan.targets if t.key == "klausė")
+    assert (target.expected_kirtis, target.trap_kirtis) == ("klaũsė", "kláusė")
+    assert not plan.ambiguous
