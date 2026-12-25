@@ -363,11 +363,13 @@ def test_same_sentence_dual_homograph_audit() -> None:
 def test_user_lexicon_and_serve_stdio_hostile_inputs(monkeypatch, tmp_path: Path) -> None:  # type: ignore[no-untyped-def]
     list_p = tmp_path / "list.json"
     list_p.write_text('["not", "a", "dict"]', encoding="utf-8")
-    assert len(UserLexicon(list_p)) == 0
+    with pytest.warns(RuntimeWarning):
+        assert len(UserLexicon(list_p)) == 0
 
     bad_p = tmp_path / "corrupt.json"
     bad_p.write_text("{not valid json", encoding="utf-8")
-    assert len(UserLexicon(bad_p)) == 0
+    with pytest.warns(RuntimeWarning):
+        assert len(UserLexicon(bad_p)) == 0
 
     illegal_p = tmp_path / "illegal.json"
     illegal_p.write_text('{"plytų": "pĺytų", "užti": "ũžti", "namas": "nãmas"}', encoding="utf-8")
