@@ -689,19 +689,15 @@
       "lemma": "aukštuma",
       "upos": "NOUN",
       "accent_class": "3a",
-      "note": "highland; VDU also accepts aukštùmą; aukštumos left out because the genitive singular and nominative plural differ",
+      "note": "highland; aukštumos left out because the genitive singular and nominative plural differ; aukštumai, aukštumą, aukštumų and aukštumas left out because they are also forms of the noun aukštùmas (2) 'height'",
       "sources": [
         "LKŽ, aukštuma (3a, 3b): http://lkz.lt/?zodis=auk%C5%A1tuma&id=01100220000",
         "VDU Kirčiuoklis (every form): https://kalbu.vdu.lt/mokymosi-priemones/kirciuoklis/"
       ],
       "forms": {
-        "aukštumai": "áukštumai",
-        "aukštumą": "áukštumą",
         "aukštuma": "aukštumà",
         "aukštumoje": "aukštumojè",
-        "aukštumų": "aukštumų̃",
         "aukštumoms": "aukštumóms",
-        "aukštumas": "áukštumas",
         "aukštumomis": "aukštumomìs",
         "aukštumose": "aukštumosè"
       }
