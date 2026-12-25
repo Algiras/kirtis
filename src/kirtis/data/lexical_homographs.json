@@ -65,12 +65,22 @@
                 "mokymų",
                 "įsakymo",
                 "įsakymų",
-                "ausis",
-                "įdėmiai",
-                "atidžiai"
+                "žinių"
               ],
               "unless": [
-                "apie"
+                "apie",
+                "mokytoj*"
+              ],
+              "not_next": [
+                "ar",
+                "kodėl"
+              ]
+            },
+            {
+              "near": [
+                "įdėmiai",
+                "atidžiai",
+                "ausis"
               ],
               "not_next": [
                 "ar",
@@ -167,12 +177,34 @@
                 "eism*",
                 "automobil*",
                 "vairuotoj*",
-                "asfalt*"
+                "asfalt*",
+                "sankryž*",
+                "sankirt*",
+                "ženkl*",
+                "gatv*",
+                "mišk*",
+                "transport*",
+                "greitkel*"
               ]
             },
             {
               "prev": [
                 "abiejų"
+              ],
+              "unless": [
+                "plikled*",
+                "slid*",
+                "eism*",
+                "automobil*",
+                "vairuotoj*",
+                "asfalt*",
+                "sankryž*",
+                "sankirt*",
+                "ženkl*",
+                "gatv*",
+                "mišk*",
+                "transport*",
+                "greitkel*"
               ]
             },
             {
