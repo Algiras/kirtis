@@ -114,3 +114,69 @@ def test_watchlist_gives_both_readings_and_calls_neither_a_trap(tmp_path: Path, 
     assert "kláusė" in line and "klaũsė" in line
     assert not any(word in line for word in banned)
     assert plan.to_dict()["ambiguous"] == plan.ambiguous
+
+
+SAME_FORM = [
+    ("Senelis klūpojo ant kelių.", "kelių", "kelių̃", "kelis", "kelỹs", "4"),
+    ("Jam skauda kairiajame kelyje.", "kelyje", "kelyjè", "kelis", "kelỹs", "4"),
+    ("Jis klūpojo ant grindų abiem keliais.", "keliais", "keliaĩs", "kelis", "kelỹs", "4"),
+    ("Senelei skauda keliai.", "keliai", "keliaĩ", "kelis", "kelỹs", "4"),
+    ("Parduotuvėje daug gražių audinių.", "audinių", "audinių̃", "audinė", "audinė̃", "3a"),
+]
+
+
+@pytest.mark.parametrize(("text", "word", "form", "lemma", "headword", "accent_class"), SAME_FORM)
+def test_a_form_shared_with_a_variant_headword_says_so(
+    tmp_path: Path, text: str, word: str, form: str, lemma: str, headword: str, accent_class: str
+) -> None:
+    tok = _token(_engine(tmp_path), text, word)
+    listed = {v["kirtis"]: v for v in tok.variants}
+    (also,) = listed[form]["also"]
+    assert (also["lemma"], also["headword"], also["accent_class"]) == (lemma, headword, accent_class)
+    assert also["source"] == "LKŽ" and also["note"].startswith("DŽ")
+    assert f"{form} also {lemma}, as {headword} ({accent_class}) in LKŽ" in tok.note
+    # Only that reading carries it, and it does not change which one is written or how sure kirtis is
+    assert [v["kirtis"] for v in tok.variants if v.get("also")] == [form]
+
+
+def test_a_variant_headword_does_not_change_the_choice(tmp_path: Path) -> None:
+    text = "Senelis klūpojo ant kelių. Šalyje trūksta gerų kelių. Parduotuvėje daug gražių audinių."
+    eng = _engine(tmp_path)
+    with_also = eng.accentuate(text)
+    for readings in eng.lexical_homographs.values():
+        for r in readings:
+            r.pop("also", None)
+    without = eng.accentuate(text)
+    assert with_also.text == without.text
+    fields = ("kirtis", "source", "confidence", "lemma", "ambiguous")
+    assert [[getattr(t, f) for f in fields] for t in with_also.tokens] == [[getattr(t, f) for f in fields] for t in without.tokens]
+
+
+def test_every_variant_headword_belongs_to_another_reading() -> None:
+    entries = json.loads(LEXICAL_HOMOGRAPHS_PATH.read_text(encoding="utf-8"))["entries"]
+    loaded = load_lexical_homographs(LEXICAL_HOMOGRAPHS_PATH)
+    found = set()
+    for entry in entries:
+        for raw, r in zip(entry["readings"], loaded[entry["word"]], strict=True):
+            # The loader drops an item with a missing field, so a typo shows up here
+            assert len(raw.get("also") or []) == len(r["also"]), raw
+            for also in r["also"]:
+                assert also["lemma"] in {o["lemma"] for o in entry["readings"]} - {r["lemma"]}, also
+                assert validate_kirtis(also["headword"]) == [] and stress_of(also["headword"]), also
+                found.add(entry["word"])
+    assert found == {word for _, word, *_ in SAME_FORM}
+
+
+def test_an_incomplete_variant_headword_is_dropped(tmp_path: Path) -> None:
+    good = {"lemma": "kelis", "headword": "kelỹs", "accent_class": "4", "source": "LKŽ"}
+    also = [good, {"lemma": "kelis"}, "kelỹs", {**good, "headword": "kelys"}, {**good, "source": " "}]
+    readings = [{"kirtis": "kẽlių", "lemma": "kelis", "gloss": "knees"}, {"kirtis": "kelių̃", "lemma": "kelias", "gloss": "roads", "also": also}]
+    path = tmp_path / "lexical.json"
+    path.write_text(json.dumps({"entries": [{"word": "kelių", "readings": readings}]}), encoding="utf-8")
+    assert [r["also"] for r in load_lexical_homographs(path)["kelių"]] == [[], [good]]
+
+
+def test_watchlist_names_the_variant_headword(tmp_path: Path) -> None:
+    plan = _engine(tmp_path).build_adversarial_audit(["Šalyje trūksta gerų kelių."], language="en")
+    (entry,) = plan.ambiguous
+    assert {r["kirtis"]: [a["headword"] for a in r.get("also", [])] for r in entry["readings"]} == {"kelių̃": ["kelỹs"], "kẽlių": []}

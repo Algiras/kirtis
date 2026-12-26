@@ -1,5 +1,5 @@
 {
-  "description": "Spellings with two readings that share their part of speech and grammatical tags and differ only in lemma, so neither the tagger nor a HOMOGRAPH_PARADIGMS rule can choose between them. kirtis writes the `default` reading unless a cue of the other reading matches (conditions are described in kirtis/lexical.py), reports the token as a homograph with every reading, and marks it `ambiguous` when only the default decided. `default_counts` is [sentences with the default meaning, sentences read] among the rows below 100,000 of meldynamics/lt-stressed-corpus where no cue matches; the meaning was read from the text, not from the corpus's stress marks. Every entry needs a dictionary source for each reading.",
+  "description": "Spellings with two readings that share their part of speech and grammatical tags and differ only in lemma, so neither the tagger nor a HOMOGRAPH_PARADIGMS rule can choose between them. kirtis writes the `default` reading unless a cue of the other reading matches (conditions are described in kirtis/lexical.py), reports the token as a homograph with every reading, and marks it `ambiguous` when only the default decided. `default_counts` is [sentences with the default meaning, sentences read] among the rows below 100,000 of meldynamics/lt-stressed-corpus where no cue matches; the meaning was read from the text, not from the corpus's stress marks. Every entry needs a dictionary source for each reading. `also` on a reading names a variant headword of another reading's word that a dictionary lists with its own accent class and that gives this same form (kelỹs, 4, beside kẽlis, 2): it is reported, and changes neither the default nor the cues.",
   "entries": [
     {
       "word": "miršta",
@@ -232,13 +232,24 @@
         {
           "kirtis": "kelių̃",
           "lemma": "kelias",
-          "gloss": "of roads (kẽlias, 4); also of knees for the variant kelỹs (4) that LKŽ lists"
+          "gloss": "of roads (kẽlias, 4)",
+          "also": [
+            {
+              "lemma": "kelis",
+              "headword": "kelỹs",
+              "accent_class": "4",
+              "source": "LKŽ",
+              "note": "DŽ and BŽ give only kẽlis (2)"
+            }
+          ]
         }
       ],
       "sources": [
         "https://en.wiktionary.org/wiki/kelis",
         "https://en.wiktionary.org/wiki/kelias",
-        "LKŽ headwords, as reported in https://github.com/Algiras/kirtis/issues/9"
+        "https://ekalba.lt/lietuviu-kalbos-zodynas/kelis",
+        "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/kelis",
+        "https://ekalba.lt/bendrines-lietuviu-kalbos-zodynas/kelis"
       ],
       "default": "kelių̃",
       "default_counts": [
@@ -278,13 +289,24 @@
         {
           "kirtis": "kelyjè",
           "lemma": "kelias",
-          "gloss": "on the road (kẽlias, 4)"
+          "gloss": "on the road (kẽlias, 4)",
+          "also": [
+            {
+              "lemma": "kelis",
+              "headword": "kelỹs",
+              "accent_class": "4",
+              "source": "LKŽ",
+              "note": "DŽ and BŽ give only kẽlis (2)"
+            }
+          ]
         }
       ],
       "sources": [
         "https://en.wiktionary.org/wiki/kelis",
         "https://en.wiktionary.org/wiki/kelias",
-        "LKŽ headwords, as reported in https://github.com/Algiras/kirtis/issues/9"
+        "https://ekalba.lt/lietuviu-kalbos-zodynas/kelis",
+        "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/kelis",
+        "https://ekalba.lt/bendrines-lietuviu-kalbos-zodynas/kelis"
       ],
       "default": "kelyjè",
       "default_counts": [
@@ -319,13 +341,24 @@
         {
           "kirtis": "keliaĩs",
           "lemma": "kelias",
-          "gloss": "by roads (kẽlias, 4)"
+          "gloss": "by roads (kẽlias, 4)",
+          "also": [
+            {
+              "lemma": "kelis",
+              "headword": "kelỹs",
+              "accent_class": "4",
+              "source": "LKŽ",
+              "note": "DŽ and BŽ give only kẽlis (2)"
+            }
+          ]
         }
       ],
       "sources": [
         "https://en.wiktionary.org/wiki/kelis",
         "https://en.wiktionary.org/wiki/kelias",
-        "LKŽ headwords, as reported in https://github.com/Algiras/kirtis/issues/9"
+        "https://ekalba.lt/lietuviu-kalbos-zodynas/kelis",
+        "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/kelis",
+        "https://ekalba.lt/bendrines-lietuviu-kalbos-zodynas/kelis"
       ],
       "default": "keliaĩs",
       "default_counts": [
@@ -867,7 +900,16 @@
         {
           "kirtis": "audinių̃",
           "lemma": "audinys",
-          "gloss": "of fabrics, of tissues"
+          "gloss": "of fabrics, of tissues",
+          "also": [
+            {
+              "lemma": "audinė",
+              "headword": "audinė̃",
+              "accent_class": "3a",
+              "source": "LKŽ",
+              "note": "DŽ gives only audìnė (2)"
+            }
+          ]
         },
         {
           "kirtis": "audìnių",
@@ -901,7 +943,9 @@
       ],
       "sources": [
         "https://en.wiktionary.org/wiki/audinys",
-        "https://en.wiktionary.org/wiki/audinė"
+        "https://en.wiktionary.org/wiki/audinė",
+        "https://ekalba.lt/lietuviu-kalbos-zodynas/audinė",
+        "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/audinė"
       ],
       "default": "audinių̃",
       "default_counts": [
@@ -916,7 +960,16 @@
         {
           "kirtis": "keliaĩ",
           "lemma": "kelias",
-          "gloss": "roads"
+          "gloss": "roads",
+          "also": [
+            {
+              "lemma": "kelis",
+              "headword": "kelỹs",
+              "accent_class": "4",
+              "source": "LKŽ",
+              "note": "DŽ and BŽ give only kẽlis (2)"
+            }
+          ]
         },
         {
           "kirtis": "kẽliai",
@@ -949,7 +1002,10 @@
       ],
       "sources": [
         "https://en.wiktionary.org/wiki/kelias",
-        "https://en.wiktionary.org/wiki/kelis"
+        "https://en.wiktionary.org/wiki/kelis",
+        "https://ekalba.lt/lietuviu-kalbos-zodynas/kelis",
+        "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/kelis",
+        "https://ekalba.lt/bendrines-lietuviu-kalbos-zodynas/kelis"
       ],
       "default": "keliaĩ",
       "default_counts": [
