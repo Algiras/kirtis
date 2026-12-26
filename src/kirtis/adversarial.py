@@ -167,6 +167,7 @@ def build_adversarial_audit(
                 # hinted to the TTS nor set against the other reading as a trap.
                 readings = [
                     {"kirtis": str(v["kirtis"]), "lemma": str(v["lemma"]), "meaning": str(v.get("meaning") or "")}
+                    | ({"also": list(v["also"])} if v.get("also") else {})
                     for v in variants
                     if v.get("lemma")
                 ]

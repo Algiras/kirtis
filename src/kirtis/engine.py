@@ -54,6 +54,20 @@ OVERRIDES_PATH = Path(__file__).parent / "data" / "overrides.json"
 LEXICAL_HOMOGRAPHS_PATH = Path(__file__).parent / "data" / "lexical_homographs.json"
 
 
+def _variant_headwords(raw: Any) -> list[dict[str, str]]:
+    """The complete items of a reading's `also`: `{lemma, headword, accent_class, source}` and an optional `note`."""
+    out: list[dict[str, str]] = []
+    for item in raw if isinstance(raw, list) else []:
+        if not isinstance(item, dict):
+            continue
+        also = {f: str(item.get(f) or "").strip() for f in ("lemma", "headword", "accent_class", "source")}
+        also["headword"] = normalize_kirtis(also["headword"])
+        if all(also.values()) and stress_of(also["headword"]) and not validate_kirtis(also["headword"]):
+            note = str(item.get("note") or "").strip()
+            out.append({**also, "note": note} if note else also)
+    return out
+
+
 def load_lexical_homographs(path: str | Path) -> dict[str, list[dict[str, Any]]]:
     """Read `{entries: [{word, readings: [{kirtis, lemma, gloss}]}]}` into `{word key: readings}`.
 
@@ -89,6 +103,8 @@ def load_lexical_homographs(path: str | Path) -> dict[str, list[dict[str, Any]]]
                     "lemma": str(r.get("lemma") or "").strip(),
                     "gloss": str(r.get("gloss") or "").strip(),
                     "cues": [c for c in r.get("cues") or [] if isinstance(c, dict) and c],
+                    # Variant headwords of another reading's word that give this same form
+                    "also": _variant_headwords(r.get("also")),
                 }
                 if form == default:
                     # Share of the default among the sentences read, pulled in from 1 for small counts
@@ -772,13 +788,19 @@ class KirtisEngine:
                         prob = by_form.get(vk, {}).get("prob", round(own_prob, 4))
                         if lex_choice is not None:
                             prob = round(conf if vk == accented else (1.0 - conf) / (len(lex_readings) - 1), 4)
-                        lex_out.append({"kirtis": vk, "meaning": r["gloss"], "prob": prob, "lemma": r["lemma"]})
+                        lex_var = {"kirtis": vk, "meaning": r["gloss"], "prob": prob, "lemma": r["lemma"]}
+                        if r.get("also"):
+                            lex_var["also"] = [dict(a) for a in r["also"]]
+                        lex_out.append(lex_var)
                         if vk == accented:
                             resolved_lemma = r["lemma"]
                     lex_out.sort(key=lambda v: v["kirtis"] != accented)
                     listed = {v["kirtis"] for v in lex_out}
                     variants_out = lex_out + [v for v in variants_out if v["kirtis"] not in listed]
                     lex_note = "same grammar, different word: " + " / ".join(f"{r['kirtis']} ({r['lemma']})" for r in lex_readings)
+                    for r in lex_readings:
+                        for a in r.get("also") or []:
+                            lex_note += f"; {r['kirtis']} also {a['lemma']}, as {a['headword']} ({a['accent_class']}) in {a['source']}"
 
                 sent_out_parts.append(accented)
                 token_records.append(
