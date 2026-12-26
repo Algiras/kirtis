@@ -1,0 +1,3576 @@
+{
+  "engine_mode": "ensemble",
+  "fusion_profile": "default",
+  "lexicon_stats": {
+    "available": true,
+    "db_path": "lt_morph_lexicon.sqlite",
+    "unique_words": 327980,
+    "homographs": 6076,
+    "lemmas_with_accent_class": 5362,
+    "meta": {
+      "train_row_limit": "100000",
+      "unique_words": "327980",
+      "homographs": "6076",
+      "lemmas_with_accent_class": "5362",
+      "built_at_utc": "2026-12-03T08:18:23Z"
+    }
+  },
+  "suite_3": {
+    "reference_notes": [
+      "Reference stress was placed by hand by the book's editor after Dabartinės lietuvių kalbos žodynas (7th ed., 2012) and VLKK recommendations, so these figures are accuracy against one human annotator, with no second annotator to measure agreement against.",
+      "Where a word has accepted stress variants the book prints the first one, or the second where verse metre needs it. The main (strict) score counts a prediction equal to an accepted variant the book did not print as an error; `variant_aware` is a second score that credits it.",
+      "The text is literary: poetry and prose by 50 authors from the 16th to the 21st century, with archaic, dialectal and clipped verse forms. It does not represent news, speech or technical text.",
+      "The reference reaches the scorer through PDF text extraction. Tokens with no stress mark in it (foreign words, initials, letter names, and a few words the print leaves bare) are scored as 'should stay unmarked' and reported as their own class.",
+      "No fusion constant, rule or model was tuned on this set. It stops being a clean test set the moment anything is."
+    ],
+    "source": {
+      "id": "chrestomatija-2014",
+      "title": "Kirčiuotų tekstų chrestomatija. Lietuvių poezija ir proza",
+      "editor": "Vidas Kavaliauskas",
+      "publisher": "Lietuvos edukologijos universitetas, Vilnius",
+      "year": 2014,
+      "isbn": "978-609-417-088-1",
+      "genre": "literary: 50 Lithuanian authors, poetry (pp. 11-92) and prose (pp. 93-199)",
+      "stress_norm": "hand-stressed by the editor after Dabartinės lietuvių kalbos žodynas (7th ed., 2012) and VLKK recommendations",
+      "licence": "All rights reserved (© Vidas Kavaliauskas, Lietuvos edukologijos universitetas, 2014). Not redistributed here: fetched at run time for local evaluation only.",
+      "url": "http://web.archive.org/web/20220120104613id_/http://www.esparama.lt/documents/10157/490675/2014_Kirciuotu_tekstu_chrestomatija_mok_knyga.pdf",
+      "sha256": "ca9cfefedf69e7b7f81f1f510369f1d13579302c15e5bd4b9be3af2f5c4d7b09"
+    },
+    "sentences_extracted": 3637,
+    "sentences_used": 3619,
+    "tokens_used": 42793,
+    "stress_marks": 42738,
+    "duplicates_skipped": 18,
+    "unaligned_skipped": 0,
+    "subsample": null,
+    "parts": {
+      "poetry": {
+        "sentences": 801,
+        "tokens": 9180
+      },
+      "prose": {
+        "sentences": 2818,
+        "tokens": 33613
+      }
+    },
+    "token_classes": {
+      "regular": 42733,
+      "all_caps": 5,
+      "unmarked": 55
+    },
+    "homograph_tokens": 2992,
+    "oov_tokens": 4056,
+    "corpus_overlap": {
+      "ngram": 6,
+      "sentences_checked": 2806,
+      "sentences_too_short": 813,
+      "shared_with_rows_below_100k": 3,
+      "shared_with_rows_from_100k": 0,
+      "corpus_rows_scanned": 111719
+    },
+    "timing_note": "Ensemble rows reuse the standalone rows' memoised model outputs, so their tok_per_sec excludes model inference.",
+    "systems": [
+      {
+        "system": "Lexicon-Only",
+        "token_exact": 39139,
+        "token_total": 42793,
+        "token_pct": 91.46,
+        "token_ci95": [
+          91.19,
+          91.72
+        ],
+        "token_errors": 3654,
+        "pos_pct": 93.03,
+        "sent_exact": 1662,
+        "sent_total": 3619,
+        "sent_pct": 45.92,
+        "sent_ci95": [
+          44.31,
+          47.55
+        ],
+        "homograph_exact": 2391,
+        "homograph_total": 2992,
+        "homograph_pct": 79.91,
+        "oov_exact": 1296,
+        "oov_total": 4056,
+        "oov_pct": 31.95,
+        "ece": 0.0736,
+        "error_kinds": {
+          "missing_mark": 5,
+          "spurious_mark": 38,
+          "wrong_syllable": 2579,
+          "wrong_tone": 1032,
+          "other": 0
+        },
+        "by_class": {
+          "regular": {
+            "exact": 39118,
+            "total": 42733,
+            "pct": 91.54,
+            "ci95": [
+              91.27,
+              91.8
+            ]
+          },
+          "all_caps": {
+            "exact": 4,
+            "total": 5,
+            "pct": 80.0,
+            "ci95": [
+              37.55,
+              96.38
+            ]
+          },
+          "unmarked": {
+            "exact": 17,
+            "total": 55,
+            "pct": 30.91,
+            "ci95": [
+              20.28,
+              44.03
+            ]
+          }
+        },
+        "tok_per_sec": 5669.3,
+        "ms": 7548.2,
+        "top_errors": [
+          {
+            "pred": "anūkė́li",
+            "reference": "anūkė̃li",
+            "count": 29
+          },
+          {
+            "pred": "aléna",
+            "reference": "alenà",
+            "count": 21
+          },
+          {
+            "pred": "baltarágio",
+            "reference": "baltarãgio",
+            "count": 19
+          },
+          {
+            "pred": "visà",
+            "reference": "vìsa",
+            "count": 19
+          },
+          {
+            "pred": "katriúkė",
+            "reference": "katriùkė",
+            "count": 16
+          },
+          {
+            "pred": "visàs",
+            "reference": "vìsas",
+            "count": 16
+          },
+          {
+            "pred": "keliàs",
+            "reference": "kẽlias",
+            "count": 15
+          },
+          {
+            "pred": "girdì",
+            "reference": "gir̃di",
+            "count": 14
+          },
+          {
+            "pred": "tarpù",
+            "reference": "tárpu",
+            "count": 14
+          },
+          {
+            "pred": "baltarágis",
+            "reference": "baltarãgis",
+            "count": 13
+          },
+          {
+            "pred": "durų̃",
+            "reference": "dùrų",
+            "count": 11
+          },
+          {
+            "pred": "paudrùvės",
+            "reference": "paudruvė̃s",
+            "count": 11
+          },
+          {
+            "pred": "tõlo",
+            "reference": "tólo",
+            "count": 11
+          },
+          {
+            "pred": "spindùlių",
+            "reference": "spindulių̃",
+            "count": 9
+          },
+          {
+            "pred": "ìš",
+            "reference": "iš",
+            "count": 9
+          },
+          {
+            "pred": "kìtos",
+            "reference": "kitõs",
+            "count": 8
+          },
+          {
+            "pred": "mamátė",
+            "reference": "mamãtė",
+            "count": 8
+          },
+          {
+            "pred": "paskuĩ",
+            "reference": "pãskui",
+            "count": 8
+          },
+          {
+            "pred": "šálta",
+            "reference": "šaltà",
+            "count": 8
+          },
+          {
+            "pred": "emà",
+            "reference": "èma",
+            "count": 7
+          },
+          {
+            "pred": "juodõs",
+            "reference": "júodos",
+            "count": 7
+          },
+          {
+            "pred": "klipátų",
+            "reference": "klìpatų",
+            "count": 7
+          },
+          {
+            "pred": "padišáchas",
+            "reference": "padišãchas",
+            "count": 7
+          },
+          {
+            "pred": "udrùvės",
+            "reference": "udruvė̃s",
+            "count": 7
+          },
+          {
+            "pred": "vìsos",
+            "reference": "visõs",
+            "count": 7
+          }
+        ],
+        "by_part": {
+          "poetry": {
+            "exact": 8365,
+            "total": 9180,
+            "pct": 91.12,
+            "ci95": [
+              90.52,
+              91.69
+            ]
+          },
+          "prose": {
+            "exact": 30774,
+            "total": 33613,
+            "pct": 91.55,
+            "ci95": [
+              91.25,
+              91.85
+            ]
+          }
+        }
+      },
+      {
+        "system": "LitLat-BERT ONNX",
+        "token_exact": 38939,
+        "token_total": 42793,
+        "token_pct": 90.99,
+        "token_ci95": [
+          90.72,
+          91.26
+        ],
+        "token_errors": 3854,
+        "pos_pct": 92.55,
+        "sent_exact": 1576,
+        "sent_total": 3619,
+        "sent_pct": 43.55,
+        "sent_ci95": [
+          41.94,
+          45.17
+        ],
+        "homograph_exact": 2452,
+        "homograph_total": 2992,
+        "homograph_pct": 81.95,
+        "oov_exact": 2804,
+        "oov_total": 4056,
+        "oov_pct": 69.13,
+        "ece": 0.0396,
+        "error_kinds": {
+          "missing_mark": 9,
+          "spurious_mark": 36,
+          "wrong_syllable": 2465,
+          "wrong_tone": 1344,
+          "other": 0
+        },
+        "by_class": {
+          "regular": {
+            "exact": 38920,
+            "total": 42733,
+            "pct": 91.08,
+            "ci95": [
+              90.8,
+              91.34
+            ]
+          },
+          "all_caps": {
+            "exact": 0,
+            "total": 5,
+            "pct": 0.0,
+            "ci95": [
+              0.0,
+              43.45
+            ]
+          },
+          "unmarked": {
+            "exact": 19,
+            "total": 55,
+            "pct": 34.55,
+            "ci95": [
+              23.36,
+              47.75
+            ]
+          }
+        },
+        "tok_per_sec": 354.3,
+        "ms": 120794.3,
+        "top_errors": [
+          {
+            "pred": "mãno",
+            "reference": "màno",
+            "count": 124
+          },
+          {
+            "pred": "ỹra",
+            "reference": "yrà",
+            "count": 53
+          },
+          {
+            "pred": "vìsai",
+            "reference": "visái",
+            "count": 34
+          },
+          {
+            "pred": "tartum̃",
+            "reference": "tar̃tum",
+            "count": 20
+          },
+          {
+            "pred": "tõli",
+            "reference": "tolì",
+            "count": 19
+          },
+          {
+            "pred": "mótulė",
+            "reference": "motùlė",
+            "count": 18
+          },
+          {
+            "pred": "visà",
+            "reference": "vìsa",
+            "count": 17
+          },
+          {
+            "pred": "ačiū̃",
+            "reference": "ãčiū",
+            "count": 16
+          },
+          {
+            "pred": "visài",
+            "reference": "visái",
+            "count": 15
+          },
+          {
+            "pred": "grùzinai",
+            "reference": "gruzìnai",
+            "count": 13
+          },
+          {
+            "pred": "áudra",
+            "reference": "audrà",
+            "count": 12
+          },
+          {
+            "pred": "strypeikìenė",
+            "reference": "strypeikíenė",
+            "count": 11
+          },
+          {
+            "pred": "žemė̃n",
+            "reference": "žẽmėn",
+            "count": 11
+          },
+          {
+            "pred": "strýpeikienė",
+            "reference": "strypeikíenė",
+            "count": 10
+          },
+          {
+            "pred": "liū̃dnai",
+            "reference": "liūdnaĩ",
+            "count": 9
+          },
+          {
+            "pred": "ámžinai",
+            "reference": "amžinaĩ",
+            "count": 9
+          },
+          {
+            "pred": "ìš",
+            "reference": "iš",
+            "count": 9
+          },
+          {
+            "pred": "brisiùs",
+            "reference": "brìsius",
+            "count": 8
+          },
+          {
+            "pred": "grùzinų",
+            "reference": "gruzìnų",
+            "count": 8
+          },
+          {
+            "pred": "paskuĩ",
+            "reference": "pãskui",
+            "count": 8
+          },
+          {
+            "pred": "rýja",
+            "reference": "rỹja",
+            "count": 8
+          },
+          {
+            "pred": "sà",
+            "reference": "sã",
+            "count": 8
+          },
+          {
+            "pred": "tarpù",
+            "reference": "tárpu",
+            "count": 8
+          },
+          {
+            "pred": "klierìkas",
+            "reference": "kliẽrikas",
+            "count": 7
+          },
+          {
+            "pred": "klipãtų",
+            "reference": "klìpatų",
+            "count": 7
+          }
+        ],
+        "by_part": {
+          "poetry": {
+            "exact": 8281,
+            "total": 9180,
+            "pct": 90.21,
+            "ci95": [
+              89.58,
+              90.8
+            ]
+          },
+          "prose": {
+            "exact": 30658,
+            "total": 33613,
+            "pct": 91.21,
+            "ci95": [
+              90.9,
+              91.51
+            ]
+          }
+        }
+      },
+      {
+        "system": "Banano-kirtis-v2",
+        "token_exact": 41492,
+        "token_total": 42793,
+        "token_pct": 96.96,
+        "token_ci95": [
+          96.79,
+          97.12
+        ],
+        "token_errors": 1301,
+        "pos_pct": 97.28,
+        "sent_exact": 2652,
+        "sent_total": 3619,
+        "sent_pct": 73.28,
+        "sent_ci95": [
+          71.81,
+          74.7
+        ],
+        "homograph_exact": 2765,
+        "homograph_total": 2992,
+        "homograph_pct": 92.41,
+        "oov_exact": 3476,
+        "oov_total": 4056,
+        "oov_pct": 85.7,
+        "ece": 0.0246,
+        "error_kinds": {
+          "missing_mark": 41,
+          "spurious_mark": 23,
+          "wrong_syllable": 871,
+          "wrong_tone": 366,
+          "other": 0
+        },
+        "by_class": {
+          "regular": {
+            "exact": 41460,
+            "total": 42733,
+            "pct": 97.02,
+            "ci95": [
+              96.86,
+              97.18
+            ]
+          },
+          "all_caps": {
+            "exact": 0,
+            "total": 5,
+            "pct": 0.0,
+            "ci95": [
+              0.0,
+              43.45
+            ]
+          },
+          "unmarked": {
+            "exact": 32,
+            "total": 55,
+            "pct": 58.18,
+            "ci95": [
+              45.03,
+              70.26
+            ]
+          }
+        },
+        "tok_per_sec": 673.5,
+        "ms": 63534.0,
+        "top_errors": [
+          {
+            "pred": "ỹra",
+            "reference": "yrà",
+            "count": 46
+          },
+          {
+            "pred": "baltãragio",
+            "reference": "baltarãgio",
+            "count": 17
+          },
+          {
+            "pred": "tiẽk",
+            "reference": "tíek",
+            "count": 16
+          },
+          {
+            "pred": "tõlo",
+            "reference": "tólo",
+            "count": 11
+          },
+          {
+            "pred": "visà",
+            "reference": "vìsa",
+            "count": 11
+          },
+          {
+            "pred": "paũdruvės",
+            "reference": "paudruvė̃s",
+            "count": 10
+          },
+          {
+            "pred": "strypéikienė",
+            "reference": "strypeikíenė",
+            "count": 9
+          },
+          {
+            "pred": "ìš",
+            "reference": "iš",
+            "count": 9
+          },
+          {
+            "pred": "paskuĩ",
+            "reference": "pãskui",
+            "count": 8
+          },
+          {
+            "pred": "klierìkas",
+            "reference": "kliẽrikas",
+            "count": 7
+          },
+          {
+            "pred": "klipãtų",
+            "reference": "klìpatų",
+            "count": 7
+          },
+          {
+            "pred": "tarpù",
+            "reference": "tárpu",
+            "count": 7
+          },
+          {
+            "pred": "vandẽny",
+            "reference": "vandenỹ",
+            "count": 7
+          },
+          {
+            "pred": "nebė́ra",
+            "reference": "nebėrà",
+            "count": 6
+          },
+          {
+            "pred": "rudẽnio",
+            "reference": "rùdenio",
+            "count": 6
+          },
+          {
+            "pred": "šventósios",
+            "reference": "šventõsios",
+            "count": 6
+          },
+          {
+            "pred": "kelių̃",
+            "reference": "kẽlių",
+            "count": 5
+          },
+          {
+            "pred": "pir̃šliai",
+            "reference": "piršliaĩ",
+            "count": 5
+          },
+          {
+            "pred": "pir̃šliais",
+            "reference": "piršliaĩs",
+            "count": 5
+          },
+          {
+            "pred": "ãleną",
+            "reference": "alẽną",
+            "count": 5
+          },
+          {
+            "pred": "ãrų",
+            "reference": "arų̃",
+            "count": 5
+          },
+          {
+            "pred": "ùdruvės",
+            "reference": "udruvė̃s",
+            "count": 5
+          },
+          {
+            "pred": "žmógų",
+            "reference": "žmõgų",
+            "count": 5
+          },
+          {
+            "pred": "neturì",
+            "reference": "netùri",
+            "count": 4
+          },
+          {
+            "pred": "pir̃šlių",
+            "reference": "piršlių̃",
+            "count": 4
+          }
+        ],
+        "by_part": {
+          "poetry": {
+            "exact": 8843,
+            "total": 9180,
+            "pct": 96.33,
+            "ci95": [
+              95.92,
+              96.69
+            ]
+          },
+          "prose": {
+            "exact": 32649,
+            "total": 33613,
+            "pct": 97.13,
+            "ci95": [
+              96.95,
+              97.31
+            ]
+          }
+        }
+      },
+      {
+        "system": "kirtis-v1 (standalone)",
+        "token_exact": 41521,
+        "token_total": 42793,
+        "token_pct": 97.03,
+        "token_ci95": [
+          96.86,
+          97.18
+        ],
+        "token_errors": 1272,
+        "pos_pct": 97.33,
+        "sent_exact": 2658,
+        "sent_total": 3619,
+        "sent_pct": 73.45,
+        "sent_ci95": [
+          71.98,
+          74.86
+        ],
+        "homograph_exact": 2764,
+        "homograph_total": 2992,
+        "homograph_pct": 92.38,
+        "oov_exact": 3479,
+        "oov_total": 4056,
+        "oov_pct": 85.77,
+        "ece": 0.0194,
+        "error_kinds": {
+          "missing_mark": 24,
+          "spurious_mark": 26,
+          "wrong_syllable": 855,
+          "wrong_tone": 367,
+          "other": 0
+        },
+        "by_class": {
+          "regular": {
+            "exact": 41492,
+            "total": 42733,
+            "pct": 97.1,
+            "ci95": [
+              96.93,
+              97.25
+            ]
+          },
+          "all_caps": {
+            "exact": 0,
+            "total": 5,
+            "pct": 0.0,
+            "ci95": [
+              0.0,
+              43.45
+            ]
+          },
+          "unmarked": {
+            "exact": 29,
+            "total": 55,
+            "pct": 52.73,
+            "ci95": [
+              39.79,
+              65.31
+            ]
+          }
+        },
+        "tok_per_sec": 551.3,
+        "ms": 77619.2,
+        "top_errors": [
+          {
+            "pred": "strypéikienė",
+            "reference": "strypeikíenė",
+            "count": 20
+          },
+          {
+            "pred": "tiẽk",
+            "reference": "tíek",
+            "count": 16
+          },
+          {
+            "pred": "baltãragio",
+            "reference": "baltarãgio",
+            "count": 12
+          },
+          {
+            "pred": "durų̃",
+            "reference": "dùrų",
+            "count": 11
+          },
+          {
+            "pred": "tõlo",
+            "reference": "tólo",
+            "count": 11
+          },
+          {
+            "pred": "visà",
+            "reference": "vìsa",
+            "count": 11
+          },
+          {
+            "pred": "paklaũsė",
+            "reference": "pakláusė",
+            "count": 10
+          },
+          {
+            "pred": "ìš",
+            "reference": "iš",
+            "count": 9
+          },
+          {
+            "pred": "paskuĩ",
+            "reference": "pãskui",
+            "count": 8
+          },
+          {
+            "pred": "klierìkas",
+            "reference": "kliẽrikas",
+            "count": 7
+          },
+          {
+            "pred": "klipãtų",
+            "reference": "klìpatų",
+            "count": 7
+          },
+          {
+            "pred": "tarpù",
+            "reference": "tárpu",
+            "count": 7
+          },
+          {
+            "pred": "nebė́ra",
+            "reference": "nebėrà",
+            "count": 6
+          },
+          {
+            "pred": "rudẽnio",
+            "reference": "rùdenio",
+            "count": 6
+          },
+          {
+            "pred": "spindùlių",
+            "reference": "spindulių̃",
+            "count": 6
+          },
+          {
+            "pred": "vãsaris",
+            "reference": "vasãris",
+            "count": 6
+          },
+          {
+            "pred": "kelių̃",
+            "reference": "kẽlių",
+            "count": 5
+          },
+          {
+            "pred": "mìnčių",
+            "reference": "minčių̃",
+            "count": 5
+          },
+          {
+            "pred": "pir̃šliai",
+            "reference": "piršliaĩ",
+            "count": 5
+          },
+          {
+            "pred": "pir̃šliais",
+            "reference": "piršliaĩs",
+            "count": 5
+          },
+          {
+            "pred": "ãrų",
+            "reference": "arų̃",
+            "count": 5
+          },
+          {
+            "pred": "žmógų",
+            "reference": "žmõgų",
+            "count": 5
+          },
+          {
+            "pred": "giñti",
+            "reference": "gìnti",
+            "count": 4
+          },
+          {
+            "pred": "gyvùlių",
+            "reference": "gyvulių̃",
+            "count": 4
+          },
+          {
+            "pred": "juozãpienė",
+            "reference": "juozapíenė",
+            "count": 4
+          }
+        ],
+        "by_part": {
+          "poetry": {
+            "exact": 8839,
+            "total": 9180,
+            "pct": 96.29,
+            "ci95": [
+              95.88,
+              96.65
+            ]
+          },
+          "prose": {
+            "exact": 32682,
+            "total": 33613,
+            "pct": 97.23,
+            "ci95": [
+              97.05,
+              97.4
+            ]
+          }
+        }
+      },
+      {
+        "system": "kirtis-v2 (standalone)",
+        "token_exact": 41555,
+        "token_total": 42793,
+        "token_pct": 97.11,
+        "token_ci95": [
+          96.94,
+          97.26
+        ],
+        "token_errors": 1238,
+        "pos_pct": 97.41,
+        "sent_exact": 2672,
+        "sent_total": 3619,
+        "sent_pct": 73.83,
+        "sent_ci95": [
+          72.38,
+          75.24
+        ],
+        "homograph_exact": 2754,
+        "homograph_total": 2992,
+        "homograph_pct": 92.05,
+        "oov_exact": 3505,
+        "oov_total": 4056,
+        "oov_pct": 86.42,
+        "ece": 0.0174,
+        "error_kinds": {
+          "missing_mark": 17,
+          "spurious_mark": 27,
+          "wrong_syllable": 830,
+          "wrong_tone": 364,
+          "other": 0
+        },
+        "by_class": {
+          "regular": {
+            "exact": 41527,
+            "total": 42733,
+            "pct": 97.18,
+            "ci95": [
+              97.02,
+              97.33
+            ]
+          },
+          "all_caps": {
+            "exact": 0,
+            "total": 5,
+            "pct": 0.0,
+            "ci95": [
+              0.0,
+              43.45
+            ]
+          },
+          "unmarked": {
+            "exact": 28,
+            "total": 55,
+            "pct": 50.91,
+            "ci95": [
+              38.08,
+              63.62
+            ]
+          }
+        },
+        "tok_per_sec": 587.5,
+        "ms": 72843.8,
+        "top_errors": [
+          {
+            "pred": "strypéikienė",
+            "reference": "strypeikíenė",
+            "count": 21
+          },
+          {
+            "pred": "tiẽk",
+            "reference": "tíek",
+            "count": 16
+          },
+          {
+            "pred": "durų̃",
+            "reference": "dùrų",
+            "count": 11
+          },
+          {
+            "pred": "tõlo",
+            "reference": "tólo",
+            "count": 11
+          },
+          {
+            "pred": "visà",
+            "reference": "vìsa",
+            "count": 11
+          },
+          {
+            "pred": "paklaũsė",
+            "reference": "pakláusė",
+            "count": 10
+          },
+          {
+            "pred": "ìš",
+            "reference": "iš",
+            "count": 9
+          },
+          {
+            "pred": "paskuĩ",
+            "reference": "pãskui",
+            "count": 8
+          },
+          {
+            "pred": "klierìkas",
+            "reference": "kliẽrikas",
+            "count": 7
+          },
+          {
+            "pred": "klipãtų",
+            "reference": "klìpatų",
+            "count": 7
+          },
+          {
+            "pred": "tarpù",
+            "reference": "tárpu",
+            "count": 7
+          },
+          {
+            "pred": "nebė́ra",
+            "reference": "nebėrà",
+            "count": 6
+          },
+          {
+            "pred": "rudẽnio",
+            "reference": "rùdenio",
+            "count": 6
+          },
+          {
+            "pred": "spindùlių",
+            "reference": "spindulių̃",
+            "count": 6
+          },
+          {
+            "pred": "kelių̃",
+            "reference": "kẽlių",
+            "count": 5
+          },
+          {
+            "pred": "mìnčių",
+            "reference": "minčių̃",
+            "count": 5
+          },
+          {
+            "pred": "pir̃šliai",
+            "reference": "piršliaĩ",
+            "count": 5
+          },
+          {
+            "pred": "pir̃šliais",
+            "reference": "piršliaĩs",
+            "count": 5
+          },
+          {
+            "pred": "ãrų",
+            "reference": "arų̃",
+            "count": 5
+          },
+          {
+            "pred": "šlamà",
+            "reference": "šlãma",
+            "count": 5
+          },
+          {
+            "pred": "šventósios",
+            "reference": "šventõsios",
+            "count": 5
+          },
+          {
+            "pred": "žmógų",
+            "reference": "žmõgų",
+            "count": 5
+          },
+          {
+            "pred": "arè",
+            "reference": "ãre",
+            "count": 4
+          },
+          {
+            "pred": "giñti",
+            "reference": "gìnti",
+            "count": 4
+          },
+          {
+            "pred": "gyvùlių",
+            "reference": "gyvulių̃",
+            "count": 4
+          }
+        ],
+        "by_part": {
+          "poetry": {
+            "exact": 8848,
+            "total": 9180,
+            "pct": 96.38,
+            "ci95": [
+              95.98,
+              96.75
+            ]
+          },
+          "prose": {
+            "exact": 32707,
+            "total": 33613,
+            "pct": 97.3,
+            "ci95": [
+              97.13,
+              97.47
+            ]
+          }
+        }
+      },
+      {
+        "system": "kirtis-full (standalone)",
+        "token_exact": 41534,
+        "token_total": 42793,
+        "token_pct": 97.06,
+        "token_ci95": [
+          96.89,
+          97.21
+        ],
+        "token_errors": 1259,
+        "pos_pct": 97.35,
+        "sent_exact": 2662,
+        "sent_total": 3619,
+        "sent_pct": 73.56,
+        "sent_ci95": [
+          72.09,
+          74.97
+        ],
+        "homograph_exact": 2750,
+        "homograph_total": 2992,
+        "homograph_pct": 91.91,
+        "oov_exact": 3485,
+        "oov_total": 4056,
+        "oov_pct": 85.92,
+        "ece": 0.0189,
+        "error_kinds": {
+          "missing_mark": 19,
+          "spurious_mark": 25,
+          "wrong_syllable": 841,
+          "wrong_tone": 374,
+          "other": 0
+        },
+        "by_class": {
+          "regular": {
+            "exact": 41504,
+            "total": 42733,
+            "pct": 97.12,
+            "ci95": [
+              96.96,
+              97.28
+            ]
+          },
+          "all_caps": {
+            "exact": 0,
+            "total": 5,
+            "pct": 0.0,
+            "ci95": [
+              0.0,
+              43.45
+            ]
+          },
+          "unmarked": {
+            "exact": 30,
+            "total": 55,
+            "pct": 54.55,
+            "ci95": [
+              41.52,
+              66.97
+            ]
+          }
+        },
+        "tok_per_sec": 617.0,
+        "ms": 69352.4,
+        "top_errors": [
+          {
+            "pred": "tiẽk",
+            "reference": "tíek",
+            "count": 16
+          },
+          {
+            "pred": "baltãragio",
+            "reference": "baltarãgio",
+            "count": 12
+          },
+          {
+            "pred": "strypéikienė",
+            "reference": "strypeikíenė",
+            "count": 12
+          },
+          {
+            "pred": "durų̃",
+            "reference": "dùrų",
+            "count": 11
+          },
+          {
+            "pred": "tõlo",
+            "reference": "tólo",
+            "count": 11
+          },
+          {
+            "pred": "visà",
+            "reference": "vìsa",
+            "count": 11
+          },
+          {
+            "pred": "paklaũsė",
+            "reference": "pakláusė",
+            "count": 10
+          },
+          {
+            "pred": "ìš",
+            "reference": "iš",
+            "count": 9
+          },
+          {
+            "pred": "paskuĩ",
+            "reference": "pãskui",
+            "count": 8
+          },
+          {
+            "pred": "klipãtų",
+            "reference": "klìpatų",
+            "count": 7
+          },
+          {
+            "pred": "tarpù",
+            "reference": "tárpu",
+            "count": 7
+          },
+          {
+            "pred": "nebė́ra",
+            "reference": "nebėrà",
+            "count": 6
+          },
+          {
+            "pred": "spindùlių",
+            "reference": "spindulių̃",
+            "count": 6
+          },
+          {
+            "pred": "juõzapienė",
+            "reference": "juozapíenė",
+            "count": 5
+          },
+          {
+            "pred": "kelių̃",
+            "reference": "kẽlių",
+            "count": 5
+          },
+          {
+            "pred": "klierìkas",
+            "reference": "kliẽrikas",
+            "count": 5
+          },
+          {
+            "pred": "mìnčių",
+            "reference": "minčių̃",
+            "count": 5
+          },
+          {
+            "pred": "pir̃šliai",
+            "reference": "piršliaĩ",
+            "count": 5
+          },
+          {
+            "pred": "pir̃šliais",
+            "reference": "piršliaĩs",
+            "count": 5
+          },
+          {
+            "pred": "ãrų",
+            "reference": "arų̃",
+            "count": 5
+          },
+          {
+            "pred": "žmógų",
+            "reference": "žmõgų",
+            "count": 5
+          },
+          {
+            "pred": "brisiùs",
+            "reference": "brìsius",
+            "count": 4
+          },
+          {
+            "pred": "girdì",
+            "reference": "gir̃di",
+            "count": 4
+          },
+          {
+            "pred": "giñti",
+            "reference": "gìnti",
+            "count": 4
+          },
+          {
+            "pred": "gyvùlių",
+            "reference": "gyvulių̃",
+            "count": 4
+          }
+        ],
+        "by_part": {
+          "poetry": {
+            "exact": 8842,
+            "total": 9180,
+            "pct": 96.32,
+            "ci95": [
+              95.91,
+              96.68
+            ]
+          },
+          "prose": {
+            "exact": 32692,
+            "total": 33613,
+            "pct": 97.26,
+            "ci95": [
+              97.08,
+              97.43
+            ]
+          }
+        }
+      },
+      {
+        "system": "kirtis Ensemble",
+        "token_exact": 41669,
+        "token_total": 42793,
+        "token_pct": 97.37,
+        "token_ci95": [
+          97.22,
+          97.52
+        ],
+        "token_errors": 1124,
+        "pos_pct": 97.66,
+        "sent_exact": 2759,
+        "sent_total": 3619,
+        "sent_pct": 76.24,
+        "sent_ci95": [
+          74.82,
+          77.59
+        ],
+        "homograph_exact": 2773,
+        "homograph_total": 2992,
+        "homograph_pct": 92.68,
+        "oov_exact": 3490,
+        "oov_total": 4056,
+        "oov_pct": 86.05,
+        "ece": 0.021,
+        "error_kinds": {
+          "missing_mark": 20,
+          "spurious_mark": 28,
+          "wrong_syllable": 738,
+          "wrong_tone": 338,
+          "other": 0
+        },
+        "by_class": {
+          "regular": {
+            "exact": 41637,
+            "total": 42733,
+            "pct": 97.44,
+            "ci95": [
+              97.28,
+              97.58
+            ]
+          },
+          "all_caps": {
+            "exact": 5,
+            "total": 5,
+            "pct": 100.0,
+            "ci95": [
+              56.55,
+              100.0
+            ]
+          },
+          "unmarked": {
+            "exact": 27,
+            "total": 55,
+            "pct": 49.09,
+            "ci95": [
+              36.38,
+              61.92
+            ]
+          }
+        },
+        "tok_per_sec": 3203.0,
+        "ms": 13360.1,
+        "top_errors": [
+          {
+            "pred": "baltãragio",
+            "reference": "baltarãgio",
+            "count": 16
+          },
+          {
+            "pred": "tiẽk",
+            "reference": "tíek",
+            "count": 15
+          },
+          {
+            "pred": "tõlo",
+            "reference": "tólo",
+            "count": 11
+          },
+          {
+            "pred": "visà",
+            "reference": "vìsa",
+            "count": 11
+          },
+          {
+            "pred": "paũdruvės",
+            "reference": "paudruvė̃s",
+            "count": 10
+          },
+          {
+            "pred": "ìš",
+            "reference": "iš",
+            "count": 9
+          },
+          {
+            "pred": "paskuĩ",
+            "reference": "pãskui",
+            "count": 8
+          },
+          {
+            "pred": "klipãtų",
+            "reference": "klìpatų",
+            "count": 7
+          },
+          {
+            "pred": "tarpù",
+            "reference": "tárpu",
+            "count": 7
+          },
+          {
+            "pred": "nebė́ra",
+            "reference": "nebėrà",
+            "count": 6
+          },
+          {
+            "pred": "rudẽnio",
+            "reference": "rùdenio",
+            "count": 6
+          },
+          {
+            "pred": "spindùlių",
+            "reference": "spindulių̃",
+            "count": 6
+          },
+          {
+            "pred": "šventósios",
+            "reference": "šventõsios",
+            "count": 6
+          },
+          {
+            "pred": "pir̃šliai",
+            "reference": "piršliaĩ",
+            "count": 5
+          },
+          {
+            "pred": "pir̃šliais",
+            "reference": "piršliaĩs",
+            "count": 5
+          },
+          {
+            "pred": "strypéikienė",
+            "reference": "strypeikíenė",
+            "count": 5
+          },
+          {
+            "pred": "ãrų",
+            "reference": "arų̃",
+            "count": 5
+          },
+          {
+            "pred": "ùdruvės",
+            "reference": "udruvė̃s",
+            "count": 5
+          },
+          {
+            "pred": "žmógų",
+            "reference": "žmõgų",
+            "count": 5
+          },
+          {
+            "pred": "brisiùs",
+            "reference": "brìsius",
+            "count": 4
+          },
+          {
+            "pred": "gintì",
+            "reference": "gìnti",
+            "count": 4
+          },
+          {
+            "pred": "girdì",
+            "reference": "gir̃di",
+            "count": 4
+          },
+          {
+            "pred": "pir̃šlių",
+            "reference": "piršlių̃",
+            "count": 4
+          },
+          {
+            "pred": "ãlenai",
+            "reference": "alẽnai",
+            "count": 4
+          },
+          {
+            "pred": "ãleną",
+            "reference": "alẽną",
+            "count": 4
+          }
+        ],
+        "by_part": {
+          "poetry": {
+            "exact": 8887,
+            "total": 9180,
+            "pct": 96.81,
+            "ci95": [
+              96.43,
+              97.15
+            ]
+          },
+          "prose": {
+            "exact": 32782,
+            "total": 33613,
+            "pct": 97.53,
+            "ci95": [
+              97.36,
+              97.69
+            ]
+          }
+        }
+      },
+      {
+        "system": "kirtis Ensemble (kirtis-v1)",
+        "token_exact": 41695,
+        "token_total": 42793,
+        "token_pct": 97.43,
+        "token_ci95": [
+          97.28,
+          97.58
+        ],
+        "token_errors": 1098,
+        "pos_pct": 97.68,
+        "sent_exact": 2776,
+        "sent_total": 3619,
+        "sent_pct": 76.71,
+        "sent_ci95": [
+          75.3,
+          78.05
+        ],
+        "homograph_exact": 2781,
+        "homograph_total": 2992,
+        "homograph_pct": 92.95,
+        "oov_exact": 3504,
+        "oov_total": 4056,
+        "oov_pct": 86.39,
+        "ece": 0.0163,
+        "error_kinds": {
+          "missing_mark": 12,
+          "spurious_mark": 30,
+          "wrong_syllable": 736,
+          "wrong_tone": 320,
+          "other": 0
+        },
+        "by_class": {
+          "regular": {
+            "exact": 41665,
+            "total": 42733,
+            "pct": 97.5,
+            "ci95": [
+              97.35,
+              97.64
+            ]
+          },
+          "all_caps": {
+            "exact": 5,
+            "total": 5,
+            "pct": 100.0,
+            "ci95": [
+              56.55,
+              100.0
+            ]
+          },
+          "unmarked": {
+            "exact": 25,
+            "total": 55,
+            "pct": 45.45,
+            "ci95": [
+              33.03,
+              58.48
+            ]
+          }
+        },
+        "tok_per_sec": 4132.6,
+        "ms": 10355.0,
+        "top_errors": [
+          {
+            "pred": "strypéikienė",
+            "reference": "strypeikíenė",
+            "count": 20
+          },
+          {
+            "pred": "tiẽk",
+            "reference": "tíek",
+            "count": 16
+          },
+          {
+            "pred": "baltãragio",
+            "reference": "baltarãgio",
+            "count": 11
+          },
+          {
+            "pred": "durų̃",
+            "reference": "dùrų",
+            "count": 11
+          },
+          {
+            "pred": "tõlo",
+            "reference": "tólo",
+            "count": 11
+          },
+          {
+            "pred": "visà",
+            "reference": "vìsa",
+            "count": 11
+          },
+          {
+            "pred": "ìš",
+            "reference": "iš",
+            "count": 9
+          },
+          {
+            "pred": "paskuĩ",
+            "reference": "pãskui",
+            "count": 8
+          },
+          {
+            "pred": "klipãtų",
+            "reference": "klìpatų",
+            "count": 7
+          },
+          {
+            "pred": "spindùlių",
+            "reference": "spindulių̃",
+            "count": 7
+          },
+          {
+            "pred": "tarpù",
+            "reference": "tárpu",
+            "count": 7
+          },
+          {
+            "pred": "nebė́ra",
+            "reference": "nebėrà",
+            "count": 6
+          },
+          {
+            "pred": "rudẽnio",
+            "reference": "rùdenio",
+            "count": 6
+          },
+          {
+            "pred": "pir̃šliai",
+            "reference": "piršliaĩ",
+            "count": 5
+          },
+          {
+            "pred": "pir̃šliais",
+            "reference": "piršliaĩs",
+            "count": 5
+          },
+          {
+            "pred": "ãrų",
+            "reference": "arų̃",
+            "count": 5
+          },
+          {
+            "pred": "žmógų",
+            "reference": "žmõgų",
+            "count": 5
+          },
+          {
+            "pred": "girdì",
+            "reference": "gir̃di",
+            "count": 4
+          },
+          {
+            "pred": "giñti",
+            "reference": "gìnti",
+            "count": 4
+          },
+          {
+            "pred": "gyvùlių",
+            "reference": "gyvulių̃",
+            "count": 4
+          },
+          {
+            "pred": "pir̃šlių",
+            "reference": "piršlių̃",
+            "count": 4
+          },
+          {
+            "pred": "spindùliuose",
+            "reference": "spinduliuosè",
+            "count": 4
+          },
+          {
+            "pred": "į́sros",
+            "reference": "įsrõs",
+            "count": 4
+          },
+          {
+            "pred": "žmógui",
+            "reference": "žmõgui",
+            "count": 4
+          },
+          {
+            "pred": "arè",
+            "reference": "ãre",
+            "count": 3
+          }
+        ],
+        "by_part": {
+          "poetry": {
+            "exact": 8902,
+            "total": 9180,
+            "pct": 96.97,
+            "ci95": [
+              96.6,
+              97.3
+            ]
+          },
+          "prose": {
+            "exact": 32793,
+            "total": 33613,
+            "pct": 97.56,
+            "ci95": [
+              97.39,
+              97.72
+            ]
+          }
+        }
+      },
+      {
+        "system": "kirtis Ensemble (kirtis-v2)",
+        "token_exact": 41714,
+        "token_total": 42793,
+        "token_pct": 97.48,
+        "token_ci95": [
+          97.33,
+          97.62
+        ],
+        "token_errors": 1079,
+        "pos_pct": 97.73,
+        "sent_exact": 2787,
+        "sent_total": 3619,
+        "sent_pct": 77.01,
+        "sent_ci95": [
+          75.61,
+          78.35
+        ],
+        "homograph_exact": 2780,
+        "homograph_total": 2992,
+        "homograph_pct": 92.91,
+        "oov_exact": 3520,
+        "oov_total": 4056,
+        "oov_pct": 86.79,
+        "ece": 0.015,
+        "error_kinds": {
+          "missing_mark": 8,
+          "spurious_mark": 32,
+          "wrong_syllable": 710,
+          "wrong_tone": 329,
+          "other": 0
+        },
+        "by_class": {
+          "regular": {
+            "exact": 41686,
+            "total": 42733,
+            "pct": 97.55,
+            "ci95": [
+              97.4,
+              97.69
+            ]
+          },
+          "all_caps": {
+            "exact": 5,
+            "total": 5,
+            "pct": 100.0,
+            "ci95": [
+              56.55,
+              100.0
+            ]
+          },
+          "unmarked": {
+            "exact": 23,
+            "total": 55,
+            "pct": 41.82,
+            "ci95": [
+              29.74,
+              54.97
+            ]
+          }
+        },
+        "tok_per_sec": 4716.2,
+        "ms": 9073.6,
+        "top_errors": [
+          {
+            "pred": "strypéikienė",
+            "reference": "strypeikíenė",
+            "count": 21
+          },
+          {
+            "pred": "tiẽk",
+            "reference": "tíek",
+            "count": 16
+          },
+          {
+            "pred": "durų̃",
+            "reference": "dùrų",
+            "count": 11
+          },
+          {
+            "pred": "tõlo",
+            "reference": "tólo",
+            "count": 11
+          },
+          {
+            "pred": "visà",
+            "reference": "vìsa",
+            "count": 10
+          },
+          {
+            "pred": "ìš",
+            "reference": "iš",
+            "count": 9
+          },
+          {
+            "pred": "paskuĩ",
+            "reference": "pãskui",
+            "count": 8
+          },
+          {
+            "pred": "klipãtų",
+            "reference": "klìpatų",
+            "count": 7
+          },
+          {
+            "pred": "spindùlių",
+            "reference": "spindulių̃",
+            "count": 7
+          },
+          {
+            "pred": "tarpù",
+            "reference": "tárpu",
+            "count": 7
+          },
+          {
+            "pred": "nebė́ra",
+            "reference": "nebėrà",
+            "count": 6
+          },
+          {
+            "pred": "nevérk",
+            "reference": "never̃k",
+            "count": 5
+          },
+          {
+            "pred": "pir̃šliai",
+            "reference": "piršliaĩ",
+            "count": 5
+          },
+          {
+            "pred": "pir̃šliais",
+            "reference": "piršliaĩs",
+            "count": 5
+          },
+          {
+            "pred": "rudẽnio",
+            "reference": "rùdenio",
+            "count": 5
+          },
+          {
+            "pred": "ãrų",
+            "reference": "arų̃",
+            "count": 5
+          },
+          {
+            "pred": "žmógų",
+            "reference": "žmõgų",
+            "count": 5
+          },
+          {
+            "pred": "girdì",
+            "reference": "gir̃di",
+            "count": 4
+          },
+          {
+            "pred": "giñti",
+            "reference": "gìnti",
+            "count": 4
+          },
+          {
+            "pred": "gyvùlių",
+            "reference": "gyvulių̃",
+            "count": 4
+          },
+          {
+            "pred": "juozãpienė",
+            "reference": "juozapíenė",
+            "count": 4
+          },
+          {
+            "pred": "paũdruvės",
+            "reference": "paudruvė̃s",
+            "count": 4
+          },
+          {
+            "pred": "pir̃šlių",
+            "reference": "piršlių̃",
+            "count": 4
+          },
+          {
+            "pred": "spindùliuose",
+            "reference": "spinduliuosè",
+            "count": 4
+          },
+          {
+            "pred": "sà",
+            "reference": "sã",
+            "count": 4
+          }
+        ],
+        "by_part": {
+          "poetry": {
+            "exact": 8904,
+            "total": 9180,
+            "pct": 96.99,
+            "ci95": [
+              96.62,
+              97.32
+            ]
+          },
+          "prose": {
+            "exact": 32810,
+            "total": 33613,
+            "pct": 97.61,
+            "ci95": [
+              97.44,
+              97.77
+            ]
+          }
+        }
+      },
+      {
+        "system": "kirtis Ensemble (kirtis-full)",
+        "token_exact": 41716,
+        "token_total": 42793,
+        "token_pct": 97.48,
+        "token_ci95": [
+          97.33,
+          97.63
+        ],
+        "token_errors": 1077,
+        "pos_pct": 97.72,
+        "sent_exact": 2790,
+        "sent_total": 3619,
+        "sent_pct": 77.09,
+        "sent_ci95": [
+          75.7,
+          78.43
+        ],
+        "homograph_exact": 2777,
+        "homograph_total": 2992,
+        "homograph_pct": 92.81,
+        "oov_exact": 3511,
+        "oov_total": 4056,
+        "oov_pct": 86.56,
+        "ece": 0.0159,
+        "error_kinds": {
+          "missing_mark": 8,
+          "spurious_mark": 31,
+          "wrong_syllable": 720,
+          "wrong_tone": 318,
+          "other": 0
+        },
+        "by_class": {
+          "regular": {
+            "exact": 41687,
+            "total": 42733,
+            "pct": 97.55,
+            "ci95": [
+              97.4,
+              97.69
+            ]
+          },
+          "all_caps": {
+            "exact": 5,
+            "total": 5,
+            "pct": 100.0,
+            "ci95": [
+              56.55,
+              100.0
+            ]
+          },
+          "unmarked": {
+            "exact": 24,
+            "total": 55,
+            "pct": 43.64,
+            "ci95": [
+              31.37,
+              56.73
+            ]
+          }
+        },
+        "tok_per_sec": 4572.2,
+        "ms": 9359.4,
+        "top_errors": [
+          {
+            "pred": "tiẽk",
+            "reference": "tíek",
+            "count": 16
+          },
+          {
+            "pred": "durų̃",
+            "reference": "dùrų",
+            "count": 11
+          },
+          {
+            "pred": "tõlo",
+            "reference": "tólo",
+            "count": 11
+          },
+          {
+            "pred": "baltãragio",
+            "reference": "baltarãgio",
+            "count": 10
+          },
+          {
+            "pred": "strypéikienė",
+            "reference": "strypeikíenė",
+            "count": 10
+          },
+          {
+            "pred": "visà",
+            "reference": "vìsa",
+            "count": 10
+          },
+          {
+            "pred": "ìš",
+            "reference": "iš",
+            "count": 9
+          },
+          {
+            "pred": "paskuĩ",
+            "reference": "pãskui",
+            "count": 8
+          },
+          {
+            "pred": "klipãtų",
+            "reference": "klìpatų",
+            "count": 7
+          },
+          {
+            "pred": "spindùlių",
+            "reference": "spindulių̃",
+            "count": 7
+          },
+          {
+            "pred": "tarpù",
+            "reference": "tárpu",
+            "count": 7
+          },
+          {
+            "pred": "nebė́ra",
+            "reference": "nebėrà",
+            "count": 6
+          },
+          {
+            "pred": "juõzapienė",
+            "reference": "juozapíenė",
+            "count": 5
+          },
+          {
+            "pred": "pir̃šliai",
+            "reference": "piršliaĩ",
+            "count": 5
+          },
+          {
+            "pred": "pir̃šliais",
+            "reference": "piršliaĩs",
+            "count": 5
+          },
+          {
+            "pred": "rudẽnio",
+            "reference": "rùdenio",
+            "count": 5
+          },
+          {
+            "pred": "ãrų",
+            "reference": "arų̃",
+            "count": 5
+          },
+          {
+            "pred": "žmógų",
+            "reference": "žmõgų",
+            "count": 5
+          },
+          {
+            "pred": "brisiaũ",
+            "reference": "brìsiau",
+            "count": 4
+          },
+          {
+            "pred": "brisiùs",
+            "reference": "brìsius",
+            "count": 4
+          },
+          {
+            "pred": "girdì",
+            "reference": "gir̃di",
+            "count": 4
+          },
+          {
+            "pred": "giñti",
+            "reference": "gìnti",
+            "count": 4
+          },
+          {
+            "pred": "gyvùlių",
+            "reference": "gyvulių̃",
+            "count": 4
+          },
+          {
+            "pred": "paũdruvės",
+            "reference": "paudruvė̃s",
+            "count": 4
+          },
+          {
+            "pred": "pir̃šlių",
+            "reference": "piršlių̃",
+            "count": 4
+          }
+        ],
+        "by_part": {
+          "poetry": {
+            "exact": 8898,
+            "total": 9180,
+            "pct": 96.93,
+            "ci95": [
+              96.56,
+              97.26
+            ]
+          },
+          "prose": {
+            "exact": 32818,
+            "total": 33613,
+            "pct": 97.63,
+            "ci95": [
+              97.47,
+              97.79
+            ]
+          }
+        }
+      }
+    ],
+    "paired": [
+      {
+        "system": "kirtis Ensemble (kirtis-full)",
+        "versus": "Lexicon-Only",
+        "only_system_correct": 2855,
+        "only_versus_correct": 278,
+        "diff_pp": 6.022,
+        "diff_ci95_pp": [
+          5.752,
+          6.281
+        ],
+        "mcnemar_p": 0.0
+      },
+      {
+        "system": "kirtis Ensemble (kirtis-full)",
+        "versus": "LitLat-BERT ONNX",
+        "only_system_correct": 3227,
+        "only_versus_correct": 450,
+        "diff_pp": 6.489,
+        "diff_ci95_pp": [
+          6.189,
+          6.766
+        ],
+        "mcnemar_p": 0.0
+      },
+      {
+        "system": "kirtis Ensemble (kirtis-full)",
+        "versus": "Banano-kirtis-v2",
+        "only_system_correct": 411,
+        "only_versus_correct": 187,
+        "diff_pp": 0.523,
+        "diff_ci95_pp": [
+          0.409,
+          0.631
+        ],
+        "mcnemar_p": 2.726993512532347e-20
+      },
+      {
+        "system": "kirtis Ensemble (kirtis-full)",
+        "versus": "kirtis-v1 (standalone)",
+        "only_system_correct": 317,
+        "only_versus_correct": 122,
+        "diff_pp": 0.456,
+        "diff_ci95_pp": [
+          0.357,
+          0.558
+        ],
+        "mcnemar_p": 4.5240371638673465e-21
+      },
+      {
+        "system": "kirtis Ensemble (kirtis-full)",
+        "versus": "kirtis-v2 (standalone)",
+        "only_system_correct": 289,
+        "only_versus_correct": 128,
+        "diff_pp": 0.376,
+        "diff_ci95_pp": [
+          0.277,
+          0.477
+        ],
+        "mcnemar_p": 2.1011772029318375e-15
+      },
+      {
+        "system": "kirtis Ensemble (kirtis-full)",
+        "versus": "kirtis-full (standalone)",
+        "only_system_correct": 240,
+        "only_versus_correct": 58,
+        "diff_pp": 0.425,
+        "diff_ci95_pp": [
+          0.35,
+          0.507
+        ],
+        "mcnemar_p": 1.8416937352440354e-27
+      },
+      {
+        "system": "kirtis Ensemble (kirtis-full)",
+        "versus": "kirtis Ensemble",
+        "only_system_correct": 198,
+        "only_versus_correct": 151,
+        "diff_pp": 0.11,
+        "diff_ci95_pp": [
+          0.028,
+          0.197
+        ],
+        "mcnemar_p": 0.013689174177246216
+      },
+      {
+        "system": "kirtis Ensemble (kirtis-full)",
+        "versus": "kirtis Ensemble (kirtis-v1)",
+        "only_system_correct": 127,
+        "only_versus_correct": 106,
+        "diff_pp": 0.049,
+        "diff_ci95_pp": [
+          -0.019,
+          0.129
+        ],
+        "mcnemar_p": 0.19000041751488161
+      },
+      {
+        "system": "kirtis Ensemble (kirtis-full)",
+        "versus": "kirtis Ensemble (kirtis-v2)",
+        "only_system_correct": 122,
+        "only_versus_correct": 120,
+        "diff_pp": 0.005,
+        "diff_ci95_pp": [
+          -0.07,
+          0.081
+        ],
+        "mcnemar_p": 0.9487629958477585
+      },
+      {
+        "system": "kirtis Ensemble (kirtis-v2)",
+        "versus": "Lexicon-Only",
+        "only_system_correct": 2871,
+        "only_versus_correct": 296,
+        "diff_pp": 6.017,
+        "diff_ci95_pp": [
+          5.741,
+          6.272
+        ],
+        "mcnemar_p": 0.0
+      },
+      {
+        "system": "kirtis Ensemble (kirtis-v2)",
+        "versus": "LitLat-BERT ONNX",
+        "only_system_correct": 3218,
+        "only_versus_correct": 443,
+        "diff_pp": 6.485,
+        "diff_ci95_pp": [
+          6.181,
+          6.777
+        ],
+        "mcnemar_p": 0.0
+      },
+      {
+        "system": "kirtis Ensemble (kirtis-v2)",
+        "versus": "Banano-kirtis-v2",
+        "only_system_correct": 418,
+        "only_versus_correct": 196,
+        "diff_pp": 0.519,
+        "diff_ci95_pp": [
+          0.403,
+          0.634
+        ],
+        "mcnemar_p": 1.9039717187728846e-19
+      },
+      {
+        "system": "kirtis Ensemble (kirtis-v2)",
+        "versus": "kirtis-v1 (standalone)",
+        "only_system_correct": 317,
+        "only_versus_correct": 124,
+        "diff_pp": 0.451,
+        "diff_ci95_pp": [
+          0.357,
+          0.553
+        ],
+        "mcnemar_p": 1.4534776100666787e-20
+      },
+      {
+        "system": "kirtis Ensemble (kirtis-v2)",
+        "versus": "kirtis-v2 (standalone)",
+        "only_system_correct": 243,
+        "only_versus_correct": 84,
+        "diff_pp": 0.372,
+        "diff_ci95_pp": [
+          0.286,
+          0.457
+        ],
+        "mcnemar_p": 4.610455066631874e-19
+      },
+      {
+        "system": "kirtis Ensemble (kirtis-v2)",
+        "versus": "kirtis-full (standalone)",
+        "only_system_correct": 304,
+        "only_versus_correct": 124,
+        "diff_pp": 0.421,
+        "diff_ci95_pp": [
+          0.329,
+          0.517
+        ],
+        "mcnemar_p": 1.5588829271101058e-18
+      },
+      {
+        "system": "kirtis Ensemble (kirtis-v2)",
+        "versus": "kirtis Ensemble",
+        "only_system_correct": 206,
+        "only_versus_correct": 161,
+        "diff_pp": 0.105,
+        "diff_ci95_pp": [
+          0.021,
+          0.191
+        ],
+        "mcnemar_p": 0.021503725567469316
+      },
+      {
+        "system": "kirtis Ensemble (kirtis-v2)",
+        "versus": "kirtis Ensemble (kirtis-v1)",
+        "only_system_correct": 113,
+        "only_versus_correct": 94,
+        "diff_pp": 0.044,
+        "diff_ci95_pp": [
+          -0.026,
+          0.112
+        ],
+        "mcnemar_p": 0.21079990954519917
+      },
+      {
+        "system": "kirtis Ensemble (kirtis-v1)",
+        "versus": "Lexicon-Only",
+        "only_system_correct": 2871,
+        "only_versus_correct": 315,
+        "diff_pp": 5.973,
+        "diff_ci95_pp": [
+          5.701,
+          6.232
+        ],
+        "mcnemar_p": 0.0
+      },
+      {
+        "system": "kirtis Ensemble (kirtis-v1)",
+        "versus": "LitLat-BERT ONNX",
+        "only_system_correct": 3230,
+        "only_versus_correct": 474,
+        "diff_pp": 6.44,
+        "diff_ci95_pp": [
+          6.126,
+          6.718
+        ],
+        "mcnemar_p": 0.0
+      },
+      {
+        "system": "kirtis Ensemble (kirtis-v1)",
+        "versus": "Banano-kirtis-v2",
+        "only_system_correct": 371,
+        "only_versus_correct": 168,
+        "diff_pp": 0.474,
+        "diff_ci95_pp": [
+          0.357,
+          0.575
+        ],
+        "mcnemar_p": 1.2885406107870277e-18
+      },
+      {
+        "system": "kirtis Ensemble (kirtis-v1)",
+        "versus": "kirtis-v1 (standalone)",
+        "only_system_correct": 237,
+        "only_versus_correct": 63,
+        "diff_pp": 0.407,
+        "diff_ci95_pp": [
+          0.326,
+          0.489
+        ],
+        "mcnemar_p": 6.90008244158756e-25
+      },
+      {
+        "system": "kirtis Ensemble (kirtis-v1)",
+        "versus": "kirtis-v2 (standalone)",
+        "only_system_correct": 262,
+        "only_versus_correct": 122,
+        "diff_pp": 0.327,
+        "diff_ci95_pp": [
+          0.235,
+          0.425
+        ],
+        "mcnemar_p": 7.333238458538608e-13
+      },
+      {
+        "system": "kirtis Ensemble (kirtis-v1)",
+        "versus": "kirtis-full (standalone)",
+        "only_system_correct": 281,
+        "only_versus_correct": 120,
+        "diff_pp": 0.376,
+        "diff_ci95_pp": [
+          0.284,
+          0.471
+        ],
+        "mcnemar_p": 5.456122271308955e-16
+      },
+      {
+        "system": "kirtis Ensemble (kirtis-v1)",
+        "versus": "kirtis Ensemble",
+        "only_system_correct": 167,
+        "only_versus_correct": 141,
+        "diff_pp": 0.061,
+        "diff_ci95_pp": [
+          -0.021,
+          0.14
+        ],
+        "mcnemar_p": 0.1541851408038706
+      },
+      {
+        "system": "kirtis Ensemble",
+        "versus": "Lexicon-Only",
+        "only_system_correct": 2870,
+        "only_versus_correct": 340,
+        "diff_pp": 5.912,
+        "diff_ci95_pp": [
+          5.643,
+          6.18
+        ],
+        "mcnemar_p": 0.0
+      },
+      {
+        "system": "kirtis Ensemble",
+        "versus": "LitLat-BERT ONNX",
+        "only_system_correct": 3215,
+        "only_versus_correct": 485,
+        "diff_pp": 6.38,
+        "diff_ci95_pp": [
+          6.069,
+          6.671
+        ],
+        "mcnemar_p": 0.0
+      },
+      {
+        "system": "kirtis Ensemble",
+        "versus": "Banano-kirtis-v2",
+        "only_system_correct": 238,
+        "only_versus_correct": 61,
+        "diff_pp": 0.414,
+        "diff_ci95_pp": [
+          0.332,
+          0.494
+        ],
+        "mcnemar_p": 7.454774989311375e-26
+      },
+      {
+        "system": "kirtis Ensemble",
+        "versus": "kirtis-v1 (standalone)",
+        "only_system_correct": 297,
+        "only_versus_correct": 149,
+        "diff_pp": 0.346,
+        "diff_ci95_pp": [
+          0.241,
+          0.44
+        ],
+        "mcnemar_p": 2.1418109102983973e-12
+      },
+      {
+        "system": "kirtis Ensemble",
+        "versus": "kirtis-v2 (standalone)",
+        "only_system_correct": 288,
+        "only_versus_correct": 174,
+        "diff_pp": 0.266,
+        "diff_ci95_pp": [
+          0.164,
+          0.363
+        ],
+        "mcnemar_p": 1.2704412081812289e-07
+      },
+      {
+        "system": "kirtis Ensemble",
+        "versus": "kirtis-full (standalone)",
+        "only_system_correct": 301,
+        "only_versus_correct": 166,
+        "diff_pp": 0.315,
+        "diff_ci95_pp": [
+          0.215,
+          0.417
+        ],
+        "mcnemar_p": 4.2787635719628754e-10
+      },
+      {
+        "system": "kirtis-full (standalone)",
+        "versus": "Lexicon-Only",
+        "only_system_correct": 2845,
+        "only_versus_correct": 450,
+        "diff_pp": 5.597,
+        "diff_ci95_pp": [
+          5.313,
+          5.866
+        ],
+        "mcnemar_p": 0.0
+      },
+      {
+        "system": "kirtis-full (standalone)",
+        "versus": "LitLat-BERT ONNX",
+        "only_system_correct": 3171,
+        "only_versus_correct": 576,
+        "diff_pp": 6.064,
+        "diff_ci95_pp": [
+          5.752,
+          6.359
+        ],
+        "mcnemar_p": 0.0
+      },
+      {
+        "system": "kirtis-full (standalone)",
+        "versus": "Banano-kirtis-v2",
+        "only_system_correct": 255,
+        "only_versus_correct": 213,
+        "diff_pp": 0.098,
+        "diff_ci95_pp": [
+          -0.002,
+          0.191
+        ],
+        "mcnemar_p": 0.05794655099134218
+      },
+      {
+        "system": "kirtis-full (standalone)",
+        "versus": "kirtis-v1 (standalone)",
+        "only_system_correct": 144,
+        "only_versus_correct": 131,
+        "diff_pp": 0.03,
+        "diff_ci95_pp": [
+          -0.043,
+          0.108
+        ],
+        "mcnemar_p": 0.469359480161386
+      },
+      {
+        "system": "kirtis-full (standalone)",
+        "versus": "kirtis-v2 (standalone)",
+        "only_system_correct": 124,
+        "only_versus_correct": 145,
+        "diff_pp": -0.049,
+        "diff_ci95_pp": [
+          -0.125,
+          0.024
+        ],
+        "mcnemar_p": 0.2226149892593922
+      },
+      {
+        "system": "kirtis-v2 (standalone)",
+        "versus": "Lexicon-Only",
+        "only_system_correct": 2875,
+        "only_versus_correct": 459,
+        "diff_pp": 5.646,
+        "diff_ci95_pp": [
+          5.358,
+          5.917
+        ],
+        "mcnemar_p": 0.0
+      },
+      {
+        "system": "kirtis-v2 (standalone)",
+        "versus": "LitLat-BERT ONNX",
+        "only_system_correct": 3177,
+        "only_versus_correct": 561,
+        "diff_pp": 6.113,
+        "diff_ci95_pp": [
+          5.816,
+          6.407
+        ],
+        "mcnemar_p": 0.0
+      },
+      {
+        "system": "kirtis-v2 (standalone)",
+        "versus": "Banano-kirtis-v2",
+        "only_system_correct": 255,
+        "only_versus_correct": 192,
+        "diff_pp": 0.147,
+        "diff_ci95_pp": [
+          0.045,
+          0.239
+        ],
+        "mcnemar_p": 0.0033174352759705833
+      },
+      {
+        "system": "kirtis-v2 (standalone)",
+        "versus": "kirtis-v1 (standalone)",
+        "only_system_correct": 136,
+        "only_versus_correct": 102,
+        "diff_pp": 0.079,
+        "diff_ci95_pp": [
+          0.009,
+          0.147
+        ],
+        "mcnemar_p": 0.032212298512527826
+      },
+      {
+        "system": "kirtis-v1 (standalone)",
+        "versus": "Lexicon-Only",
+        "only_system_correct": 2863,
+        "only_versus_correct": 481,
+        "diff_pp": 5.566,
+        "diff_ci95_pp": [
+          5.291,
+          5.826
+        ],
+        "mcnemar_p": 0.0
+      },
+      {
+        "system": "kirtis-v1 (standalone)",
+        "versus": "LitLat-BERT ONNX",
+        "only_system_correct": 3171,
+        "only_versus_correct": 589,
+        "diff_pp": 6.034,
+        "diff_ci95_pp": [
+          5.727,
+          6.326
+        ],
+        "mcnemar_p": 0.0
+      },
+      {
+        "system": "kirtis-v1 (standalone)",
+        "versus": "Banano-kirtis-v2",
+        "only_system_correct": 222,
+        "only_versus_correct": 193,
+        "diff_pp": 0.068,
+        "diff_ci95_pp": [
+          -0.028,
+          0.164
+        ],
+        "mcnemar_p": 0.16922107378805212
+      },
+      {
+        "system": "Banano-kirtis-v2",
+        "versus": "Lexicon-Only",
+        "only_system_correct": 2884,
+        "only_versus_correct": 531,
+        "diff_pp": 5.499,
+        "diff_ci95_pp": [
+          5.227,
+          5.762
+        ],
+        "mcnemar_p": 0.0
+      },
+      {
+        "system": "Banano-kirtis-v2",
+        "versus": "LitLat-BERT ONNX",
+        "only_system_correct": 3127,
+        "only_versus_correct": 574,
+        "diff_pp": 5.966,
+        "diff_ci95_pp": [
+          5.646,
+          6.273
+        ],
+        "mcnemar_p": 0.0
+      },
+      {
+        "system": "LitLat-BERT ONNX",
+        "versus": "Lexicon-Only",
+        "only_system_correct": 2403,
+        "only_versus_correct": 2603,
+        "diff_pp": -0.467,
+        "diff_ci95_pp": [
+          -0.822,
+          -0.114
+        ],
+        "mcnemar_p": 0.004909360733590117
+      }
+    ],
+    "variant_aware": {
+      "notes": [
+        "The strict score is the main one. The variant-aware score also counts a prediction as right when DŽ or BŽ lists it as a stress variant of the form the book prints, in the same grammatical slot.",
+        "The variant list was written after the systems' errors on this text were known. The words were taken from the tokens that any benchmarked system gets wrong, pooled over all systems, and one list is applied to all of them. It can only raise a score, so the variant-aware figures are not a clean test result.",
+        "A form found only in LKŽ (historical or dialect usage) is counted as attested and gets no credit.",
+        "Words that were not looked up get no credit, so the variant-aware score misses accepted variants. `estimated_full_credit` scales the credit found in a random sample of the less frequent words to all of them; it rests on a few credited tokens, so its interval is wide and approximate."
+      ],
+      "dictionaries_accessed": "2026-12-26",
+      "pool_tokens": 6597,
+      "pool_spellings": 4737,
+      "looked_up_tokens": 2169,
+      "looked_up_spellings": 931,
+      "accepted_entries": 36,
+      "attested_entries": 8,
+      "systems": [
+        {
+          "system": "Lexicon-Only",
+          "strict_exact": 39139,
+          "token_exact": 39169,
+          "token_total": 42793,
+          "token_pct": 91.53,
+          "token_ci95": [
+            91.26,
+            91.79
+          ],
+          "credited": 30,
+          "attested_not_credited": 47,
+          "sent_exact": 1673,
+          "sent_total": 3619,
+          "sent_pct": 46.23,
+          "sent_ci95": [
+            44.61,
+            47.86
+          ],
+          "errors_looked_up": 939,
+          "estimated_full_credit": {
+            "credited_in_sample": 2,
+            "tokens": 84,
+            "ci95": [
+              28,
+              167
+            ]
+          }
+        },
+        {
+          "system": "LitLat-BERT ONNX",
+          "strict_exact": 38939,
+          "token_exact": 39042,
+          "token_total": 42793,
+          "token_pct": 91.23,
+          "token_ci95": [
+            90.96,
+            91.5
+          ],
+          "credited": 103,
+          "attested_not_credited": 47,
+          "sent_exact": 1600,
+          "sent_total": 3619,
+          "sent_pct": 44.21,
+          "sent_ci95": [
+            42.6,
+            45.83
+          ],
+          "errors_looked_up": 1397,
+          "estimated_full_credit": {
+            "credited_in_sample": 10,
+            "tokens": 371,
+            "ci95": [
+              204,
+              594
+            ]
+          }
+        },
+        {
+          "system": "Banano-kirtis-v2",
+          "strict_exact": 41492,
+          "token_exact": 41522,
+          "token_total": 42793,
+          "token_pct": 97.03,
+          "token_ci95": [
+            96.86,
+            97.19
+          ],
+          "credited": 30,
+          "attested_not_credited": 19,
+          "sent_exact": 2672,
+          "sent_total": 3619,
+          "sent_pct": 73.83,
+          "sent_ci95": [
+            72.38,
+            75.24
+          ],
+          "errors_looked_up": 513,
+          "estimated_full_credit": {
+            "credited_in_sample": 3,
+            "tokens": 111,
+            "ci95": [
+              27,
+              222
+            ]
+          }
+        },
+        {
+          "system": "kirtis-v1 (standalone)",
+          "strict_exact": 41521,
+          "token_exact": 41553,
+          "token_total": 42793,
+          "token_pct": 97.1,
+          "token_ci95": [
+            96.94,
+            97.26
+          ],
+          "credited": 32,
+          "attested_not_credited": 32,
+          "sent_exact": 2678,
+          "sent_total": 3619,
+          "sent_pct": 74.0,
+          "sent_ci95": [
+            72.54,
+            75.4
+          ],
+          "errors_looked_up": 489,
+          "estimated_full_credit": {
+            "credited_in_sample": 3,
+            "tokens": 113,
+            "ci95": [
+              29,
+              224
+            ]
+          }
+        },
+        {
+          "system": "kirtis-v2 (standalone)",
+          "strict_exact": 41555,
+          "token_exact": 41589,
+          "token_total": 42793,
+          "token_pct": 97.19,
+          "token_ci95": [
+            97.03,
+            97.34
+          ],
+          "credited": 34,
+          "attested_not_credited": 33,
+          "sent_exact": 2693,
+          "sent_total": 3619,
+          "sent_pct": 74.41,
+          "sent_ci95": [
+            72.97,
+            75.81
+          ],
+          "errors_looked_up": 487,
+          "estimated_full_credit": {
+            "credited_in_sample": 3,
+            "tokens": 115,
+            "ci95": [
+              31,
+              226
+            ]
+          }
+        },
+        {
+          "system": "kirtis-full (standalone)",
+          "strict_exact": 41534,
+          "token_exact": 41566,
+          "token_total": 42793,
+          "token_pct": 97.13,
+          "token_ci95": [
+            96.97,
+            97.29
+          ],
+          "credited": 32,
+          "attested_not_credited": 33,
+          "sent_exact": 2683,
+          "sent_total": 3619,
+          "sent_pct": 74.14,
+          "sent_ci95": [
+            72.68,
+            75.54
+          ],
+          "errors_looked_up": 488,
+          "estimated_full_credit": {
+            "credited_in_sample": 3,
+            "tokens": 113,
+            "ci95": [
+              29,
+              224
+            ]
+          }
+        },
+        {
+          "system": "kirtis Ensemble",
+          "strict_exact": 41669,
+          "token_exact": 41701,
+          "token_total": 42793,
+          "token_pct": 97.45,
+          "token_ci95": [
+            97.29,
+            97.59
+          ],
+          "credited": 32,
+          "attested_not_credited": 25,
+          "sent_exact": 2779,
+          "sent_total": 3619,
+          "sent_pct": 76.79,
+          "sent_ci95": [
+            75.39,
+            78.14
+          ],
+          "errors_looked_up": 410,
+          "estimated_full_credit": {
+            "credited_in_sample": 3,
+            "tokens": 113,
+            "ci95": [
+              29,
+              224
+            ]
+          }
+        },
+        {
+          "system": "kirtis Ensemble (kirtis-v1)",
+          "strict_exact": 41695,
+          "token_exact": 41729,
+          "token_total": 42793,
+          "token_pct": 97.51,
+          "token_ci95": [
+            97.36,
+            97.66
+          ],
+          "credited": 34,
+          "attested_not_credited": 30,
+          "sent_exact": 2797,
+          "sent_total": 3619,
+          "sent_pct": 77.29,
+          "sent_ci95": [
+            75.89,
+            78.62
+          ],
+          "errors_looked_up": 413,
+          "estimated_full_credit": {
+            "credited_in_sample": 3,
+            "tokens": 115,
+            "ci95": [
+              31,
+              226
+            ]
+          }
+        },
+        {
+          "system": "kirtis Ensemble (kirtis-v2)",
+          "strict_exact": 41714,
+          "token_exact": 41752,
+          "token_total": 42793,
+          "token_pct": 97.57,
+          "token_ci95": [
+            97.42,
+            97.71
+          ],
+          "credited": 38,
+          "attested_not_credited": 31,
+          "sent_exact": 2810,
+          "sent_total": 3619,
+          "sent_pct": 77.65,
+          "sent_ci95": [
+            76.26,
+            78.97
+          ],
+          "errors_looked_up": 419,
+          "estimated_full_credit": {
+            "credited_in_sample": 3,
+            "tokens": 119,
+            "ci95": [
+              35,
+              230
+            ]
+          }
+        },
+        {
+          "system": "kirtis Ensemble (kirtis-full)",
+          "strict_exact": 41716,
+          "token_exact": 41750,
+          "token_total": 42793,
+          "token_pct": 97.56,
+          "token_ci95": [
+            97.41,
+            97.7
+          ],
+          "credited": 34,
+          "attested_not_credited": 31,
+          "sent_exact": 2813,
+          "sent_total": 3619,
+          "sent_pct": 77.73,
+          "sent_ci95": [
+            76.34,
+            79.05
+          ],
+          "errors_looked_up": 413,
+          "estimated_full_credit": {
+            "credited_in_sample": 3,
+            "tokens": 115,
+            "ci95": [
+              31,
+              226
+            ]
+          }
+        }
+      ],
+      "paired": [
+        {
+          "system": "kirtis Ensemble (kirtis-full)",
+          "versus": "Lexicon-Only",
+          "only_system_correct": 2854,
+          "only_versus_correct": 273,
+          "diff_pp": 6.031,
+          "diff_ci95_pp": [
+            5.756,
+            6.288
+          ],
+          "mcnemar_p": 0.0
+        },
+        {
+          "system": "kirtis Ensemble (kirtis-full)",
+          "versus": "LitLat-BERT ONNX",
+          "only_system_correct": 3148,
+          "only_versus_correct": 440,
+          "diff_pp": 6.328,
+          "diff_ci95_pp": [
+            6.032,
+            6.602
+          ],
+          "mcnemar_p": 0.0
+        },
+        {
+          "system": "kirtis Ensemble (kirtis-full)",
+          "versus": "Banano-kirtis-v2",
+          "only_system_correct": 413,
+          "only_versus_correct": 185,
+          "diff_pp": 0.533,
+          "diff_ci95_pp": [
+            0.417,
+            0.64
+          ],
+          "mcnemar_p": 5.5049247496504444e-21
+        },
+        {
+          "system": "kirtis Ensemble (kirtis-full)",
+          "versus": "kirtis-v1 (standalone)",
+          "only_system_correct": 318,
+          "only_versus_correct": 121,
+          "diff_pp": 0.46,
+          "diff_ci95_pp": [
+            0.36,
+            0.561
+          ],
+          "mcnemar_p": 1.7237328893454875e-21
+        },
+        {
+          "system": "kirtis Ensemble (kirtis-full)",
+          "versus": "kirtis-v2 (standalone)",
+          "only_system_correct": 289,
+          "only_versus_correct": 128,
+          "diff_pp": 0.376,
+          "diff_ci95_pp": [
+            0.278,
+            0.477
+          ],
+          "mcnemar_p": 2.1011772029318375e-15
+        },
+        {
+          "system": "kirtis Ensemble (kirtis-full)",
+          "versus": "kirtis-full (standalone)",
+          "only_system_correct": 241,
+          "only_versus_correct": 57,
+          "diff_pp": 0.43,
+          "diff_ci95_pp": [
+            0.356,
+            0.51
+          ],
+          "mcnemar_p": 4.402954055948135e-28
+        },
+        {
+          "system": "kirtis Ensemble (kirtis-full)",
+          "versus": "kirtis Ensemble",
+          "only_system_correct": 199,
+          "only_versus_correct": 150,
+          "diff_pp": 0.115,
+          "diff_ci95_pp": [
+            0.03,
+            0.202
+          ],
+          "mcnemar_p": 0.01008677566470796
+        },
+        {
+          "system": "kirtis Ensemble (kirtis-full)",
+          "versus": "kirtis Ensemble (kirtis-v1)",
+          "only_system_correct": 127,
+          "only_versus_correct": 106,
+          "diff_pp": 0.049,
+          "diff_ci95_pp": [
+            -0.019,
+            0.126
+          ],
+          "mcnemar_p": 0.19000041751488161
+        },
+        {
+          "system": "kirtis Ensemble (kirtis-full)",
+          "versus": "kirtis Ensemble (kirtis-v2)",
+          "only_system_correct": 118,
+          "only_versus_correct": 120,
+          "diff_pp": -0.005,
+          "diff_ci95_pp": [
+            -0.081,
+            0.071
+          ],
+          "mcnemar_p": 0.9483351238532183
+        },
+        {
+          "system": "kirtis Ensemble (kirtis-v2)",
+          "versus": "Lexicon-Only",
+          "only_system_correct": 2869,
+          "only_versus_correct": 286,
+          "diff_pp": 6.036,
+          "diff_ci95_pp": [
+            5.763,
+            6.291
+          ],
+          "mcnemar_p": 0.0
+        },
+        {
+          "system": "kirtis Ensemble (kirtis-v2)",
+          "versus": "LitLat-BERT ONNX",
+          "only_system_correct": 3143,
+          "only_versus_correct": 433,
+          "diff_pp": 6.333,
+          "diff_ci95_pp": [
+            6.032,
+            6.614
+          ],
+          "mcnemar_p": 0.0
+        },
+        {
+          "system": "kirtis Ensemble (kirtis-v2)",
+          "versus": "Banano-kirtis-v2",
+          "only_system_correct": 420,
+          "only_versus_correct": 190,
+          "diff_pp": 0.537,
+          "diff_ci95_pp": [
+            0.426,
+            0.655
+          ],
+          "mcnemar_p": 6.264631788887666e-21
+        },
+        {
+          "system": "kirtis Ensemble (kirtis-v2)",
+          "versus": "kirtis-v1 (standalone)",
+          "only_system_correct": 318,
+          "only_versus_correct": 119,
+          "diff_pp": 0.465,
+          "diff_ci95_pp": [
+            0.372,
+            0.565
+          ],
+          "mcnemar_p": 5.155426135302509e-22
+        },
+        {
+          "system": "kirtis Ensemble (kirtis-v2)",
+          "versus": "kirtis-v2 (standalone)",
+          "only_system_correct": 243,
+          "only_versus_correct": 80,
+          "diff_pp": 0.381,
+          "diff_ci95_pp": [
+            0.294,
+            0.469
+          ],
+          "mcnemar_p": 2.970248181925154e-20
+        },
+        {
+          "system": "kirtis Ensemble (kirtis-v2)",
+          "versus": "kirtis-full (standalone)",
+          "only_system_correct": 305,
+          "only_versus_correct": 119,
+          "diff_pp": 0.435,
+          "diff_ci95_pp": [
+            0.341,
+            0.531
+          ],
+          "mcnemar_p": 6.488154148255353e-20
+        },
+        {
+          "system": "kirtis Ensemble (kirtis-v2)",
+          "versus": "kirtis Ensemble",
+          "only_system_correct": 207,
+          "only_versus_correct": 156,
+          "diff_pp": 0.119,
+          "diff_ci95_pp": [
+            0.037,
+            0.205
+          ],
+          "mcnemar_p": 0.008591641787927795
+        },
+        {
+          "system": "kirtis Ensemble (kirtis-v2)",
+          "versus": "kirtis Ensemble (kirtis-v1)",
+          "only_system_correct": 113,
+          "only_versus_correct": 90,
+          "diff_pp": 0.054,
+          "diff_ci95_pp": [
+            -0.014,
+            0.119
+          ],
+          "mcnemar_p": 0.12235234244800186
+        },
+        {
+          "system": "kirtis Ensemble (kirtis-v1)",
+          "versus": "Lexicon-Only",
+          "only_system_correct": 2870,
+          "only_versus_correct": 310,
+          "diff_pp": 5.982,
+          "diff_ci95_pp": [
+            5.713,
+            6.24
+          ],
+          "mcnemar_p": 0.0
+        },
+        {
+          "system": "kirtis Ensemble (kirtis-v1)",
+          "versus": "LitLat-BERT ONNX",
+          "only_system_correct": 3151,
+          "only_versus_correct": 464,
+          "diff_pp": 6.279,
+          "diff_ci95_pp": [
+            5.971,
+            6.56
+          ],
+          "mcnemar_p": 0.0
+        },
+        {
+          "system": "kirtis Ensemble (kirtis-v1)",
+          "versus": "Banano-kirtis-v2",
+          "only_system_correct": 373,
+          "only_versus_correct": 166,
+          "diff_pp": 0.484,
+          "diff_ci95_pp": [
+            0.369,
+            0.582
+          ],
+          "mcnemar_p": 2.569798469307564e-19
+        },
+        {
+          "system": "kirtis Ensemble (kirtis-v1)",
+          "versus": "kirtis-v1 (standalone)",
+          "only_system_correct": 238,
+          "only_versus_correct": 62,
+          "diff_pp": 0.411,
+          "diff_ci95_pp": [
+            0.327,
+            0.494
+          ],
+          "mcnemar_p": 1.8136320757558814e-25
+        },
+        {
+          "system": "kirtis Ensemble (kirtis-v1)",
+          "versus": "kirtis-v2 (standalone)",
+          "only_system_correct": 263,
+          "only_versus_correct": 123,
+          "diff_pp": 0.327,
+          "diff_ci95_pp": [
+            0.235,
+            0.421
+          ],
+          "mcnemar_p": 8.45349742655585e-13
+        },
+        {
+          "system": "kirtis Ensemble (kirtis-v1)",
+          "versus": "kirtis-full (standalone)",
+          "only_system_correct": 282,
+          "only_versus_correct": 119,
+          "diff_pp": 0.381,
+          "diff_ci95_pp": [
+            0.287,
+            0.475
+          ],
+          "mcnemar_p": 2.3020759253934043e-16
+        },
+        {
+          "system": "kirtis Ensemble (kirtis-v1)",
+          "versus": "kirtis Ensemble",
+          "only_system_correct": 168,
+          "only_versus_correct": 140,
+          "diff_pp": 0.065,
+          "diff_ci95_pp": [
+            -0.016,
+            0.144
+          ],
+          "mcnemar_p": 0.12379531610217415
+        },
+        {
+          "system": "kirtis Ensemble",
+          "versus": "Lexicon-Only",
+          "only_system_correct": 2867,
+          "only_versus_correct": 335,
+          "diff_pp": 5.917,
+          "diff_ci95_pp": [
+            5.655,
+            6.184
+          ],
+          "mcnemar_p": 0.0
+        },
+        {
+          "system": "kirtis Ensemble",
+          "versus": "LitLat-BERT ONNX",
+          "only_system_correct": 3136,
+          "only_versus_correct": 477,
+          "diff_pp": 6.214,
+          "diff_ci95_pp": [
+            5.907,
+            6.496
+          ],
+          "mcnemar_p": 0.0
+        },
+        {
+          "system": "kirtis Ensemble",
+          "versus": "Banano-kirtis-v2",
+          "only_system_correct": 239,
+          "only_versus_correct": 60,
+          "diff_pp": 0.418,
+          "diff_ci95_pp": [
+            0.335,
+            0.499
+          ],
+          "mcnemar_p": 1.889599883165627e-26
+        },
+        {
+          "system": "kirtis Ensemble",
+          "versus": "kirtis-v1 (standalone)",
+          "only_system_correct": 298,
+          "only_versus_correct": 150,
+          "diff_pp": 0.346,
+          "diff_ci95_pp": [
+            0.24,
+            0.44
+          ],
+          "mcnemar_p": 2.4067024525330403e-12
+        },
+        {
+          "system": "kirtis Ensemble",
+          "versus": "kirtis-v2 (standalone)",
+          "only_system_correct": 288,
+          "only_versus_correct": 176,
+          "diff_pp": 0.262,
+          "diff_ci95_pp": [
+            0.159,
+            0.362
+          ],
+          "mcnemar_p": 2.2524226519253205e-07
+        },
+        {
+          "system": "kirtis Ensemble",
+          "versus": "kirtis-full (standalone)",
+          "only_system_correct": 302,
+          "only_versus_correct": 167,
+          "diff_pp": 0.315,
+          "diff_ci95_pp": [
+            0.217,
+            0.418
+          ],
+          "mcnemar_p": 4.670366786734557e-10
+        },
+        {
+          "system": "kirtis-full (standalone)",
+          "versus": "Lexicon-Only",
+          "only_system_correct": 2844,
+          "only_versus_correct": 447,
+          "diff_pp": 5.601,
+          "diff_ci95_pp": [
+            5.317,
+            5.874
+          ],
+          "mcnemar_p": 0.0
+        },
+        {
+          "system": "kirtis-full (standalone)",
+          "versus": "LitLat-BERT ONNX",
+          "only_system_correct": 3091,
+          "only_versus_correct": 567,
+          "diff_pp": 5.898,
+          "diff_ci95_pp": [
+            5.593,
+            6.185
+          ],
+          "mcnemar_p": 0.0
+        },
+        {
+          "system": "kirtis-full (standalone)",
+          "versus": "Banano-kirtis-v2",
+          "only_system_correct": 256,
+          "only_versus_correct": 212,
+          "diff_pp": 0.103,
+          "diff_ci95_pp": [
+            0.0,
+            0.199
+          ],
+          "mcnemar_p": 0.04673183409696341
+        },
+        {
+          "system": "kirtis-full (standalone)",
+          "versus": "kirtis-v1 (standalone)",
+          "only_system_correct": 144,
+          "only_versus_correct": 131,
+          "diff_pp": 0.03,
+          "diff_ci95_pp": [
+            -0.043,
+            0.109
+          ],
+          "mcnemar_p": 0.469359480161386
+        },
+        {
+          "system": "kirtis-full (standalone)",
+          "versus": "kirtis-v2 (standalone)",
+          "only_system_correct": 122,
+          "only_versus_correct": 145,
+          "diff_pp": -0.054,
+          "diff_ci95_pp": [
+            -0.129,
+            0.019
+          ],
+          "mcnemar_p": 0.1780708806887257
+        },
+        {
+          "system": "kirtis-v2 (standalone)",
+          "versus": "Lexicon-Only",
+          "only_system_correct": 2876,
+          "only_versus_correct": 456,
+          "diff_pp": 5.655,
+          "diff_ci95_pp": [
+            5.369,
+            5.919
+          ],
+          "mcnemar_p": 0.0
+        },
+        {
+          "system": "kirtis-v2 (standalone)",
+          "versus": "LitLat-BERT ONNX",
+          "only_system_correct": 3098,
+          "only_versus_correct": 551,
+          "diff_pp": 5.952,
+          "diff_ci95_pp": [
+            5.652,
+            6.243
+          ],
+          "mcnemar_p": 0.0
+        },
+        {
+          "system": "kirtis-v2 (standalone)",
+          "versus": "Banano-kirtis-v2",
+          "only_system_correct": 257,
+          "only_versus_correct": 190,
+          "diff_pp": 0.157,
+          "diff_ci95_pp": [
+            0.057,
+            0.249
+          ],
+          "mcnemar_p": 0.0017670680953066694
+        },
+        {
+          "system": "kirtis-v2 (standalone)",
+          "versus": "kirtis-v1 (standalone)",
+          "only_system_correct": 137,
+          "only_versus_correct": 101,
+          "diff_pp": 0.084,
+          "diff_ci95_pp": [
+            0.012,
+            0.152
+          ],
+          "mcnemar_p": 0.02308467136948995
+        },
+        {
+          "system": "kirtis-v1 (standalone)",
+          "versus": "Lexicon-Only",
+          "only_system_correct": 2861,
+          "only_versus_correct": 477,
+          "diff_pp": 5.571,
+          "diff_ci95_pp": [
+            5.29,
+            5.833
+          ],
+          "mcnemar_p": 0.0
+        },
+        {
+          "system": "kirtis-v1 (standalone)",
+          "versus": "LitLat-BERT ONNX",
+          "only_system_correct": 3091,
+          "only_versus_correct": 580,
+          "diff_pp": 5.868,
+          "diff_ci95_pp": [
+            5.568,
+            6.146
+          ],
+          "mcnemar_p": 0.0
+        },
+        {
+          "system": "kirtis-v1 (standalone)",
+          "versus": "Banano-kirtis-v2",
+          "only_system_correct": 223,
+          "only_versus_correct": 192,
+          "diff_pp": 0.072,
+          "diff_ci95_pp": [
+            -0.024,
+            0.168
+          ],
+          "mcnemar_p": 0.14075440804595626
+        },
+        {
+          "system": "Banano-kirtis-v2",
+          "versus": "Lexicon-Only",
+          "only_system_correct": 2880,
+          "only_versus_correct": 527,
+          "diff_pp": 5.499,
+          "diff_ci95_pp": [
+            5.227,
+            5.771
+          ],
+          "mcnemar_p": 0.0
+        },
+        {
+          "system": "Banano-kirtis-v2",
+          "versus": "LitLat-BERT ONNX",
+          "only_system_correct": 3046,
+          "only_versus_correct": 566,
+          "diff_pp": 5.795,
+          "diff_ci95_pp": [
+            5.476,
+            6.09
+          ],
+          "mcnemar_p": 0.0
+        },
+        {
+          "system": "LitLat-BERT ONNX",
+          "versus": "Lexicon-Only",
+          "only_system_correct": 2402,
+          "only_versus_correct": 2529,
+          "diff_pp": -0.297,
+          "diff_ci95_pp": [
+            -0.648,
+            0.054
+          ],
+          "mcnemar_p": 0.07274929664979055
+        }
+      ]
+    }
+  }
+}
