@@ -158,3 +158,31 @@ def test_a_missing_bundled_overrides_file_warns(tmp_path: Path, monkeypatch: pyt
     with pytest.warns(RuntimeWarning, match="overrides.json"):
         eng = _engine(tmp_path)
     assert eng.accentuate("sūrio").tokens[0].source != "curated_override"
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Sunku prisiminti jo veidą.", "prisimiñti"),
+        ("Prisiminkite šį vardą.", "Prisimiñkite"),
+        ("Noriu jums priminti taisykles.", "primiñti"),
+        ("Močiutė man primindavo pietus.", "primiñdavo"),
+        ("Reikia atsiminti slaptažodį.", "atsimiñti"),
+        ("Lengva įsiminti šį numerį.", "įsimiñti"),
+        ("Nenusiminkite dėl nesėkmės.", "Nenusimiñkite"),
+        ("Atminkite, kad laikas brangus.", "Atmiñkite"),
+        ("Reikia ginti savo teises.", "gìnti"),
+        ("Gink Dieve, pavėluosime.", "Gìnk"),
+        ("Žmogus turi teisę gintis teisme.", "gìntis"),
+        ("Apsiginkite patys.", "Apsigìnkite"),
+    ],
+)
+def test_remember_and_defend_verbs(tmp_path: Path, text: str, expected: str) -> None:
+    tok = next(t for t in _engine(tmp_path).accentuate(text).tokens if t.key == word_key(expected))
+    assert (tok.kirtis, tok.source) == (expected, "curated_override")
+
+
+@pytest.mark.parametrize("word", ["prisimintų", "primintų", "gintų", "apgintų"])
+def test_conditional_that_is_also_a_participle_is_not_overridden(tmp_path: Path, word: str) -> None:
+    # prisimiñtų "would remember" / prisimintų̃ įvykių "of remembered events"
+    assert _engine(tmp_path).accentuate(word).tokens[0].source != "curated_override"
