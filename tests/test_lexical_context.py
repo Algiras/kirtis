@@ -75,6 +75,20 @@ CASES = [
     ("Kasmet nuo šios ligos miršta tūkstančiai.", "mìršta", False),
     ("Mieste pastatyta daug naujų statinių.", "statinių̃", False),
     ("Rūsyje stovėjo dešimt alaus statinių.", "statìnių", True),
+    # An object further away than the near window, anywhere in the sentence
+    ("Universitete jis klausė fizikos, chemijos, algebros paskaitų.", "klaũsė", True),
+    ("Kunigas klausė išpažinčių.", "klaũsė", True),
+    ("Berlyno universitete klausiau matematikos ir fizikos paskaitų.", "klaũsiau", True),
+    ("Vienuolyno koplyčioje klausėme pamaldų.", "klaũsėme", True),
+    ("Studentas klausė dėstytojo, kada bus kitos paskaitos.", "kláusė", False),
+    ("Prieš paskaitas jis klausė draugo patarimo.", "kláusė", False),
+    # "abiem keliais" is "by both routes" unless someone kneels
+    ("Traukinius galima leisti abiem keliais.", "keliaĩs", False),
+    ("Abiem keliais eina sunkvežimiai.", "keliaĩs", False),
+    ("Atsirėmė abiem keliais į grindis.", "kẽliais", True),
+    # "iki kelių mln." counts something
+    ("Plotas siekia iki kelių mln. hektarų.", "kelių̃", False),
+    ("Sumažėjo iki kelių tūkst. gyventojų.", "kelių̃", False),
 ]
 
 

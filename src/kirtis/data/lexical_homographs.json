@@ -84,6 +84,40 @@
                 "ar",
                 "kodėl"
               ]
+            },
+            {
+              "sentence": [
+                "paskaitų",
+                "paskaitas",
+                "lekcijų",
+                "lekcijas",
+                "kursą",
+                "seminarų",
+                "seminarus",
+                "išpažinčių",
+                "išpažintis",
+                "išpažinties",
+                "pamaldų",
+                "pamaldas"
+              ],
+              "unless": [
+                "apie",
+                "mokytoj*",
+                "patarim*",
+                "klausim*",
+                "ar",
+                "kodėl",
+                "kas",
+                "ką",
+                "kiek",
+                "kaip",
+                "kur",
+                "kada",
+                "koks",
+                "kokia",
+                "kokie",
+                "kokių"
+              ]
             }
           ]
         }
@@ -167,7 +201,10 @@
               "not_next": [
                 "iki",
                 "ar",
-                "arba"
+                "arba",
+                "tūkst",
+                "mln",
+                "mlrd"
               ],
               "unless": [
                 "plikled*",
@@ -326,6 +363,17 @@
             {
               "prev": [
                 "abiem"
+              ],
+              "sentence": [
+                "klūp*",
+                "klaup*",
+                "atsiklaup*",
+                "priklaup*",
+                "suklup*",
+                "parklup*",
+                "parpuol*",
+                "atsirėm*",
+                "skaud*"
               ]
             },
             {
@@ -423,6 +471,40 @@
                 "ar",
                 "kodėl"
               ]
+            },
+            {
+              "sentence": [
+                "paskaitų",
+                "paskaitas",
+                "lekcijų",
+                "lekcijas",
+                "kursą",
+                "seminarų",
+                "seminarus",
+                "išpažinčių",
+                "išpažintis",
+                "išpažinties",
+                "pamaldų",
+                "pamaldas"
+              ],
+              "unless": [
+                "apie",
+                "mokytoj*",
+                "patarim*",
+                "klausim*",
+                "ar",
+                "kodėl",
+                "kas",
+                "ką",
+                "kiek",
+                "kaip",
+                "kur",
+                "kada",
+                "koks",
+                "kokia",
+                "kokie",
+                "kokių"
+              ]
             }
           ]
         }
@@ -493,6 +575,40 @@
               "not_next": [
                 "ar",
                 "kodėl"
+              ]
+            },
+            {
+              "sentence": [
+                "paskaitų",
+                "paskaitas",
+                "lekcijų",
+                "lekcijas",
+                "kursą",
+                "seminarų",
+                "seminarus",
+                "išpažinčių",
+                "išpažintis",
+                "išpažinties",
+                "pamaldų",
+                "pamaldas"
+              ],
+              "unless": [
+                "apie",
+                "mokytoj*",
+                "patarim*",
+                "klausim*",
+                "ar",
+                "kodėl",
+                "kas",
+                "ką",
+                "kiek",
+                "kaip",
+                "kur",
+                "kada",
+                "koks",
+                "kokia",
+                "kokie",
+                "kokių"
               ]
             }
           ]
