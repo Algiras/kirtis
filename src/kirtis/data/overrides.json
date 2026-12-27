@@ -833,6 +833,40 @@
         "jausimės": "jaũsimės",
         "jausitės": "jaũsitės"
       }
+    },
+    {
+      "lemma": "pats",
+      "upos": "PRON",
+      "accent_class": "4",
+      "note": "oneself, the same; pačios left out because it is pačiõs (genitive singular) or pãčios (nominative plural), which grammar separates; pãčio (beside patiẽs) not listed",
+      "sources": [
+        "Wiktionary, pats (Lithuanian, Declension; every form): https://en.wiktionary.org/wiki/pats",
+        "LKŽ, pats 2 pàts, patì pron. (4): http://lkz.lt/?zodis=pats&id=22105500",
+        "VDU Kirčiuoklis (pãtį, pãčią, pãčiai): https://kalbu.vdu.lt/mokymosi-priemones/kirciuoklis/"
+      ],
+      "forms": {
+        "pats": "pàts",
+        "paties": "patiẽs",
+        "pačiam": "pačiám",
+        "patį": "pãtį",
+        "pačiu": "pačiù",
+        "pačiame": "pačiamè",
+        "patys": "pãtys",
+        "pačių": "pačių̃",
+        "patiems": "patíems",
+        "pačius": "pačiùs",
+        "pačiais": "pačiaĩs",
+        "pačiuose": "pačiuosè",
+        "pati": "patì",
+        "pačiai": "pãčiai",
+        "pačią": "pãčią",
+        "pačia": "pačià",
+        "pačioje": "pačiojè",
+        "pačioms": "pačióms",
+        "pačias": "pačiàs",
+        "pačiomis": "pačiomìs",
+        "pačiose": "pačiosè"
+      }
     }
   ]
 }
