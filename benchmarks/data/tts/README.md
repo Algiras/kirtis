@@ -69,7 +69,7 @@ The original prompt pool is released under [CC BY 4.0](https://creativecommons.o
 
 ## Use source pronunciations and screen stress contrasts
 
-Resolve exact sentence occurrences first, then consult corpus and G2P word variants. This mode reports uncertainty when attestations disagree or the toolkit knows the written word is a homograph and has no exact sentence match. A single word-level value is still a source candidate.
+Resolve exact sentence occurrences first, then consult corpus and G2P word variants. This mode reports uncertainty when attestations disagree or the written word is a homograph Kirtis knows (its grammar-based list or `lexical_homographs.json`) and has no exact sentence match. A single word-level value is still a source candidate.
 
 ```sh
 python examples/tts_manifest.py my-text.jsonl out/source-pronunciation.jsonl \
@@ -84,6 +84,8 @@ python examples/tts_contrast.py render out/pairs.jsonl out/reginute out/pair-aud
 ```
 
 The audio checker uses [ltstress](https://github.com/rzajanckauskas/lt-stress-detector) with a CTC aligner and a separate acoustic model. It compares both waveforms against the **same** expected source pronunciation. A supported pair has an acoustically matched reference and a detected mismatch in the intended dimension and at the intended occurrence. Alignment failures, unmapped targets, weak evidence, and contrasts the voice failed to realize are kept for review. The detector was trained on LIEPA and its pitch-accent judgments are less reliable on synthetic speech. Use a separate speaker and prompt set for calibration and human validation.
+
+In a pilot of 24 pairs rendered with the Reginutė voice, the checker supported 3 of 12 stress-position contrasts and 0 of 12 accent-type contrasts. Five of the 24 had too little evidence or could not be aligned. This describes the voice and checker together, not TTS accuracy, and it is too small to rely on. Native listening scores are pending.
 
 ```sh
 pip install 'torch==2.8.0' 'torchaudio==2.8.0' 'transformers==5.5.0' \

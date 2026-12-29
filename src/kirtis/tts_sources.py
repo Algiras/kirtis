@@ -6,6 +6,7 @@ from collections import defaultdict
 from collections.abc import Iterable
 from typing import Any
 
+from .engine import LEXICAL_HOMOGRAPHS_PATH, load_lexical_homographs
 from .morphology import HOMOGRAPH_PARADIGMS
 from .phonology import WORD_OR_NUM_RE, apply_stress, stress_of, strip_kirtis, word_key
 from .tts import pronunciation_record
@@ -21,6 +22,8 @@ class SourcePronunciations:
             strip_kirtis(text).casefold() for text in texts
         }
         self.vocab = {word_key(word) for text in self.contexts for word in WORD_OR_NUM_RE.findall(text)}
+        # A bare-word source cannot tell the readings of these apart
+        self.homographs = HOMOGRAPH_PARADIGMS.keys() | load_lexical_homographs(LEXICAL_HOMOGRAPHS_PATH).keys()
         self.by_context: dict[tuple[str, int], dict[Stress, set[str]]] = defaultdict(dict)
         self.by_word: dict[str, dict[Stress, set[str]]] = defaultdict(dict)
 
@@ -48,7 +51,7 @@ class SourcePronunciations:
             word = match.group()
             key = word_key(word)
             context_votes = self.by_context.get((context, index), {})
-            word_votes = self.by_word.get(key, {}) if key not in HOMOGRAPH_PARADIGMS else {}
+            word_votes = self.by_word.get(key, {}) if key not in self.homographs else {}
             votes = context_votes or word_votes
             if len(votes) == 1:
                 stress, observed = next(iter(votes.items()))

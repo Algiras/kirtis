@@ -220,7 +220,7 @@ def build_datasets(
     max_length: int = 160,
     caps_prob: float = 0.03,
     seed: int = 42,
-    label_policy: str = "provenance",
+    label_policy: str = "legacy",
 ) -> tuple[list[EncodedExample], list[EncodedExample], dict[str, int]]:
     """Build row-based dev and exclude its documents from the fine-tuning split."""
     blocked = load_blocked_sentences()
@@ -502,7 +502,13 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Fine-tune Algimantas/kirtis-v1 on meldynamics/lt-stressed-corpus rows 0..97,999.")
     ap.add_argument("--base-model", type=str, default="kristijonas/banano-kirtis-v2")
     ap.add_argument("--base-revision", help="Hugging Face model commit SHA")
-    ap.add_argument("--label-policy", choices=("provenance", "legacy"), default="provenance")
+    ap.add_argument(
+        "--label-policy",
+        choices=("legacy", "provenance"),
+        default="legacy",
+        help="legacy: words without a mark are taught as unstressed. provenance: only marks from trusted sources are "
+        "used and every other word is ignored, so nothing teaches or checks unstressed words.",
+    )
     ap.add_argument("--parquet", type=Path, default=None)
     ap.add_argument("--out-dir", type=Path, default=DEFAULT_OUT)
     ap.add_argument("--max-train", type=int, default=36_000)

@@ -134,3 +134,40 @@ def test_pitch_contrast_changes_accent_and_keeps_stressed_nucleus() -> None:
     assert result["contrast"]["tokens"][0]["stress_nucleus"] == 0
     assert result["contrast"]["tokens"][0]["accent"] != rec["tokens"][0]["accent"]
     assert result["contrast"]["normalized_text"] == "Duona."
+
+
+def test_source_word_candidate_abstains_on_every_known_homograph() -> None:
+    from kirtis.engine import LEXICAL_HOMOGRAPHS_PATH, load_lexical_homographs
+    from kirtis.tts_sources import SourcePronunciations
+
+    readings = load_lexical_homographs(LEXICAL_HOMOGRAPHS_PATH)
+    assert "kelių" in readings
+    for word, options in readings.items():
+        sources = SourcePronunciations([f"Ten {word}."])
+        sources.add(pronunciation_record(word, options[0]["kirtis"], source="g2p"), contextual=False)
+        assert sources.resolve(f"Ten {word}.")["tokens"][1]["stress_status"] == "unknown", word
+
+    # An exact sentence match still decides
+    sources = SourcePronunciations(["Daug kelių."])
+    sources.add(pronunciation_record("Daug kelių.", "Daũg kelių̃.", source="liepa"), contextual=True)
+    assert sources.resolve("Daug kelių.")["accented_text"] == "Daũg kelių̃."
+
+
+def test_number_prompts_agree_with_their_noun() -> None:
+    import json
+    import re
+    from pathlib import Path
+
+    path = Path(__file__).parent.parent / "benchmarks/data/tts/lt_prompts.json"
+    checked = 0
+    for row in json.loads(path.read_text(encoding="utf-8")):
+        match = re.search(r"(\d+) (dėž\w+|įraš\w+)", row["text"])
+        if row["category"] != "number" or match is None:
+            continue
+        number, noun = int(match[1]), match[2]
+        teen = 10 <= number % 100 <= 20
+        form = 2 if teen or number % 10 == 0 else 0 if number % 10 == 1 else 1
+        forms = ("dėžę", "dėžes", "dėžių") if noun.startswith("dėž") else ("įrašas", "įrašai", "įrašų")
+        assert noun == forms[form], row["text"]
+        checked += 1
+    assert checked == 20
