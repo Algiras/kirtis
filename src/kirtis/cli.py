@@ -35,9 +35,10 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--file", type=Path)
         p.add_argument("--mode", choices=("auto", "ensemble", "lexicon"), default="auto")
         p.add_argument("--model", type=str, default=None, help="Backbone HF model ID or local path (e.g. Algimantas/kirtis-v1)")
-        p.add_argument("--fusion-profile", choices=("auto", "default", "kirtis", "banano"), default="auto")
+        p.add_argument("--fusion-profile", choices=("auto", "default", "lexicon", "kirtis", "banano"), default="auto")
         p.add_argument("--lexicon-db", type=Path)
         p.add_argument("--user-lexicon", type=Path)
+        p.add_argument("--no-overrides", action="store_true", help="Do not apply the bundled reviewed stress overrides")
         p.add_argument("--lang", choices=("lt", "en"), default="lt")
         p.add_argument("--json", action="store_true")
 
@@ -68,7 +69,7 @@ def main(argv: list[str] | None = None) -> int:
     p_ver.add_argument("--align", choices=("auto", "words_json", "ctc", "energy"), default="auto")
     p_ver.add_argument("--mode", choices=("auto", "ensemble", "lexicon"), default="auto")
     p_ver.add_argument("--model", type=str, default=None, help="Backbone HF model ID or local path (e.g. Algimantas/kirtis-v1)")
-    p_ver.add_argument("--fusion-profile", choices=("auto", "default", "kirtis", "banano"), default="auto")
+    p_ver.add_argument("--fusion-profile", choices=("auto", "default", "lexicon", "kirtis", "banano"), default="auto")
     p_ver.add_argument("--lexicon-db", type=Path)
     p_ver.add_argument("--judge", choices=("none", "gemini"), default="none")
     p_ver.add_argument("--judge-model", type=str, default="gemini-2.5-flash")
@@ -86,9 +87,10 @@ def main(argv: list[str] | None = None) -> int:
     p_srv = sub.add_parser("serve", help="Run persistent JSON-lines stdio IPC server")
     p_srv.add_argument("--mode", choices=("auto", "ensemble", "lexicon"), default="auto")
     p_srv.add_argument("--model", type=str, default=None, help="Backbone HF model ID or local path (e.g. Algimantas/kirtis-v1)")
-    p_srv.add_argument("--fusion-profile", choices=("auto", "default", "kirtis", "banano"), default="auto")
+    p_srv.add_argument("--fusion-profile", choices=("auto", "default", "lexicon", "kirtis", "banano"), default="auto")
     p_srv.add_argument("--lexicon-db", type=Path)
     p_srv.add_argument("--user-lexicon", type=Path)
+    p_srv.add_argument("--no-overrides", action="store_true", help="Do not apply the bundled reviewed stress overrides")
 
     args = ap.parse_args(argv)
 
@@ -149,6 +151,7 @@ def main(argv: list[str] | None = None) -> int:
             mode=args.mode,
             lexicon_db=args.lexicon_db,
             user_lexicon=args.user_lexicon,
+            overrides=not args.no_overrides,
             banano_model=args.model,
             fusion_profile=args.fusion_profile,
             lazy=False,
@@ -163,6 +166,7 @@ def main(argv: list[str] | None = None) -> int:
             mode=args.mode,
             lexicon_db=args.lexicon_db,
             user_lexicon=args.user_lexicon,
+            overrides=not args.no_overrides,
             banano_model=args.model,
             fusion_profile=args.fusion_profile,
         )

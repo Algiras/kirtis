@@ -7,6 +7,7 @@ import argparse
 import json
 import time
 import urllib.request
+from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -34,9 +35,11 @@ from kirtis.phonology import (
     valid_stress_cell,
     word_key,
 )
+from kirtis.variants import ACCEPTED, ATTESTED, VariantTable, estimate_full_credit, load_variants
 
 BENCH_DIR = Path(__file__).resolve().parent
 DATA_DIR = BENCH_DIR / "data"
+VARIANTS_FILE = DATA_DIR / "accent_variants.json"
 
 PredictorFn = Callable[[str, list[str]], list[dict[str, Any]]]
 
@@ -60,8 +63,8 @@ SUITE_3_REFERENCE_NOTES = [
     "(7th ed., 2012) and VLKK recommendations, so these figures are accuracy against one human "
     "annotator, with no second annotator to measure agreement against.",
     "Where a word has accepted stress variants the book prints the first one, or the second where "
-    "verse metre needs it. A prediction equal to an accepted variant the book did not print counts "
-    "as an error.",
+    "verse metre needs it. The main (strict) score counts a prediction equal to an accepted variant "
+    "the book did not print as an error; `variant_aware` is a second score that credits it.",
     "The text is literary: poetry and prose by 50 authors from the 16th to the 21st century, with "
     "archaic, dialectal and clipped verse forms. It does not represent news, speech or technical text.",
     "The reference reaches the scorer through PDF text extraction. Tokens with no stress mark in it "
@@ -69,6 +72,17 @@ SUITE_3_REFERENCE_NOTES = [
     "'should stay unmarked' and reported as their own class.",
     "No fusion constant, rule or model was tuned on this set. It stops being a clean test set the "
     "moment anything is.",
+]
+VARIANT_NOTES = [
+    "The strict score is the main one. The variant-aware score also counts a prediction as right when DŽ or BŽ lists "
+    "it as a stress variant of the form the book prints, in the same grammatical slot.",
+    "The variant list was written after the systems' errors on this text were known. The words were taken from the "
+    "tokens that any benchmarked system gets wrong, pooled over all systems, and one list is applied to all of them. "
+    "It can only raise a score, so the variant-aware figures are not a clean test result.",
+    "A form found only in LKŽ (historical or dialect usage) is counted as attested and gets no credit.",
+    "Words that were not looked up get no credit, so the variant-aware score misses accepted variants. "
+    "`estimated_full_credit` scales the credit found in a random sample of the less frequent words to all of them; "
+    "it rests on a few credited tokens, so its interval is wide and approximate.",
 ]
 TIMING_NOTE = "Ensemble rows reuse the standalone rows' memoised model outputs, so their tok_per_sec excludes model inference."
 
@@ -390,6 +404,7 @@ def _score_systems(
     top_errors: int = 0,
     extra_pairs: list[tuple[str, str]] | None = None,
     only_marked: bool = False,
+    variants: VariantTable | None = None,
 ) -> dict[str, Any]:
     """Score every system on `(text, words, reference_words, group)` rows against one reference.
 
@@ -399,13 +414,16 @@ def _score_systems(
     system against every other one, or of every pair when `all_pairs` is set. `extra_pairs` are
     further `(system, versus)` comparisons, returned separately as `paired_extra`. With `only_marked`,
     words the reference leaves without a stress mark are not scored at all (for references where a
-    missing mark means "no hint given", not "unstressed").
+    missing mark means "no hint given", not "unstressed"). With `variants`, a second set of counts,
+    intervals and paired tests that credits accepted stress variants is returned as `variant_aware`;
+    every other figure stays strict.
     """
     # Flat per-token bookkeeping shared by every system
     tok_sent: list[int] = []
     tok_doc: list[str] = []
     tok_stratum: list[str] = []
     tok_class: list[str] = []
+    tok_key: list[str] = []
     for si, (_orig_txt, orig_w, gold_w, doc) in enumerate(aligned_rows):
         for ow, gw in zip(orig_w, gold_w, strict=False):
             if only_marked and stress_of(gw) is None:
@@ -415,18 +433,22 @@ def _score_systems(
             tok_doc.append(doc)
             tok_stratum.append("oov" if me is None else ("homograph" if me.get("is_homograph") else "unambig_lex"))
             tok_class.append(_token_class(ow, gw))
+            tok_key.append(word_key(ow))
     n_tok = len(tok_sent)
     n_sent = len(aligned_rows)
     doc_names = sorted(set(tok_doc))
 
     results = []
     sys_hits: dict[str, list[bool]] = {}
+    lenient_hits: dict[str, list[bool]] = {}
+    lenient_rows: list[dict[str, Any]] = []
     for sys_name, fn in predictors:
         hits: list[bool] = []
         pos_ok = 0
         cal_pairs: list[tuple[float, bool]] = []
         kinds = dict.fromkeys(ERROR_KINDS, 0)
         misses: dict[tuple[str, str], int] = {}
+        matches: list[str | None] = []
         t0 = time.perf_counter()
         for orig_txt, orig_w, gold_w, _doc in aligned_rows:
             preds = fn(orig_txt, orig_w)
@@ -440,6 +462,8 @@ def _score_systems(
                 cal_pairs.append((max(0.0, min(1.0, conf)), is_exact))
                 if is_exact or position_matches(pw, {gw}, ow):
                     pos_ok += 1
+                if variants is not None:
+                    matches.append(None if is_exact else variants.match(ow, pw, gw))
                 if not is_exact:
                     kinds[classify_stress_error(pw, gw) or "other"] += 1
                     if top_errors:
@@ -491,6 +515,30 @@ def _score_systems(
             ranked = sorted(misses.items(), key=lambda kv: (-kv[1], kv[0]))[:top_errors]
             results[-1]["top_errors"] = [{"pred": p, "reference": g, "count": c} for (p, g), c in ranked]
 
+        if variants is not None:
+            lenient = [ok or m == ACCEPTED for ok, m in zip(hits, matches, strict=True)]
+            lenient_hits[sys_name] = lenient
+            k = sum(lenient)
+            k_sent = n_sent - len({tok_sent[i] for i, ok in enumerate(lenient) if not ok})
+            lenient_rows.append(
+                {
+                    "system": sys_name,
+                    "strict_exact": exact,
+                    "token_exact": k,
+                    "token_total": n_tok,
+                    "token_pct": _pct(k, n_tok),
+                    "token_ci95": _ci95(k, n_tok),
+                    "credited": k - exact,
+                    "attested_not_credited": matches.count(ATTESTED),
+                    "sent_exact": k_sent,
+                    "sent_total": n_sent,
+                    "sent_pct": _pct(k_sent, n_sent),
+                    "sent_ci95": _ci95(k_sent, n_sent),
+                    "missed_by_spelling": Counter(k for k, ok in zip(tok_key, hits, strict=True) if not ok),
+                    "credited_by_spelling": Counter(k for k, m in zip(tok_key, matches, strict=True) if m == ACCEPTED),
+                }
+            )
+
     # Paired comparisons: the last (primary) system against each other one, or every pair
     names = [name for name, _fn in predictors]
     pairs = (
@@ -499,8 +547,8 @@ def _score_systems(
         else [(names[-1], other) for other in names[:-1]]
     )
 
-    def _compare(primary: str, other: str) -> dict[str, Any]:
-        ph, oh = sys_hits[primary], sys_hits[other]
+    def _compare(primary: str, other: str, by_system: dict[str, list[bool]] = sys_hits) -> dict[str, Any]:
+        ph, oh = by_system[primary], by_system[other]
         only_p = sum(1 for a, b in zip(ph, oh, strict=False) if a and not b)
         only_o = sum(1 for a, b in zip(ph, oh, strict=False) if b and not a)
         diff, lo, hi = cluster_bootstrap_diff(ph, oh, tok_sent, n_boot=n_boot)
@@ -517,6 +565,16 @@ def _score_systems(
     paired = [_compare(primary, other) for primary, other in pairs]
     paired_extra = [_compare(a, b) for a, b in extra_pairs or () if a in sys_hits and b in sys_hits]
 
+    variant_aware = None
+    if variants is not None:
+        missed = [k for k, oks in zip(tok_key, zip(*sys_hits.values(), strict=True), strict=True) if not all(oks)]
+        variant_aware = {
+            "pool_tokens": len(missed),
+            "pool_spellings": dict(Counter(missed)),
+            "systems": lenient_rows,
+            "paired": [_compare(primary, other, lenient_hits) for primary, other in pairs],
+        }
+
     return {
         "sentences_used": n_sent,
         "tokens_used": n_tok,
@@ -528,6 +586,7 @@ def _score_systems(
         "paired": paired,
         "paired_extra": paired_extra,
         "hits": sys_hits,
+        "variant_aware": variant_aware,
     }
 
 
@@ -648,11 +707,13 @@ def run_suite_3(
     gold_n: int = 0,
     n_boot: int = 1000,
     check_corpus_overlap: bool = True,
+    variants_file: Path | None = VARIANTS_FILE,
 ) -> dict[str, Any]:
     """Accuracy against hand-placed stress (see `kirtis.goldset` for the source and its licence).
 
     Same machinery and report shape as Suite 2, with genre parts in place of documents and a
     paired comparison of every pair of systems. `gold_n > 0` keeps an evenly spaced subsample.
+    `variants_file` adds the second, variant-aware score next to the strict one (None leaves it out).
     No reference sentence text is written to the report, only counts and isolated word forms.
     """
     try:
@@ -678,9 +739,33 @@ def run_suite_3(
         step = len(aligned_rows) / gold_n
         aligned_rows = [aligned_rows[int(i * step)] for i in range(gold_n)]
 
-    scored = _score_systems(aligned_rows, predictors, engine, n_boot=n_boot, all_pairs=True, top_errors=25)
+    table, variants_doc = load_variants(variants_file) if variants_file else (None, None)
+    scored = _score_systems(aligned_rows, predictors, engine, n_boot=n_boot, all_pairs=True, top_errors=25, variants=table)
     for y in scored["systems"]:
         y["by_part"] = y.pop("by_doc")
+    variant_aware = scored["variant_aware"]
+    if variant_aware and variants_doc:
+        # Coverage: how much of the pool of tokens that some system gets wrong was looked up at all
+        pool = variant_aware.pop("pool_spellings")
+        looked_up = {word_key(w) for w in variants_doc["looked_up"]}
+        sample = variants_doc.get("selection", {}).get("random_sample")
+        for y in variant_aware["systems"]:
+            y["errors_looked_up"] = sum(n for w, n in y.pop("missed_by_spelling").items() if w in looked_up)
+            credited = y.pop("credited_by_spelling")
+            if sample:
+                y["estimated_full_credit"] = estimate_full_credit(credited, sample["lemmas"], sample["population"])
+        variant_aware = {
+            "notes": VARIANT_NOTES,
+            "dictionaries_accessed": variants_doc["accessed"],
+            "pool_tokens": variant_aware["pool_tokens"],
+            "pool_spellings": len(pool),
+            "looked_up_tokens": sum(n for w, n in pool.items() if w in looked_up),
+            "looked_up_spellings": sum(1 for w in pool if w in looked_up),
+            "accepted_entries": sum(1 for e in variants_doc["entries"] if e["status"] == ACCEPTED),
+            "attested_entries": sum(1 for e in variants_doc["entries"] if e["status"] == ATTESTED),
+            "systems": variant_aware["systems"],
+            "paired": variant_aware["paired"],
+        }
     return {
         "reference_notes": SUITE_3_REFERENCE_NOTES,
         "source": source,
@@ -699,6 +784,7 @@ def run_suite_3(
         "timing_note": TIMING_NOTE,
         "systems": scored["systems"],
         "paired": scored["paired"],
+        **({"variant_aware": variant_aware} if variant_aware else {}),
     }
 
 
@@ -927,7 +1013,7 @@ def main(argv: list[str] | None = None) -> int:
         help="Extra XLM-R backbone (HF id or local path) to benchmark standalone and in the ensemble; repeat to compare several",
     )
     ap.add_argument("--model-label", action="append", default=[], help="Display name for --model, in the same order")
-    ap.add_argument("--fusion-profile", default="auto", choices=("auto", "default", "kirtis", "banano"), help="Fusion profile of the ensembles")
+    ap.add_argument("--fusion-profile", default="auto", choices=("auto", "default", "lexicon", "kirtis", "banano"), help="Fusion profile of the ensembles")
     ap.add_argument("--lexicon-only", action="store_true", help="Benchmark zero-ML lexicon mode only")
     ap.add_argument("--lexicon-db", type=Path, help="Optional path to lt_morph_lexicon.sqlite")
     ap.add_argument("--json-out", type=Path)

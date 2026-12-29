@@ -43,7 +43,7 @@ Lithuanian is a free-stress, pitch-accent language (`\u0300` grave/short *kairin
 ```mermaid
 flowchart LR
     T["Input Lithuanian Text"] --> P["Phonology & Normalization<br/>(strip_kirtis, TOKEN_RE, valid_stress_cells)"]
-    P --> U{"Tier 0: User Lexicon?"}
+    P --> U{"Tier 0: User Lexicon,<br/>then reviewed overrides?"}
     U -- "match" --> OUT["Accented Tokens + Syllables + IPA"]
     U -- "pass" --> B["XLM-R backbone<br/>(Banano-kirtis-v2 or kirtis-v1:<br/>Syllable/Accent Probs)"]
     U -- "pass" --> L["LitLat-BERT ONNX<br/>(Char Stress Probs + 804-Tag Morph)"]
@@ -55,6 +55,24 @@ flowchart LR
     OUT --> VER["Audio Stress Verifier<br/>(Wav2Vec2 CTC Viterbi + Acoustic Prominence + HTML)"]
 ```
 
+**Reviewed overrides.** [`src/kirtis/data/overrides.json`](src/kirtis/data/overrides.json) fixes words that the automatic corpus, and models trained on it, stress wrongly (e.g. *sū́rio* "cheese", which the corpus marks *sū̃rio*). It is applied before fusion, unless the tagger reports a different part of speech, and reported as `source: "curated_override"`. A `--user-lexicon` entry still wins, and `KirtisEngine(overrides=False)` or the CLI flag `--no-overrides` turns it off. A lexicon or override file that is missing or not valid JSON raises a `RuntimeWarning`. The curated suites (1, 4, 5, 6) below were run with this layer. The main tables for Suites 2, 3 and 7 were produced before it existed; [a rerun](#rerun-with-the-override-layer-and-the-newer-homograph-rules) gives what it changed there.
+
+**Homographs that grammar cannot separate.** Some spellings have two readings with the same part of speech and the same grammatical tags (*klausė*: *kláusė* "asked" and *klaũsė* "listened"; *kelių*: *kẽlių* "of knees" and *kelių̃* "of roads"), so the tagger gives no way to choose. For the 20 spellings in [`src/kirtis/data/lexical_homographs.json`](src/kirtis/data/lexical_homographs.json) kirtis writes a default reading unless a neighbouring word marks the other one (*ant kelių*, *klausė muzikos*, *pusantro metro*). The default is the meaning found in most of the corpus sentences below row 100,000 that hold the word; the file gives the counts. Tokens decided by a neighbouring word have `source: "lexical_context"`. Tokens decided by the default alone have `source: "lexical_default"` and `ambiguous: true`, and `kirtis adversarial` lists them apart from the stress traps with both readings, without calling either one correct. `variants` holds every reading with its lemma. `overrides=False` or `--no-overrides` turns the choice off and keeps the flag.
+
+LKŽ sometimes lists a second headword with its own accent class, and its forms can coincide with the other word. "Knee" is *kẽlis* (2) and also *kelỹs* (4), so *kelių̃* is "of roads" and, by *kelỹs*, "of knees". For *kelių*, *kelyje*, *keliais*, *keliai* and *audinių* (*audìnė* (2), *audinė̃* (3a) "mink") the end-stressed variant carries this in `also`: the lemma, the headword, its accent class, the dictionary, and what the standard dictionaries give. LKŽ records historical and dialect usage, and the standard *Dabartinės lietuvių kalbos žodynas* (DŽ) gives only *kẽlis* (2) and *audìnė* (2), so the variant is reported and does not change which reading is written, and the benchmarks give no credit for it (the variant-aware score of Suite 3 counts it as attested only).
+
+On the sentences of Suites 2, 3 and 7 that hold one of these words, right (Suite 3) or in agreement (2 and 7) without and with this step:
+
+| Suite | Tokens | Default ensemble | Ensemble with `kirtis-v2` |
+| --- | --- | --- | --- |
+| 3, hand-placed stress | 33 | 19 → 29 (10 gained, 0 lost) | 12 → 29 (17 gained, 0 lost) |
+| 2, automatic reference | 24 | 21 → 12 (1 gained, 10 lost) | 24 → 12 (0 gained, 12 lost) |
+| 7, automatic reference | 14 | 14 → 12 (0 gained, 2 lost) | 13 → 12 (1 gained, 2 lost) |
+
+The automatic reference of Suite 2 nearly always writes the "listened" stress for *klausė*, *paklausė* and their other persons, also in *aš klausiau, kas oponuoja* "I asked who objects", so agreement drops there. Reading the lost sentences of Suites 2 and 7, the new stress is right in all but two: *aš ilgai klausiau, ką kalbėjo...* means "listened", and *daugelis to paklausė* most likely "obeyed". Both come from the default and are marked `ambiguous`. One person read them.
+
+The rules were written on corpus rows below 100,000 and fixed before these suites were run. Two later changes: some cues were narrowed with sentences written to break them (*abiejų kelių sankryžoje*, *klausė muzikos mokytojo*), and *pečių*, *pečiais* and *keliuose* were taken out of the list again. A Suite 7 sentence (*koklinį pečių*, a stove) showed the default overruling a correct prediction, and the training rows then showed that the models already get these three right without help. Other phrases can still trigger a wrong cue. No other word changes. The tables below for Suites 2, 3 and 7 were produced before this step existed; the curated suites were rerun with it.
+
 ---
 
 ## Lithuanian TTS resources
@@ -63,7 +81,7 @@ Export pronunciation data for a TTS engine, pair LIEPA recordings with stress an
 
 ## Benchmarks
 
-Everything below is generated by [`benchmarks/runner.py`](benchmarks/runner.py) and [`benchmarks/render_tables.py`](benchmarks/render_tables.py); the raw reports are [`benchmarks/results/2026-12-03-full-tail.json`](benchmarks/results/2026-12-03-full-tail.json) (Suites 1, 2, 4, 5, 6) and [`benchmarks/results/2026-12-03-gold.json`](benchmarks/results/2026-12-03-gold.json) (Suite 3); Suite 7 and the three-model comparison come from [`benchmarks/results/2026-12-04-suites-2-3-7.json`](benchmarks/results/2026-12-04-suites-2-3-7.json). The `kirtis-v1` rows were produced from the local fine-tuning checkpoint. Intervals are Wilson 95% intervals; paired differences use a sentence-cluster bootstrap and an exact McNemar test ([`src/kirtis/evalstats.py`](src/kirtis/evalstats.py)).
+Everything below is generated by [`benchmarks/runner.py`](benchmarks/runner.py) and [`benchmarks/render_tables.py`](benchmarks/render_tables.py); the raw reports are [`benchmarks/results/2026-12-03-full-tail.json`](benchmarks/results/2026-12-03-full-tail.json) (Suite 2), [`benchmarks/results/2026-12-03-gold.json`](benchmarks/results/2026-12-03-gold.json) (Suite 3) and [`benchmarks/results/2026-12-25-curated-context.json`](benchmarks/results/2026-12-25-curated-context.json) (Suites 1, 4, 5, 6); Suite 7 and the three-model comparison come from [`benchmarks/results/2026-12-04-suites-2-3-7.json`](benchmarks/results/2026-12-04-suites-2-3-7.json), and the rerun of Suites 2, 3 and 7 on the current engine from [`benchmarks/results/2026-12-25-suites-2-3-7.json`](benchmarks/results/2026-12-25-suites-2-3-7.json). The strict and variant-aware scores of Suite 3 come from [`benchmarks/results/2026-12-26-gold-variants.json`](benchmarks/results/2026-12-26-gold-variants.json). The `kirtis-v1` rows were produced from the local fine-tuning checkpoint. Intervals are Wilson 95% intervals; paired differences use a sentence-cluster bootstrap and an exact McNemar test ([`src/kirtis/evalstats.py`](src/kirtis/evalstats.py)).
 
 ### How to read these numbers
 
@@ -176,7 +194,7 @@ The reference is *Kirčiuotų tekstų chrestomatija. Lietuvių poezija ir proza*
 
 - **Licence.** The book is all rights reserved and has no open licence, so none of its text is in this repository. `--suites 3` downloads the PDF from the Internet Archive into `~/.cache/kirtis/gold` (SHA-256 checked) and extracts it there, or reads a copy passed with `--gold-file`. The report holds counts and isolated word forms only. See [DATA_LICENSES.md](DATA_LICENSES.md).
 - **Sample.** 3,637 sentences were extracted from pages 11–199; 18 repeats were dropped, leaving 3,619 sentences / 42,793 word tokens: 9,180 tokens of poetry and 33,613 of prose. One genre family (literary), one annotator.
-- **Not tuned on.** The models, rules and fusion constants were fixed before this set was first scored, and nothing was changed afterwards. One change was made to the reference side after a first lexicon-only run: the PDF writes `į` under a stress mark with an explicit dot (U+0307), which made about 700 correct answers look wrong, so the loader now strips that dot.
+- **Not tuned on.** The models, rules and fusion constants were fixed before this set was first scored, and nothing was changed afterwards. One change was made to the reference side after a first lexicon-only run: the PDF writes `į` under a stress mark with an explicit dot (U+0307), which made about 700 correct answers look wrong, so the loader now strips that dot. This holds for the tables in this section (2026-12-03). The override layer and five homograph rules were added later; see [the rerun](#rerun-with-the-override-layer-and-the-newer-homograph-rules) for what that means for this set.
 
 3,619 sentences / 42,793 word tokens carrying 42,738 hand-placed stress marks, from *Kirčiuotų tekstų chrestomatija. Lietuvių poezija ir proza* (ed. Vidas Kavaliauskas; Lietuvos edukologijos universitetas, Vilnius, 2014; ISBN 978-609-417-088-1): poetry 801 sentences / 9,180 tokens, prose 2,818 sentences / 33,613 tokens. 18 repeated sentences skipped. Token classes: 42,733 regular words, 5 ALL-CAPS words, 55 tokens the reference leaves unmarked (foreign words, initials, letter names, a few bare words in the print). Strata: 2,992 lexicon homographs, 4,056 tokens absent from the lexicon.
 
@@ -251,10 +269,61 @@ Notes on this table:
 - **Fusion helps by about a third of a point.** Each ensemble is ahead of its own backbone: +0.35 pp (+0.27 to +0.43) with Banano-kirtis-v2 and +0.32 pp (+0.24 to +0.39) with `kirtis-v1`.
 - **Where the errors are.** About one sentence in four contains an error. Lexicon homographs (92.7–92.9%) and words absent from the lexicon (86.0–86.3%) are well below the average, and for the ensembles poetry is 0.5–0.7 pp below prose. The most frequent ensemble errors are `tiẽk` for `tíek` (15–16), `tõlo` for `tólo` (11), `visà` for `vìsa` (11), `paskuĩ` for `pãskui` (8), and the names of characters and places in single works (`Baltaragis`, `Strypeikienė`, `Paudruvė`).
 - **The intervals are probably too narrow.** Wilson intervals treat tokens as independent and the bootstrap resamples sentences, but errors repeat within a work (the same name, the same author's vocabulary), and 50 authors is a small number of independent units.
-- **Variants count as errors.** Where a word has two accepted stress patterns the book prints one, so a prediction of the other is scored wrong. No variant dictionary was used to forgive those.
+- **Variants count as errors.** Where a word has two accepted stress patterns the book prints one, so a prediction of the other is scored wrong in the tables above. [A second score](#strict-and-variant-aware-scores) credits the variants a standard dictionary lists; this strict one stays the main score.
 - **The 55 unmarked tokens** are foreign words, initials, letter names, and a few words the print leaves bare (`iš` in `iš tólo`, 9 times). Systems that mark them are scored wrong; this is 0.13% of tokens.
 - **Comparison with published figures.** The LitLat model card reports its model at 89.9% token-exact, 92.1% right letter and 37.6% whole sentences on its own extraction of this book (2,969 sentences / 43.2k tokens); the same model scores 90.99%, 92.55% and 43.55% here, on a different sentence split and normalisation. The card reports the VDU kirčiuoklė + UDPipe pipeline at 95.8% on that extraction. That pipeline was not run here, and the extractions differ, so these tables do not rank `kirtis` against it.
 - **Extraction check.** A second PDF text extractor (`pdftotext`) yields the identical accented form for 43,101 of the 43,302 stressed tokens on those pages; the other 201 are glyphs it drops.
+
+#### Strict and variant-aware scores
+
+The strict score above is the main one. This second score also counts a prediction as right when *Dabartinės lietuvių kalbos žodynas* (DŽ) or *Bendrinės lietuvių kalbos žodynas* (BŽ) lists it as a stress variant of the form the book prints, in the same case or tense (*audrà* and *áudra*, *šità* and *šìta*). The words, headwords, accent classes and sources are in [`benchmarks/data/accent_variants.json`](benchmarks/data/accent_variants.json), and one list is applied to every system. This is a run on the engine as of 2026-12-26 ([report](benchmarks/results/2026-12-26-gold-variants.json)), before later overrides and homograph rules, so its strict counts differ slightly from the 2026-12-03 tables above; the ensembles and Lexicon-Only are 10 to 17 tokens above the 2026-12-25 rerun, most likely from the homograph defaults added since (not traced token by token).
+
+6,597 of the 42,793 tokens (4,737 spellings) are wrong under the strict score in at least one system. 931 of those spellings, holding 2,169 of the tokens (32.9%), were looked up; the rest get no credit. The last column estimates the credit if all had been looked up, from a random sample of the less frequent words. The list has 36 words with an accepted variant and 8 attested only in LKŽ.
+
+| System | Strict (main) | 95% CI | Variant-aware | 95% CI | Credited | LKŽ only, not credited | Errors looked up | Whole sentences, strict → variant-aware | Estimated credit with full lookup |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Lexicon-Only | `39,139/42,793` (91.46%) | 91.19–91.72 | `39,169/42,793` (91.53%) | 91.26–91.79 | 30 | 47 | `939/3,654` | 1,662 → 1,673 (45.92% → 46.23%) | 84 (28–167) |
+| LitLat-BERT ONNX | `38,939/42,793` (90.99%) | 90.72–91.26 | `39,042/42,793` (91.23%) | 90.96–91.50 | 103 | 47 | `1,397/3,854` | 1,576 → 1,600 (43.55% → 44.21%) | 371 (204–594) |
+| Banano-kirtis-v2 | `41,492/42,793` (96.96%) | 96.79–97.12 | `41,522/42,793` (97.03%) | 96.86–97.19 | 30 | 19 | `513/1,301` | 2,652 → 2,672 (73.28% → 73.83%) | 111 (27–222) |
+| kirtis-v1 (standalone) | `41,521/42,793` (97.03%) | 96.86–97.18 | `41,553/42,793` (97.10%) | 96.94–97.26 | 32 | 32 | `489/1,272` | 2,658 → 2,678 (73.45% → 74.00%) | 113 (29–224) |
+| kirtis-v2 (standalone) | `41,555/42,793` (97.11%) | 96.94–97.26 | `41,589/42,793` (97.19%) | 97.03–97.34 | 34 | 33 | `487/1,238` | 2,672 → 2,693 (73.83% → 74.41%) | 115 (31–226) |
+| kirtis-full (standalone) | `41,534/42,793` (97.06%) | 96.89–97.21 | `41,566/42,793` (97.13%) | 96.97–97.29 | 32 | 33 | `488/1,259` | 2,662 → 2,683 (73.56% → 74.14%) | 113 (29–224) |
+| kirtis Ensemble | `41,669/42,793` (97.37%) | 97.22–97.52 | `41,701/42,793` (97.45%) | 97.29–97.59 | 32 | 25 | `410/1,124` | 2,759 → 2,779 (76.24% → 76.79%) | 113 (29–224) |
+| kirtis Ensemble (kirtis-v1) | `41,695/42,793` (97.43%) | 97.28–97.58 | `41,729/42,793` (97.51%) | 97.36–97.66 | 34 | 30 | `413/1,098` | 2,776 → 2,797 (76.71% → 77.29%) | 115 (31–226) |
+| kirtis Ensemble (kirtis-v2) | `41,714/42,793` (97.48%) | 97.33–97.62 | `41,752/42,793` (97.57%) | 97.42–97.71 | 38 | 31 | `419/1,079` | 2,787 → 2,810 (77.01% → 77.65%) | 119 (35–230) |
+| kirtis Ensemble (kirtis-full) | `41,716/42,793` (97.48%) | 97.33–97.63 | `41,750/42,793` (97.56%) | 97.41–97.70 | 34 | 31 | `413/1,077` | 2,790 → 2,813 (77.09% → 77.73%) | 115 (31–226) |
+
+Paired comparisons under both scores for 19 of the 45 pairs; the rest are in the report (difference = first minus second; p-values are not adjusted for the number of comparisons):
+
+| System | Versus | Strict: difference (pp) | 95% CI (pp) | McNemar p | Variant-aware: difference (pp) | 95% CI (pp) | McNemar p |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| kirtis Ensemble (kirtis-full) | kirtis-full (standalone) | +0.42 | +0.35 to +0.51 | 2e-27 | +0.43 | +0.36 to +0.51 | 4e-28 |
+| kirtis Ensemble (kirtis-full) | kirtis Ensemble | +0.11 | +0.03 to +0.20 | 0.014 | +0.12 | +0.03 to +0.20 | 0.010 |
+| kirtis Ensemble (kirtis-full) | kirtis Ensemble (kirtis-v1) | +0.05 | -0.02 to +0.13 | 0.190 | +0.05 | -0.02 to +0.13 | 0.190 |
+| kirtis Ensemble (kirtis-full) | kirtis Ensemble (kirtis-v2) | +0.01 | -0.07 to +0.08 | 0.949 | -0.01 | -0.08 to +0.07 | 0.948 |
+| kirtis Ensemble (kirtis-v2) | kirtis-v2 (standalone) | +0.37 | +0.29 to +0.46 | 5e-19 | +0.38 | +0.29 to +0.47 | 3e-20 |
+| kirtis Ensemble (kirtis-v2) | kirtis Ensemble | +0.10 | +0.02 to +0.19 | 0.022 | +0.12 | +0.04 to +0.20 | 0.009 |
+| kirtis Ensemble (kirtis-v2) | kirtis Ensemble (kirtis-v1) | +0.04 | -0.03 to +0.11 | 0.211 | +0.05 | -0.01 to +0.12 | 0.122 |
+| kirtis Ensemble (kirtis-v1) | kirtis-v1 (standalone) | +0.41 | +0.33 to +0.49 | 7e-25 | +0.41 | +0.33 to +0.49 | 2e-25 |
+| kirtis Ensemble (kirtis-v1) | kirtis Ensemble | +0.06 | -0.02 to +0.14 | 0.154 | +0.07 | -0.02 to +0.14 | 0.124 |
+| kirtis Ensemble | Lexicon-Only | +5.91 | +5.64 to +6.18 | < 1e-300 | +5.92 | +5.66 to +6.18 | < 1e-300 |
+| kirtis Ensemble | LitLat-BERT ONNX | +6.38 | +6.07 to +6.67 | < 1e-300 | +6.21 | +5.91 to +6.50 | < 1e-300 |
+| kirtis Ensemble | Banano-kirtis-v2 | +0.41 | +0.33 to +0.49 | 7e-26 | +0.42 | +0.34 to +0.50 | 2e-26 |
+| kirtis-full (standalone) | Banano-kirtis-v2 | +0.10 | -0.00 to +0.19 | 0.058 | +0.10 | +0.00 to +0.20 | 0.047 |
+| kirtis-full (standalone) | kirtis-v1 (standalone) | +0.03 | -0.04 to +0.11 | 0.469 | +0.03 | -0.04 to +0.11 | 0.469 |
+| kirtis-full (standalone) | kirtis-v2 (standalone) | -0.05 | -0.12 to +0.02 | 0.223 | -0.05 | -0.13 to +0.02 | 0.178 |
+| kirtis-v2 (standalone) | Banano-kirtis-v2 | +0.15 | +0.04 to +0.24 | 0.003 | +0.16 | +0.06 to +0.25 | 0.002 |
+| kirtis-v2 (standalone) | kirtis-v1 (standalone) | +0.08 | +0.01 to +0.15 | 0.032 | +0.08 | +0.01 to +0.15 | 0.023 |
+| kirtis-v1 (standalone) | Banano-kirtis-v2 | +0.07 | -0.03 to +0.16 | 0.169 | +0.07 | -0.02 to +0.17 | 0.141 |
+| LitLat-BERT ONNX | Lexicon-Only | -0.47 | -0.82 to -0.11 | 0.005 | -0.30 | -0.65 to +0.05 | 0.073 |
+
+- **The list was written after the errors were known.** It can only raise a score, so this is not a clean test result. To avoid favouring a system, the words come from the tokens that any of the ten systems gets wrong, pooled over all of them.
+- **Not every pooled word was looked up.** The dictionaries are under copyright and were read one word at a time, not downloaded. All 324 lemmas with at least four pooled tokens were looked up, plus a random sample of 120 of the other 3,341. Words outside these two groups get no credit, so the variant-aware counts are too low. The last column of the first table estimates the full credit from the sample. It rests on 2 to 10 credited tokens per system, so treat it as an order of magnitude. It leaves out 937 pooled tokens (mostly names and diminutives) for which the word list used here has no lemma.
+- **The coverage differs by system.** The four-token rule covers frequent words, which make up a larger part of some systems' errors than of others (column "Errors looked up"). Small differences between systems under this score should not be read as real.
+- **LKŽ-only forms get no credit.** *Lietuvių kalbos žodynas* records historical and dialect usage. For the 40 most frequent pooled lemmas without an accepted variant it was checked too; eight have one there (*tolỹs* beside *tõlis*, *spindùlis* beside *spindulỹs*), counted in their own column.
+- **When in doubt, no credit.** If the book's form could also be another case or another word whose stress is fixed, the variant is not credited: *rim̃tas* for *rìmtas* stays an error, because *rìmtas* is also a feminine accusative plural. The inflected forms were derived from the headwords and accent classes and have not been checked by a second reader.
+- **The dictionaries have limits of their own.** BŽ is unfinished and lacks many words. DŽ was read in its 8th edition (2021), while the book follows the 7th (2012).
+- **What changes.** Nine of the ten systems gain 30 to 38 tokens (0.07 to 0.09 points) and LitLat-BERT ONNX gains 103 (0.24 points). Two of the 45 comparisons cross the 5% line. LitLat-BERT ONNX against Lexicon-Only goes from −0.47 pp (p = 0.005) to −0.30 pp (p = 0.073). `kirtis-full` against Banano-kirtis-v2, both standalone, stays at +0.10 pp and goes from p = 0.058 to p = 0.047, which is not evidence of a difference with 45 unadjusted comparisons. No other comparison does.
 
 ### Suite 7: agreement with LIEPA synthesizer stress
 
@@ -361,7 +430,7 @@ Notes on this table:
 - **Where it moved.** On Suite 3 tokens absent from the lexicon, standalone accuracy is 86.42% for `kirtis-v2` against 85.77% for `kirtis-v1`; on lexicon homographs it is 92.05% against 92.38%. Isolated words cannot teach a choice that depends on context.
 - **Word dev set.** Accuracy on words of lemmas held out of the word list rose from 90.18% (Banano-kirtis-v2) to 92.16% (`4,419/4,795`). These are not unseen words: 22.5% of the forms also occur in the training sentences (`training/word_dev_overlap.py`). On the 3,720 scored forms that do not, accuracy is 88.06% for Banano-kirtis-v2, 87.47% for `kirtis-v1` and 90.43% for `kirtis-v2`; on the 1,080 that do, 97.04%, 97.50% and 97.69%.
 - **Not all the data.** This run used 35,986 of the 95,294 unique sentences below row 98,000 and 143,684 of the 306,197 labelled word forms.
-- The curated suites give the same counts for both models ([report](benchmarks/results/2026-12-03-v1-v2-curated.json)).
+- The curated suites give the same counts for both models ([report](benchmarks/results/2026-12-25-curated.json)).
 
 ### `kirtis-full`: fine-tuning on all the data
 
@@ -389,26 +458,77 @@ Notes on this table:
 - **The run is incomplete.** Training stopped at step 5,600 of 7,550 when the disk filled during a save. The checkpoint measured here is the one saved at step 4,800, 64% of the planned schedule, with the learning rate still above its final value. One seed, one run.
 - **What this shows.** About 2.6 times the sentences and 2.1 times the word forms did not produce a measurable gain over `kirtis-v2` on these three suites. It does not show what a completed run would do.
 
+### Rerun with the override layer and the newer homograph rules
+
+The tables for Suites 2, 3 and 7 above date from 2026-12-03 and 2026-12-04. Since then the engine gained the [reviewed override layer](src/kirtis/data/overrides.json) (36 entries, 399 forms), five homograph rules (*vienos*, *valdžios*, *naudos*, *tikras*, *baltų*) and corrected tones in two older rules (*gálvos*, *váišių*). The three suites were rerun on 2026-12-25 on the same tokens with the same four backbones ([report](benchmarks/results/2026-12-25-suites-2-3-7.json)). The earlier tables are left as they were; this section gives the difference.
+
+| Suite | System | 2026-12-04 | 2026-12-25 | Change | 95% CI now | Whole sentences, before → now |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2 (agreement) | Lexicon-Only | `78,058/80,222` (97.30%) | `78,057/80,222` (97.30%) | −1 | 97.19–97.41 | 5,406 → 5,406 (0) |
+| 2 (agreement) | kirtis Ensemble | `79,882/80,222` (99.58%) | `79,895/80,222` (99.59%) | +13 | 99.55–99.63 | 6,814 → 6,825 (+11) |
+| 2 (agreement) | kirtis Ensemble (kirtis-v1) | `79,949/80,222` (99.66%) | `79,941/80,222` (99.65%) | −8 | 99.61–99.69 | 6,872 → 6,864 (−8) |
+| 2 (agreement) | kirtis Ensemble (kirtis-v2) | `79,947/80,222` (99.66%) | `79,938/80,222` (99.65%) | −9 | 99.60–99.68 | 6,869 → 6,860 (−9) |
+| 2 (agreement) | kirtis Ensemble (kirtis-full) | `79,934/80,222` (99.64%) | `79,925/80,222` (99.63%) | −9 | 99.59–99.67 | 6,859 → 6,850 (−9) |
+| 3 (accuracy) | Lexicon-Only | `39,111/42,793` (91.40%) | `39,122/42,793` (91.42%) | +11 | 91.15–91.68 | 1,649 → 1,652 (+3) |
+| 3 (accuracy) | kirtis Ensemble | `41,642/42,793` (97.31%) | `41,659/42,793` (97.35%) | +17 | 97.19–97.50 | 2,739 → 2,750 (+11) |
+| 3 (accuracy) | kirtis Ensemble (kirtis-v1) | `41,656/42,793` (97.34%) | `41,678/42,793` (97.39%) | +22 | 97.24–97.54 | 2,745 → 2,761 (+16) |
+| 3 (accuracy) | kirtis Ensemble (kirtis-v2) | `41,679/42,793` (97.40%) | `41,697/42,793` (97.44%) | +18 | 97.28–97.58 | 2,759 → 2,774 (+15) |
+| 3 (accuracy) | kirtis Ensemble (kirtis-full) | `41,680/42,793` (97.40%) | `41,699/42,793` (97.44%) | +19 | 97.29–97.59 | 2,759 → 2,774 (+15) |
+| 7 (agreement) | Lexicon-Only | `19,835/21,187` (93.62%) | `19,841/21,187` (93.65%) | +6 | 93.31–93.97 | 3,951 → 3,955 (+4) |
+| 7 (agreement) | kirtis Ensemble | `20,457/21,187` (96.55%) | `20,465/21,187` (96.59%) | +8 | 96.34–96.83 | 4,453 → 4,460 (+7) |
+| 7 (agreement) | kirtis Ensemble (kirtis-v1) | `20,492/21,187` (96.72%) | `20,499/21,187` (96.75%) | +7 | 96.51–96.98 | 4,485 → 4,491 (+6) |
+| 7 (agreement) | kirtis Ensemble (kirtis-v2) | `20,511/21,187` (96.81%) | `20,518/21,187` (96.84%) | +7 | 96.60–97.07 | 4,500 → 4,505 (+5) |
+| 7 (agreement) | kirtis Ensemble (kirtis-full) | `20,524/21,187` (96.87%) | `20,529/21,187` (96.89%) | +5 | 96.65–97.12 | 4,507 → 4,511 (+4) |
+
+The five single-model rows (LitLat-BERT, Banano-kirtis-v2 and the three fine-tuned models standalone) have the same token and sentence counts in both runs on all three suites, as they should: none of the changes touches them.
+
+To see which change moved which tokens, the default and `kirtis-v2` ensembles were replayed with the override layer turned off, and then also with the homograph rules as they were on 2026-12-04. That last configuration reproduces the 2026-12-04 counts exactly. "Gained" is a token that became right (or came to agree); "lost" is the reverse.
+
+| Suite | Ensemble | Homograph rules: gained / lost | Override layer: gained / lost | Net |
+| --- | --- | --- | --- | --- |
+| 2 (agreement) | kirtis Ensemble | 0 / 3 | 17 / 1 | +13 |
+| 2 (agreement) | kirtis Ensemble (kirtis-v2) | 0 / 8 | 0 / 1 | −9 |
+| 3 (accuracy) | kirtis Ensemble | 3 / 1 | 16 / 1 | +17 |
+| 3 (accuracy) | kirtis Ensemble (kirtis-v2) | 3 / 1 | 16 / 0 | +18 |
+| 7 (agreement) | kirtis Ensemble | 0 / 0 | 8 / 0 | +8 |
+| 7 (agreement) | kirtis Ensemble (kirtis-v2) | 0 / 1 | 8 / 0 | +7 |
+
+- **Every change is inside the intervals.** Each earlier figure lies within the new 95% interval of its row. The largest change is +22 tokens of 42,793 (0.05 pp) on Suite 3, where the intervals are about 0.3 pp wide. The totals do not show an accuracy gain; the list of tokens that moved is the result.
+- **The Suite 2 losses are disagreements with a reference that looks wrong.** Of the 8 tokens the `kirtis-v2` ensemble lost to the homograph rules, 7 are *tam tikras* before a feminine accusative plural noun (*ribas*, *lėšas*, *lengvatas*, *direktyvas*, *institucijas*, *galimybes*, *struktūras*): the rule writes `tikràs`, the automatic reference has the masculine nominative `tìkras`. The eighth is *iš vienos pusės*, where the rule writes the genitive `vienõs` and the reference has the nominative plural `víenos`. The one token lost to the override layer is `džiaũkis`, where the reference has `džiáukis`. These were judged by reading each phrase, not by a second annotator. The default ensemble loses 3 tokens to the rules (2 *tikras*, 1 *vienos*).
+- **The default ensemble's Suite 2 gain is one word.** All 17 tokens are `rùdenį` and `rùdeniui` (*ruduo*, 3b), which the default ensemble used to stress `rudẽnį`. The `kirtis-v2` ensemble already had them.
+- **Suite 3.** The override layer accounts for 16 tokens in each ensemble: forms of *klierikas*, *nepaisyti* and nouns in *-ulys* (*virpulys*, *šviesulys*; *graudulys* with `kirtis-v2`), plus `rùdenį` in the default ensemble and `minčių̃` (5 tokens) with `kirtis-v2`. The default ensemble loses `snáudulį`: the book prints the 3a variant and the override uses 3b. The rules account for `gálvos` and `váišių` (the two corrected tones) and one *vienos* token each way.
+- **Suite 7.** The 8 override tokens are forms of *sūris*, *ruduo*, *sovietai*, *nepaisyti*, *viešnagė*, *mintis* and *nuobodulys*. The one token lost to the rules (`kirtis-v2` ensemble) is *tam tikras pareigas*, the same case as in Suite 2. `Tróškulį` still disagrees: LIEPA has the 3b variant `Trõškulį`.
+- **These words were chosen because the engine got them wrong.** The gains show that the layer and the rules apply in running text and break little around them: on Suite 3 the default ensemble loses 2 tokens (one of them an accepted variant) and the `kirtis-v2` ensemble 1. They say nothing about words that are not in the file.
+- **Suite 3 is no longer untouched.** The override entries came from user reports, from a script that looks for inconsistent paradigms in the lexicon and from sampling noun endings; none was selected from this suite's errors. The homograph rules were contributed separately with their own example sentences. But both were added after the suite was first scored, and its most frequent errors are printed above. The 2026-12-03 table is the measurement made before any change.
+- **Only two ensembles were replayed.** The ensembles with `kirtis-v1` and `kirtis-full` were not taken apart step by step; their totals move by similar amounts to those of `kirtis-v2`.
+
 ### Suites 1, 4, 5, 6: curated regression suites
 
-Suite 1 is 204 tokens in 15 adversarial sentences with 13 minimal pairs; Suite 5 is 29 morphological contrast pairs plus 50 complex tokens; Suite 4 checks invariants (idempotency, spelling preservation, legality, quote-wrapping, stray `U+0307`); Suite 6 is a 61-token hard subset plus watchlist checks. The samples are small, so the intervals are wide.
+Suite 1 is 204 tokens in 15 adversarial sentences with 13 minimal pairs; Suite 5 is 64 morphological contrast pairs (35 of them `hg_*` stress homographs) plus 50 complex tokens; Suite 4 checks invariants (idempotency, spelling preservation, legality, quote-wrapping, stray `U+0307`); Suite 6 is a 61-token hard subset plus watchlist checks. The samples are small, so the intervals are wide. These suites were rerun on 2026-12-25, after the override layer and the latest homograph rules were merged.
 
 | System | Suite 1 tokens | 95% CI | Suite 1 sentences | Suite 1 pairs | Suite 5 pairs | 95% CI | Suite 5 tokens |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Lexicon-Only | `189/204` | 88.2–95.5 | `7/15` | `0/13` | `2/29` | 1.9–22.0 | `49/50` |
-| LitLat-BERT ONNX | `192/204` | 90.0–96.6 | `6/15` | `10/13` | `11/29` | 22.7–56.0 | `47/50` |
-| Banano-kirtis-v2 | `203/204` | 97.3–99.9 | `14/15` | `10/13` | `28/29` | 82.8–99.4 | `49/50` |
-| kirtis-v1 (standalone) | `201/204` | 95.8–99.5 | `13/15` | `10/13` | `28/29` | 82.8–99.4 | `49/50` |
-| kirtis Ensemble | `204/204` | 98.2–100.0 | `15/15` | `13/13` | `29/29` | 88.3–100.0 | `49/50` |
-| kirtis Ensemble (kirtis-v1) | `203/204` | 97.3–99.9 | `14/15` | `13/13` | `29/29` | 88.3–100.0 | `49/50` |
+| Lexicon-Only | `189/204` | 88.2–95.5 | `7/15` | `0/13` | `4/64` | 2.5–15.0 | `49/50` |
+| LitLat-BERT ONNX | `192/204` | 90.0–96.6 | `6/15` | `11/13` | `38/64` | 47.1–70.5 | `47/50` |
+| Banano-kirtis-v2 | `203/204` | 97.3–99.9 | `14/15` | `11/13` | `54/64` | 73.6–91.3 | `49/50` |
+| kirtis-v1 (standalone) | `201/204` | 95.8–99.5 | `13/15` | `11/13` | `54/64` | 73.6–91.3 | `49/50` |
+| kirtis-v2 (standalone) | `201/204` | 95.8–99.5 | `13/15` | `11/13` | `54/64` | 73.6–91.3 | `49/50` |
+| kirtis Ensemble | `204/204` | 98.2–100.0 | `15/15` | `13/13` | `61/64` | 87.1–98.4 | `49/50` |
+| kirtis Ensemble (kirtis-v1) | `203/204` | 97.3–99.9 | `14/15` | `13/13` | `61/64` | 87.1–98.4 | `49/50` |
+| kirtis Ensemble (kirtis-v2) | `203/204` | 97.3–99.9 | `14/15` | `13/13` | `61/64` | 87.1–98.4 | `49/50` |
 
 - **kirtis Ensemble** — Suite 4 invariants: all pass; Suite 6 hard tokens `59/61` (95% CI 88.8–99.1), watchlist checks: pass; misses: `iškelta` → `iškeltà`, `šventajai` → `šveñtajai`
 
-- **kirtis Ensemble (kirtis-v1)** — Suite 4 invariants: all pass; Suite 6 hard tokens `58/61` (95% CI 86.5–98.3), watchlist checks: pass; misses: `iškelta` → `iškeltà`, `minčių` → `mìnčių`, `šventajai` → `šveñtajai`
+- **kirtis Ensemble (kirtis-v1)** — Suite 4 invariants: all pass; Suite 6 hard tokens `59/61` (95% CI 88.8–99.1), watchlist checks: pass; misses: `iškelta` → `iškeltà`, `šventajai` → `šveñtajai`
+
+- **kirtis Ensemble (kirtis-v2)** — Suite 4 invariants: all pass; Suite 6 hard tokens `59/61` (95% CI 88.8–99.1), watchlist checks: pass; misses: `iškelta` → `iškeltà`, `šventajai` → `šveñtajai`
+
+- **Suite 5 misses.** All three ensembles fail the same three pairs: `hg_mes`, `hg_jo` and `hg_seniai`. In each, the first sentence is right and the second gets the first sentence's reading: the tagger is certain of the common part of speech there (*mes* as a pronoun in *Jis tikrai mes rūkyti*). `hg_kelių` and `hg_keliais` failed until the [context step](#architecture) was added (59 of 64 before, [report](benchmarks/results/2026-12-25-curated.json)). Its cues were written with those two sentences known, so the two extra pairs are not evidence that it generalises.
+- **Against the 2026-12-03 run.** That run scored Suite 5 on its first 29 pairs (ensembles `29/29`; Banano and the fine-tuned models alone `28/29`); the other 35 pairs were added later, so the two Suite 5 columns are not comparable. Suite 1 pairs for the single models went from 10 to 11 of 13 after an expected tone in the suite was corrected (*gálvos*). Suite 6 for the ensemble with `kirtis-v1` went from 58 to 59 of 61: *minčių̃* now comes from the override layer.
 
 ### What is not measured
 
-- **Accuracy outside literary text.** Suite 3 is the only hand-verified measurement, and it covers poetry and prose stressed by one editor. There is no hand-verified figure for news, parliamentary speech, technical text or names, no second annotator, and no credit for accepted stress variants.
+- **Accuracy outside literary text.** Suite 3 is the only hand-verified measurement, and it covers poetry and prose stressed by one editor. There is no hand-verified figure for news, parliamentary speech, technical text or names, no second annotator, and only [partial credit](#strict-and-variant-aware-scores) for accepted stress variants.
 - **Audio stress detection.** `kirtis verify` aligns words to audio and compares syllable prominence (RMS energy plus a voicing score with hand-set adjustments, over syllables cut by proportional duration rather than by phone alignment). It has never been scored against recordings with labelled stress, so its hit and false-alarm rates are unknown; treat its output as a prompt for a human listener.
 - **Other text types**, and **run-to-run variation** of the fine-tunes (`kirtis-v1`, `kirtis-v2` and `kirtis-full` are one seed and one run each), so differences between them of a few hundredths of a point cannot be separated from seed noise.
 
@@ -417,6 +537,7 @@ Suite 1 is 204 tokens in 15 adversarial sentences with 13 minimal pairs; Suite 5
 - Definite long feminine dative/oblique adjective endings (`šventãjai` vs `šveñtajai`) when absent from neural vocabulary.
 - Aspectual/infinitive homographs in tight infinitival clauses (`pradėjo bálti` vs `baltì`).
 - Impersonal vs predicative neuter passive participles without overt agreement cues (`ìškelta` vs `iškélta`).
+- Homographs with the same grammar and different lemmas (`kláusė` "asked" vs `klaũsė` "listened", `kẽlių` vs `kelių̃`): 20 spellings are chosen by a default and a few neighbouring words; other spellings of this kind are not covered, and a sentence without a listed cue gets the default.
 - Surnames and other proper names, which dominate the remaining corpus disagreements and are often stressed inconsistently by the reference itself.
 
 ---
@@ -481,6 +602,25 @@ variant = KirtisEngine(fusion_profile=replace(DEFAULT_PROFILE, name="no-secondar
 ```
 
 The CLI takes the same choices: `kirtis accent "..." --model Algimantas/kirtis-v1 --fusion-profile default`.
+
+**`lexicon` profile (opt-in).** `fusion_profile="lexicon"` raises the lexicon bonus, at any model confidence, unless the lexicon entry records a different part of speech or, for verbs, a different or missing verb form. About 95,000 of the 328,000 entries have no known part of speech; they get the bonus without this check.
+
+| Check | Backbone | `default` | `lexicon` | Fixed / broken | Net, 95% CI |
+| --- | --- | --- | --- | --- | --- |
+| Suite 3 | Banano-kirtis-v2 | `41,691/42,793` | `41,735/42,793` | 48 / 4 | +44 (+30 to +60) |
+| Suite 3 | `kirtis-v2` | `41,725/42,793` | `41,774/42,793` | 60 / 11 | +49 (+32 to +66) |
+| Suite 7 | Banano-kirtis-v2 | `20,468/21,187` | `20,515/21,187` | 50 / 3 | +47 (+33 to +62) |
+| Suite 7 | `kirtis-v2` | `20,522/21,187` | `20,550/21,187` | 31 / 3 | +28 (+16 to +40) |
+| Suite 2 | Banano-kirtis-v2 | `79,899/80,222` | `79,880/80,222` | 2 / 21 | −19 (−29 to −10) |
+| Suite 5 minimal pairs | both | `61/64` | `60/64` | 0 / 1 | |
+
+Run on 2026-12-29 with the overrides and homograph rules of that day, so `default` differs slightly from the tables above. Intervals are sentence bootstraps.
+
+- Suites 1, 4 and 6 are unchanged. The lost Suite 5 pair is the verb *bálti*, which the tagger reads as the adjective *baltì*.
+- **Suite 2 agreement drops.** Its reference is stressed automatically, and 11 of the 21 "broken" words are *vertus* in *kita vertus* and similar phrases, which the corpus marks *vértus* and the hand-stressed Suite 3 text marks *ver̃tus*. The other 10 include *panašiaĩ* for *panãšiai* and *grìgiškių* for *grigìškių*, and were not checked one by one.
+- **Most of the gain comes from entries with no known part of speech.** Leaving them out cuts the net change to +16 on Suite 3 with either backbone, and to +12 and +6 on Suite 7.
+- **None of these suites is an independent test.** The bonus was chosen on isolated words judged with VDU Kirčiuoklis, but the conditions were settled after seeing results on Suites 3, 5 and 7.
+- `default` is unchanged: switching it would lose the *bálti* pair, lower Suite 2 agreement and make the ensemble figures above out of date.
 
 ### Generating Adversarial TTS Watchlists
 
@@ -560,6 +700,8 @@ python benchmarks/runner.py --suites 2 --heldout-n 0 --heldout-docs ste-001-doc3
 uv pip install -e ".[gold]"
 python benchmarks/runner.py --suites 3 --model Algimantas/kirtis-v1 --model-label kirtis-v1 --json-out gold.json
 python benchmarks/render_tables.py gold.json
+
+# Suite 3 reports the strict and the variant-aware score; the variants are in benchmarks/data/accent_variants.json
 
 # Agreement with the stress of the LIEPA synthesis prompts (Suite 7); the first run fetches the text columns
 # of meldynamics/liepa-tts (a few MB, no audio) into ~/.cache/kirtis/sources

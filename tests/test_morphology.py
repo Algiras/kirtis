@@ -2,6 +2,8 @@ import json
 import sqlite3
 from pathlib import Path
 
+import pytest
+
 from kirtis.morphology import (
     MorphLexicon,
     describe_pos_lt,
@@ -42,6 +44,72 @@ def test_homograph_paradigm_disambiguation():
     cells_nom, vars_nom, _ = resolve_homograph_by_morph("kalbos", labels, [0.05, 0.95])
     assert vars_nom[0]["kirtis"] == "kal̃bos"
     assert cells_nom != cells_gen
+
+
+def test_homograph_paradigms_added_from_wiktionary_and_lkz():
+    gen_sg = parse_pos_label("NOUN|Case=Gen|Number=Sing")
+    nom_pl = parse_pos_label("NOUN|Case=Nom|Number=Plur")
+    # valdžià (4): gen. sg. valdžiõs, nom. pl. val̃džios
+    _, v, _ = resolve_homograph_by_morph("valdžios", [gen_sg, nom_pl], [0.05, 0.95])
+    assert v[0]["kirtis"] == "val̃džios"
+    _, v, _ = resolve_homograph_by_morph("valdžios", [gen_sg, nom_pl], [0.95, 0.05])
+    assert v[0]["kirtis"] == "valdžiõs"
+    # víenas (3): "iš vienõs pusės", but "liko víenos"
+    _, v, _ = resolve_homograph_by_morph("vienos", [parse_pos_label("ADJ|Case=Gen|Number=Sing|Gender=Fem")], [1.0])
+    assert v[0]["kirtis"] == "vienõs"
+    _, v, _ = resolve_homograph_by_morph("vienos", [parse_pos_label("ADJ|Case=Nom|Number=Plur|Gender=Fem")], [1.0])
+    assert v[0]["kirtis"] == "víenos"
+    # naudà (3) gen. sg. naudõs; naudóti fut. 3 naudõs (an acute ending turns circumflex, as in rašýti, rašỹs)
+    _, v, _ = resolve_homograph_by_morph("naudos", [gen_sg], [1.0])
+    assert v[0]["kirtis"] == "naudõs"
+    _, v, _ = resolve_homograph_by_morph("naudos", [parse_pos_label("VERB|Tense=Fut|Person=3")], [1.0])
+    assert v[0]["kirtis"] == "naudõs"
+    _, v, _ = resolve_homograph_by_morph("naudos", [nom_pl], [1.0])
+    assert v[0]["kirtis"] == "náudos"
+    # tìkras (4): nom. sg. masc. tìkras, acc. pl. fem. tikràs
+    _, v, _ = resolve_homograph_by_morph("tikras", [parse_pos_label("ADJ|Case=Acc|Number=Plur|Gender=Fem")], [1.0])
+    assert v[0]["kirtis"] == "tikràs"
+    _, v, _ = resolve_homograph_by_morph("tikras", [parse_pos_label("ADJ|Case=Nom|Number=Sing|Gender=Masc")], [1.0])
+    assert v[0]["kirtis"] == "tìkras"
+    # báltai "Balts" (1): gen. pl. báltų; adjective báltas (3): baltų̃
+    _, v, _ = resolve_homograph_by_morph("baltų", [parse_pos_label("NOUN|Case=Gen|Number=Plur|Gender=Masc")], [1.0])
+    assert v[0]["kirtis"] == "báltų"
+    _, v, _ = resolve_homograph_by_morph("baltų", [parse_pos_label("ADJ|Case=Gen|Number=Plur|Gender=Fem")], [1.0])
+    assert v[0]["kirtis"] == "baltų̃"
+
+
+@pytest.mark.parametrize(
+    ("word", "label", "expected"),
+    [
+        # Víena (1) "Vienna"; the numeral víenas (3) has gen. sg. vienõs
+        ("Vienos", "PROPN|Case=Gen|Number=Sing", "Víenos"),
+        ("vienos", "NUM|Case=Gen|Number=Sing", "vienõs"),
+        # slogà (4)
+        ("slogos", "NOUN|Case=Gen|Number=Sing", "slogõs"),
+        ("slogos", "NOUN|Case=Nom|Number=Plur", "slõgos"),
+        # aukštumà (3a)
+        ("aukštuma", "NOUN|Case=Nom|Number=Sing", "aukštumà"),
+        ("aukštuma", "NOUN|Case=Ins|Number=Sing", "áukštuma"),
+        ("aukštuma", "NOUN|Case=Voc|Number=Sing", "áukštuma"),
+    ],
+)
+def test_case_decides_between_two_stresses_of_one_spelling(word: str, label: str, expected: str) -> None:
+    # A little probability is left on another reading, as the tagger leaves it
+    labels = [parse_pos_label(label), parse_pos_label("PRON|Case=Gen|Number=Sing")]
+    _, v, _ = resolve_homograph_by_morph(word, labels, [0.999, 0.001])
+    assert v[0]["kirtis"] == expected
+
+
+def test_curated_paradigm_tones_follow_the_dictionary():
+    # galvà (3) has an acute root: LKŽ "Gálvai šalta"; Wiktionary nom. pl. gálvos
+    labels = [parse_pos_label("NOUN|Case=Gen|Number=Sing"), parse_pos_label("NOUN|Case=Nom|Number=Plur")]
+    _, vars_nom, _ = resolve_homograph_by_morph("galvos", labels, [0.05, 0.95])
+    assert vars_nom[0]["kirtis"] == "gálvos"
+    _, vars_gen, _ = resolve_homograph_by_morph("galvos", labels, [0.95, 0.05])
+    assert vars_gen[0]["kirtis"] == "galvõs"
+    # váišės (1) in DŽ; vaĩšės (2) is dialectal. Wiktionary gen. pl. váišių
+    _, vars_vaisiu, _ = resolve_homograph_by_morph("vaišių", [parse_pos_label("NOUN|Case=Gen|Number=Plur")], [1.0])
+    assert vars_vaisiu[0]["kirtis"] == "váišių"
 
 
 def test_sqlite_morph_scoring_and_lookup(tmp_path: Path):

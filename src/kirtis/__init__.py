@@ -49,12 +49,14 @@ def accentuate(
     mode: str = "auto",
     lexicon_db: str | None = None,
     user_lexicon: dict[str, str] | str | None = None,
+    overrides: bool = True,
 ) -> str:
     """Convenience one-liner to accentuate Lithuanian text using `KirtisEngine`."""
     return KirtisEngine(
         mode=mode,
         lexicon_db=lexicon_db,
         user_lexicon=user_lexicon,
+        overrides=overrides,
     ).accentuate_text(text)
 
 
@@ -64,12 +66,14 @@ def predict(
     mode: str = "auto",
     lexicon_db: str | None = None,
     user_lexicon: dict[str, str] | str | None = None,
+    overrides: bool = True,
 ) -> AccentResult:
     """Convenience helper returning full token stress, syllabification, IPA, and confidences."""
     return KirtisEngine(
         mode=mode,
         lexicon_db=lexicon_db,
         user_lexicon=user_lexicon,
+        overrides=overrides,
     ).accentuate(text)
 
 
