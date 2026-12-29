@@ -163,6 +163,24 @@ def test_a_missing_bundled_overrides_file_warns(tmp_path: Path, monkeypatch: pyt
 @pytest.mark.parametrize(
     ("text", "expected"),
     [
+        ("Tą patį vakarą jis grįžo.", "pãtį"),
+        ("Tą pačią dieną ji išvyko.", "pãčią"),
+        ("Man pačiai įdomu.", "pãčiai"),
+    ],
+)
+def test_pats_has_a_circumflex_on_the_stem(tmp_path: Path, text: str, expected: str) -> None:
+    tok = next(t for t in _engine(tmp_path).accentuate(text).tokens if t.key == word_key(expected))
+    assert (tok.kirtis, tok.source) == (expected, "curated_override")
+
+
+def test_pacios_is_left_to_grammar(tmp_path: Path) -> None:
+    # pačiõs (genitive singular) / pãčios (nominative plural)
+    assert _engine(tmp_path).accentuate("pačios").tokens[0].source != "curated_override"
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
         ("Sunku prisiminti jo veidą.", "prisimiñti"),
         ("Prisiminkite šį vardą.", "Prisimiñkite"),
         ("Noriu jums priminti taisykles.", "primiñti"),
