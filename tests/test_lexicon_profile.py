@@ -22,9 +22,14 @@ ADJ = [{"form": "giliám", "count": 1, "sigs": [["ADJ", {"Case": "Dat"}, 1]]}]
         (INF, "NOUN", {}, False),
         (ADJ, "ADJ", {"Case": "Nom"}, True),
         ([{"sigs": [["NOUN", {"Case": "Gen"}, 2]]}], "PROPN", {}, True),
+        # No recorded part of speech, so nothing to contradict the tagger
         ([{"sigs": [["X", {}, 1]]}], "ADV", {}, True),
         ([{"sigs": [["NOUN", {}, 1]]}], "NOUN", {"Case": "Gen"}, True),
         ([], "NOUN", {}, True),
+        # puoštos is stored only as puõštos, a verb without features; puoštõs is the participle
+        ([{"sigs": [["VERB", {}, 2]]}], "VERB", {"VerbForm": "Part"}, False),
+        ([{"sigs": [["VERB", {}, 2]]}], "VERB", {}, False),
+        ([{"sigs": [["AUX", {}, 2]]}], "AUX", {}, False),
     ],
 )
 def test_reading_in_lexicon(variants: list, upos: str, feats: dict, expected: bool) -> None:  # type: ignore[type-arg]
