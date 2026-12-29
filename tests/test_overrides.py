@@ -127,6 +127,12 @@ def test_spellings_shared_with_another_noun_are_not_overridden(form: str) -> Non
     assert "aukštumoje" in lex
 
 
+@pytest.mark.parametrize("form", ["slogos", "aukštuma"])
+def test_spellings_with_a_second_stress_in_another_case_are_left_to_grammar(form: str) -> None:
+    # slogõs (gen. sg.) / slõgos (nom. pl.); aukštumà (nom. sg.) / áukštuma (ins. sg.)
+    assert form not in UserLexicon(OVERRIDES_PATH)
+
+
 def test_cli_and_helpers_can_turn_overrides_off(capsys: pytest.CaptureFixture[str]) -> None:
     from kirtis import accentuate, predict
     from kirtis.cli import main

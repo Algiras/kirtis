@@ -2,6 +2,8 @@ import json
 import sqlite3
 from pathlib import Path
 
+import pytest
+
 from kirtis.morphology import (
     MorphLexicon,
     describe_pos_lt,
@@ -74,6 +76,28 @@ def test_homograph_paradigms_added_from_wiktionary_and_lkz():
     assert v[0]["kirtis"] == "báltų"
     _, v, _ = resolve_homograph_by_morph("baltų", [parse_pos_label("ADJ|Case=Gen|Number=Plur|Gender=Fem")], [1.0])
     assert v[0]["kirtis"] == "baltų̃"
+
+
+@pytest.mark.parametrize(
+    ("word", "label", "expected"),
+    [
+        # Víena (1) "Vienna"; the numeral víenas (3) has gen. sg. vienõs
+        ("Vienos", "PROPN|Case=Gen|Number=Sing", "Víenos"),
+        ("vienos", "NUM|Case=Gen|Number=Sing", "vienõs"),
+        # slogà (4)
+        ("slogos", "NOUN|Case=Gen|Number=Sing", "slogõs"),
+        ("slogos", "NOUN|Case=Nom|Number=Plur", "slõgos"),
+        # aukštumà (3a)
+        ("aukštuma", "NOUN|Case=Nom|Number=Sing", "aukštumà"),
+        ("aukštuma", "NOUN|Case=Ins|Number=Sing", "áukštuma"),
+        ("aukštuma", "NOUN|Case=Voc|Number=Sing", "áukštuma"),
+    ],
+)
+def test_case_decides_between_two_stresses_of_one_spelling(word: str, label: str, expected: str) -> None:
+    # A little probability is left on another reading, as the tagger leaves it
+    labels = [parse_pos_label(label), parse_pos_label("PRON|Case=Gen|Number=Sing")]
+    _, v, _ = resolve_homograph_by_morph(word, labels, [0.999, 0.001])
+    assert v[0]["kirtis"] == expected
 
 
 def test_curated_paradigm_tones_follow_the_dictionary():
