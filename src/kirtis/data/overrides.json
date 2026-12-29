@@ -327,7 +327,7 @@
       "lemma": "sloga",
       "upos": "NOUN",
       "accent_class": "4",
-      "note": "head cold",
+      "note": "head cold; slogos left out because the genitive singular and nominative plural differ",
       "sources": [
         "LKŽ, sloga (4; slóga 1 is dialectal): http://lkz.lt/?zodis=sloga&id=24132190000",
         "VDU Kirčiuoklis (every form): https://kalbu.vdu.lt/mokymosi-priemones/kirciuoklis/"
@@ -341,7 +341,6 @@
         "slogas": "slogàs",
         "slogomis": "slogomìs",
         "slogose": "slogosè",
-        "slogos": "slogõs",
         "slogų": "slogų̃"
       }
     },
@@ -689,13 +688,12 @@
       "lemma": "aukštuma",
       "upos": "NOUN",
       "accent_class": "3a",
-      "note": "highland; aukštumos left out because the genitive singular and nominative plural differ; aukštumai, aukštumą, aukštumų and aukštumas left out because they are also forms of the noun aukštùmas (2) 'height'",
+      "note": "highland; aukštuma and aukštumos left out because their stress depends on the case; aukštumai, aukštumą, aukštumų and aukštumas left out because they are also forms of the noun aukštùmas (2) 'height'",
       "sources": [
         "LKŽ, aukštuma (3a, 3b): http://lkz.lt/?zodis=auk%C5%A1tuma&id=01100220000",
         "VDU Kirčiuoklis (every form): https://kalbu.vdu.lt/mokymosi-priemones/kirciuoklis/"
       ],
       "forms": {
-        "aukštuma": "aukštumà",
         "aukštumoje": "aukštumojè",
         "aukštumoms": "aukštumóms",
         "aukštumomis": "aukštumomìs",

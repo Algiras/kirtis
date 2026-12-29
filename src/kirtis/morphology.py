@@ -167,6 +167,16 @@ HOMOGRAPH_PARADIGMS: dict[str, list[ParadigmCandidate]] = {
     "vienos": [
         ParadigmCandidate("vienõs", ("ADJ", "NUM", "PRON", "DET"), {"Case": ("Gen",), "Number": ("Sing",)}, "vns. kilm."),
         ParadigmCandidate("víenos", ("ADJ", "NUM", "PRON", "DET"), {"Case": ("Nom", "Voc"), "Number": ("Plur",)}, "dgs. vard."),
+        # Víena (1), the city: https://lt.wikipedia.org/wiki/Viena (cites PVŽ)
+        ParadigmCandidate("víenos", ("PROPN",), {"Case": ("Gen",)}, "Viena (miestas), kilm."),
+    ],
+    "slogos": [
+        ParadigmCandidate("slogõs", ("NOUN",), {"Case": ("Gen",), "Number": ("Sing",)}, "vns. kilm."),
+        ParadigmCandidate("slõgos", ("NOUN",), {"Case": ("Nom", "Voc"), "Number": ("Plur",)}, "dgs. vard."),
+    ],
+    "aukštuma": [
+        ParadigmCandidate("aukštumà", ("NOUN",), {"Case": ("Nom",), "Number": ("Sing",)}, "vns. vard."),
+        ParadigmCandidate("áukštuma", ("NOUN",), {"Case": ("Ins", "Voc"), "Number": ("Sing",)}, "vns. įnag."),
     ],
     "valdžios": [
         ParadigmCandidate("valdžiõs", ("NOUN",), {"Case": ("Gen",), "Number": ("Sing",)}, "vns. kilm."),
