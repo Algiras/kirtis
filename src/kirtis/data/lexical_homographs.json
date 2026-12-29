@@ -113,10 +113,12 @@
                 "kaip",
                 "kur",
                 "kada",
-                "koks",
-                "kokia",
-                "kokie",
-                "kokių"
+                "kok*",
+                "kuri*",
+                "kurį",
+                "po",
+                "per",
+                "prieš"
               ]
             }
           ]
@@ -204,7 +206,12 @@
                 "arba",
                 "tūkst",
                 "mln",
-                "mlrd"
+                "mlrd",
+                "km",
+                "cm",
+                "val",
+                "proc",
+                "kg"
               ],
               "unless": [
                 "plikled*",
@@ -373,7 +380,8 @@
                 "parklup*",
                 "parpuol*",
                 "atsirėm*",
-                "skaud*"
+                "skaud*",
+                "trenk*"
               ]
             },
             {
@@ -500,10 +508,12 @@
                 "kaip",
                 "kur",
                 "kada",
-                "koks",
-                "kokia",
-                "kokie",
-                "kokių"
+                "kok*",
+                "kuri*",
+                "kurį",
+                "po",
+                "per",
+                "prieš"
               ]
             }
           ]
@@ -605,10 +615,12 @@
                 "kaip",
                 "kur",
                 "kada",
-                "koks",
-                "kokia",
-                "kokie",
-                "kokių"
+                "kok*",
+                "kuri*",
+                "kurį",
+                "po",
+                "per",
+                "prieš"
               ]
             }
           ]
