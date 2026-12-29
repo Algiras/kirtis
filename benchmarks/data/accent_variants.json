@@ -1,0 +1,812 @@
+{
+  "description": "Accepted stress variants used by the variant-aware score of Suite 3 (benchmarks/runner.py). Written after seeing which words the systems get wrong; the engine never reads it.",
+  "accessed": "2026-12-26",
+  "dictionaries": {
+    "DŽ": "Dabartinės lietuvių kalbos žodynas, 8th ed., ed. S. Keinys, Lietuvių kalbos institutas, 2021, https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/",
+    "BŽ": "Bendrinės lietuvių kalbos žodynas, Lietuvių kalbos institutas (in progress), https://ekalba.lt/bendrines-lietuviu-kalbos-zodynas/",
+    "LKŽ": "Lietuvių kalbos žodynas, Lietuvių kalbos institutas, https://ekalba.lt/lietuviu-kalbos-zodynas/"
+  },
+  "rules": [
+    "accepted: DŽ or BŽ gives both stresses (as two headwords, two accent classes or two printed forms), or the two give different ones.",
+    "attested: only LKŽ gives the other stress. Listed and counted, never credited.",
+    "forms maps a spelling to its grammatical slots. Forms in one inner list are interchangeable in that slot; a list of one means the slot has no variant. A prediction is credited only if it is in every slot that holds the reference form.",
+    "Inflected forms were derived from the headword and accent class; they are not printed in the dictionaries unless the note says so."
+  ],
+  "selection": {
+    "pool": "every Suite 3 token that at least one of ten systems stressed differently from the book",
+    "pool_tokens": 6597,
+    "pool_spellings": 4737,
+    "candidate_lemmas": 3665,
+    "census": {"rule": "all lemmas with at least 4 pooled tokens, looked up in DŽ and BŽ", "lemmas": 324},
+    "random_sample": {
+      "rule": "drawn from the other lemmas, looked up in DŽ and BŽ",
+      "seed": 20261226,
+      "population": 3341,
+      "lemmas": {
+        "aidėti": [],
+        "anga": ["angoj"],
+        "ankstyvas": ["ankstyvais", "ankstyvo"],
+        "apakti": ["apakusią", "apanka"],
+        "apalpti": ["apalpę"],
+        "apdengti": ["apdengti"],
+        "apnešti": ["apnešti", "apnešto", "apneštą"],
+        "atilsis": ["atilsio"],
+        "atsakomas": ["atsakomasis"],
+        "atsidurti": ["atsiduri"],
+        "blaškyti": ["blaškomą"],
+        "branginti": ["branginamas", "brangintinų"],
+        "bristi": ["brendi"],
+        "dalgis": ["dalgiai", "dalgiu", "dalgį"],
+        "delnas": ["delne"],
+        "drebėti": ["drebančių", "drebės"],
+        "dvaras": ["dvaran"],
+        "dvidešimt": ["dvidešimties"],
+        "džiugus": ["džiugiai"],
+        "ertas": ["erčiau"],
+        "gaudus": [],
+        "gembė": ["gembės"],
+        "gimti": ["gimti", "gimtų"],
+        "gimtinė": ["gimtine"],
+        "griausmas": ["griausmas"],
+        "griebti": ["griebdamas", "griebė"],
+        "gyvai": [],
+        "gūnia": ["gūnią"],
+        "išbalti": ["išbaldavo"],
+        "iškąsti": ["iškanda"],
+        "ištrinkti": ["ištrink"],
+        "kai": ["kai"],
+        "kaskada": ["kaskadom"],
+        "kibirkštis": ["kibirkštys"],
+        "kirai": ["kirai"],
+        "klostyti": ["klostyti"],
+        "klėtis": ["klėtis"],
+        "konteineris": ["konteinerio", "konteineris", "konteinerį"],
+        "kruvinas": ["kruvina"],
+        "kupra": ["kupron"],
+        "laurai": ["laurų"],
+        "linkti": ["linkęs"],
+        "meldynas": ["meldyne", "meldyną"],
+        "minė": [],
+        "mirktelėti": ["mirktelėjo", "mirktelėti"],
+        "molis": ["molį"],
+        "nebegalėti": ["nebegali"],
+        "nebejaukus": ["nebejauku"],
+        "nebūti": ["nebūna", "nesam"],
+        "neduoti": ["nedavus"],
+        "neišmesti": ["neišmetu"],
+        "nesimelsti": ["nesimeldžia", "nesimeldžiate"],
+        "nesėkmė": ["nesėkmės"],
+        "nokinti": ["nokina"],
+        "nulupti": ["nulupa"],
+        "odinis": ["odinius"],
+        "paberti": ["pabėrė"],
+        "paguldyti": ["paguldė"],
+        "paliepis": ["paliepių"],
+        "paniekinti": ["paniekint", "paniekinę"],
+        "papėdė": ["papėdėj", "papėdėje"],
+        "parblokšti": ["parblokšti"],
+        "pasukti": ["pasukdavo"],
+        "pervirti": ["pervirto"],
+        "pečius": ["pečiai", "pečiais", "pečių"],
+        "pilkšvas": ["pilkšvas"],
+        "plūsti": ["plūdai", "plūstamas", "plūsti"],
+        "praaugti": ["praaugusią"],
+        "priemenė": ["priemenėje"],
+        "priglusti": ["prigludus", "priglunda"],
+        "priremti": ["prirėmę"],
+        "prisikelti": ["prisikėliau"],
+        "prisikišti": ["prisikišusių"],
+        "prišaukti": ["prišauksi"],
+        "profilis": ["profilį"],
+        "pusiaukelė": ["pusiaukelės"],
+        "raudonas": ["raudonais", "raudonuosius"],
+        "ristis": ["risdamasi", "risdamiesi"],
+        "ritenti": ["ritena"],
+        "ritmingai": ["ritmingai"],
+        "saldžiai": ["saldžiai"],
+        "skersgatvis": ["skersgatviui"],
+        "skliautas": ["skliautai", "skliautu", "skliautą"],
+        "skrupulas": ["skrupulam"],
+        "sniegas": ["sniegų"],
+        "sostas": ["soste"],
+        "stingti": ["stingo"],
+        "stovėti": ["stovintieji", "stovėkite"],
+        "stūksoti": ["stūksantį", "stūkso"],
+        "sumisti": ["sumintą"],
+        "supurti": ["supurusios"],
+        "sustingti": ["sustingdavo", "sustingsta"],
+        "sušlapinti": ["sušlapinti"],
+        "svaigulys": ["svaiguliu"],
+        "svirtis": ["svirtis"],
+        "tebevadinti": ["tebevadinamas"],
+        "testamentas": ["testamente"],
+        "trauktinis": ["trauktinėmis"],
+        "tytuvėnai": ["tytuvėnų"],
+        "užgriūti": ["užgriūkite"],
+        "užkaboris": ["užkaboriuos"],
+        "užsižiebti": ["užsižiebdavo", "užsižiebk", "užsižiebti"],
+        "užtekėti": ["užtekėdama"],
+        "valanda": ["valandos"],
+        "veidrodis": ["veidrody"],
+        "vienadienis": ["vienadienių"],
+        "vienuma": ["vienumą"],
+        "virtinė": ["virtinės", "virtinę"],
+        "ėdalas": ["ėdalais", "ėdalo"],
+        "įžiebti": ["įžiebti"],
+        "šerkšnoti": ["šerkšnota"],
+        "širsti": ["širdo", "širsdama"],
+        "šmeižtas": ["šmeižtai"],
+        "šuoliais": [],
+        "šypsnys": ["šypsnys"],
+        "žabalas": ["žabali"],
+        "žaislinis": ["žaislinį"],
+        "žaras": ["žarą"],
+        "žiemoti": ["žiemos"],
+        "žirgti": ["žirgus"]
+      }
+    },
+    "lkz": "the 40 census lemmas with the most pooled tokens and no accepted variant"
+  },
+  "looked_up": [
+    "a", "aidai", "aidais", "aidas", "aido", "aidu", "akim", "akimirka", "akimirkomis", "akimirkos",
+    "akimirkose", "akimirką", "amžinai", "amžinos", "angoj", "ankstyvais", "ankstyvo", "antra", "antras",
+    "antros", "antrą", "apakusią", "apalpę", "apanka", "apdengti", "apnešti", "apnešto", "apneštą",
+    "apsiaustas", "apsiausti", "apsiaustu", "apsiautusios", "apsiautę", "apsiaučiąs", "apsiniaukdavo",
+    "apsiniaukia", "apsiniaukė", "apžadai", "apžadais", "apžadus", "aras", "are", "ariama", "arimais", "arimų",
+    "ark", "arti", "artinas", "artinos", "aru", "arui", "arų", "asloj", "aslon", "atilsio", "atsakomasis",
+    "atsiduri", "atsimindamas", "atsimindami", "atsimindavo", "atsiminti", "atsimintų", "atsiminus",
+    "atsiminusi", "atsiminęs", "audra", "audrai", "audras", "audros", "audrą", "augina", "augink", "augino",
+    "auginti", "aukšta", "aukštas", "aukšto", "aukštos", "aukštu", "aukštą", "aukštų", "ačiū", "balta",
+    "baltos", "baltosios", "bedugnes", "bedugnė", "bedugnėse", "bet", "blaškomą", "branginamas", "brangintinų",
+    "brendi", "brolija", "brolijai", "broliją", "būki", "būsimų", "būtinai", "būtute", "dailininkei",
+    "dailininkė", "dailininkės", "dalgiai", "dalgiu", "dalgį", "danguj", "dangun", "dargi", "degančio",
+    "degdami", "degą", "delne", "dideliam", "didelėm", "didelės", "didesnės", "didi", "didžiom", "didžios",
+    "didžiosios", "dienom", "dienos", "drebančių", "drebės", "drąsuoliams", "drąsuolių", "durim", "duris",
+    "durų", "dvaran", "dvidešimties", "dėlto", "džiaugsme", "džiaugsmu", "džiaugsmų", "džiugiai", "erdvių",
+    "erdvės", "erčiau", "esą", "esąs", "gali", "galima", "galva", "galvos", "galįs", "gardų", "gardžia",
+    "gardžios", "gardžią", "gaudė", "gaudžia", "gaudžiate", "gausiu", "gdansko", "gembės", "gena", "gera",
+    "geros", "gesdavo", "geste", "gimti", "gimtine", "gimtų", "gindamas", "ginti", "girdi", "girdima",
+    "girdimai", "griausmas", "griebdamas", "griebė", "gruzinai", "gruzinams", "gruzinas", "gruzinus",
+    "gruzinų", "gundančiais", "gundė", "gundę", "gyva", "gyvai", "gyvos", "gyvulių", "gėle", "gėlė", "gėlėm",
+    "gėlės", "gęstančiu", "gęstančią", "gūnią", "ilga", "ilgai", "ilgos", "ilgu", "iro", "irusia", "iš",
+    "išauš", "išaušo", "išaušta", "išaušus", "išbaldavo", "išblyško", "išblyškusiais", "išblyškusio",
+    "išblyškusių", "išgirdusi", "išgirdę", "išgirdęs", "išgirsi", "išgirsiu", "iškanda", "išplėšia",
+    "išplėšta", "ištieski", "ištiest", "ištiesta", "ištiesti", "ištrink", "jauna", "jaunos", "jiedviem",
+    "jinai", "joj", "jokios", "jokiuos", "jom", "juoda", "juodbėriai", "juodbėrį", "juodos", "juodu", "kai",
+    "kalba", "kalbom", "kalbos", "kaminan", "kamine", "kaminu", "kardas", "kardu", "kardą", "kariamajam",
+    "karieta", "karietos", "karietą", "kartais", "karto", "kartų", "karšta", "karštai", "karštos", "kaskadom",
+    "kaukdami", "kaukdamos", "kaukia", "kauks", "kaukė", "kažin", "keista", "keistai", "keisti", "keliai",
+    "keliais", "kelias", "kelis", "kelių", "kelmais", "kelmam", "kelmų", "kely", "kertamo", "kertančiajam",
+    "kibirkštys", "kirai", "kirmėlei", "kirmėlė", "kirmėlę", "kirskit", "kita", "kitan", "kitas", "kitos",
+    "klierikas", "klierikui", "klipatas", "klipatų", "klojimo", "klojimą", "klostyti", "klėtis", "kokia",
+    "kokiam", "kokios", "koksai", "konteinerio", "konteineris", "konteinerį", "kruvina", "kumštį", "kumščiais",
+    "kumščiu", "kumščius", "kumščių", "kupron", "kuria", "kurie", "kurios", "kuriuos", "kurs", "kurčiam",
+    "kurčiau", "kurčiu", "kurčių", "kviesta", "kviestųjų", "kviečia", "kybančios", "kybančiu", "kybančius",
+    "kybojo", "kėleis", "kūma", "kūmos", "laikais", "laikams", "laiko", "laikų", "lauk", "laukiamos", "laukte",
+    "laumei", "laumių", "laumė", "laumėmis", "laurų", "lekiojo", "lekiojusi", "lekiosiu", "lekioti", "lengva",
+    "lengvai", "liekna", "lieknas", "liekno", "liekną", "liepsnos", "linksma", "linksmai", "linksmas",
+    "linksmos", "linkęs", "liūdna", "liūdnai", "liūdnam", "liūdnas", "liūdnom", "lygiai", "lyguma", "lygumas",
+    "lygumą", "lygumų", "malūne", "mama", "mamos", "mana", "mano", "manos", "maurai", "maurais", "maurus",
+    "maurų", "maža", "mažan", "mažas", "mažesnės", "mažos", "meiliais", "meilios", "meilių", "meilu",
+    "meldyne", "meldyną", "melsvai", "melsvojo", "melsvos", "minios", "minių", "mintim", "mintis", "mintys",
+    "minčių", "mirktelėjo", "mirktelėti", "mirtiną", "miršta", "mirštant", "mirštančiam", "mirštančios",
+    "molį", "motule", "motulė", "motulės", "motulę", "mylima", "mylimos", "mylimosios", "mėlyna", "mėlynose",
+    "mėlynųjų", "mūs", "namas", "namo", "narvan", "narvas", "narvo", "narvą", "naujai", "naujas", "naujos",
+    "nebegali", "nebejauku", "nebėra", "nebūna", "nedavus", "negali", "negalį", "neišmetu", "nelaimingasis",
+    "nelaimingieji", "nelaimingosioms", "nematant", "nematomai", "nematą", "nemačiusi", "nemunu", "nepaisant",
+    "nepaisau", "nepaiso", "nepaisydami", "nepasiekiamam", "nepasieks", "nepasiektų", "nepasiekusius",
+    "nepažintasis", "nepažintumėm", "nepažįstami", "nepažįstamąja", "nerdamiesi", "nerias", "nerie", "neries",
+    "neris", "nery", "nerį", "nesam", "nesiliaudama", "nesiliaudami", "nesiliauja", "nesimeldžia",
+    "nesimeldžiate", "nesulaukdami", "nesulaukdavo", "nesulaukusius", "nesuskaitoma", "nesuskaitomi",
+    "nesuskaitomą", "nesėkmės", "netoliese", "neturi", "neužpučia", "neužpūs", "neužpūsk", "neverk", "niekai",
+    "niekame", "nokina", "nukirsk", "nukirsta", "nukirstas", "nukirsti", "nukirstų", "nukirtai", "nulupa",
+    "numegzk", "numegzki", "numegztų", "nusileidau", "nusileidžianti", "nusileis", "nuskriaudei", "nuskriaudė",
+    "nuskriausti", "nutolau", "nutols", "nutolstančius", "nutolusios", "nušviesdamos", "nušviesta",
+    "nušviestos", "nušviestą", "nėrės", "obelis", "obelys", "obelį", "odinius", "oi", "pabėrė", "padavimus",
+    "padavimą", "padavimų", "pagarba", "paguldė", "paima", "paimta", "paimtas", "pakalnėj", "pakalnėje",
+    "pakalnės", "pakalnę", "paklausiau", "paklausė", "paliepių", "pamotė", "pamotėms", "pamotę", "paniekint",
+    "paniekinę", "papučiu", "papėdėj", "papėdėje", "papūsiu", "papūsta", "papūtus", "parblokšti", "parveža",
+    "parvežtas", "parvežus", "parvežė", "paskui", "pasukdavo", "patsai", "patį", "pačiai", "pačiam", "pačio",
+    "pačios", "pačią", "pervirto", "pečiai", "pečiais", "pečių", "pienės", "pilkšvas", "pirkias", "pirkioje",
+    "pirkion", "pirkios", "pirkiose", "piršliai", "piršliais", "piršliams", "piršlio", "piršliu", "piršlių",
+    "plakti", "plūdai", "plūstamas", "plūsti", "pora", "porai", "poros", "porą", "praaugusią", "prakaito",
+    "prakeiksi", "prakeiktas", "prakeikti", "prakeiktieji", "prakeiktojo", "prakeiktąjį", "prakeikė",
+    "prelate", "prelatui", "prelatą", "priemenėje", "priglaudė", "priglaudęs", "priglausi", "priglausti",
+    "prigludus", "priglunda", "primindavo", "primins", "primintų", "priminus", "prirėmę", "prisiartina",
+    "prisiartino", "prisiartinsit", "prisiartint", "prisiartinę", "prisikišusių", "prisikėliau",
+    "prisimenančios", "prisimindamos", "prisiminsiu", "prisimint", "prisiminti", "prišauksi", "profilį",
+    "pusiaukelės", "pėdoj", "pėdos", "pėdų", "pūkai", "pūkas", "pūko", "raitelis", "raitelių", "randu",
+    "rastas", "rastą", "raudonais", "raudonuosius", "rimtai", "rimtas", "risdamasi", "risdamiesi", "ritena",
+    "ritmingai", "rudenio", "rudenį", "ryja", "rymančio", "rymančiu", "rymojo", "rymos", "rūstūs", "rūstų",
+    "rūsčiai", "sa", "saldžiai", "seklyčioj", "seklyčioje", "seklyčią", "senele", "siaudžia", "siausti",
+    "siautusi", "siaučiančią", "skaidriai", "skaidrios", "skaistų", "skaisčias", "skaisčios", "skaisčiosios",
+    "skaisčiąją", "skaisčiųjų", "skala", "skalas", "skalos", "skalų", "skersgatviui", "skliautai", "skliautu",
+    "skliautą", "skrupulam", "skrybėle", "skrybėlė", "skrybėlės", "slibinai", "sniegų", "sodnas", "sodne",
+    "sodno", "soste", "speigas", "speigo", "speigą", "spindi", "spindinčio", "spindinčiomis", "spinduliai",
+    "spindulio", "spinduliuose", "spindulius", "spindulių", "spindėdamos", "staugdama", "staugdamas",
+    "staugdamos", "staugia", "staugė", "stingo", "stovintieji", "stovėkite", "stūksantį", "stūkso",
+    "sudegdama", "sudegsime", "sudegusiam", "sudegė", "sumintą", "supurusios", "sustingdavo", "sustingsta",
+    "sušlapinti", "sužeistam", "sužeistas", "sužeistos", "sužeistą", "svaiguliu", "svirtis", "ta", "tai",
+    "tamsta", "tarpan", "tarpo", "tarpu", "tarpukalnių", "tarpukalnėmis", "tarpukalnės", "tartum",
+    "tebevadinamas", "testamente", "tiek", "tikra", "tikrųjų", "tokia", "tokios", "toli", "tolima", "tolimo",
+    "tolimon", "tolimos", "tolių", "tolo", "tolstančią", "toly", "tolyje", "tolėliau", "tolį", "trauktinėmis",
+    "troba", "troboj", "trobos", "truputį", "tuodu", "turi", "turį", "turįs", "tuščia", "tvenkinio",
+    "tvenkinį", "tvirta", "tvirtai", "tvirtos", "tvirtus", "tytuvėnų", "tėviškės", "tėviškę", "ugniavietėje",
+    "ugniavietės", "ugniavietę", "upe", "upėn", "užgriūkite", "užkaboriuos", "užkrosnyje", "užkrosnį",
+    "užlieja", "užliek", "užmerki", "užmerktos", "užmerkusi", "užmerkė", "užmiršta", "užmiršti",
+    "užmirštosioms", "užmirštąjį", "užsižiebdavo", "užsižiebk", "užsižiebti", "užtekėdama", "vaidenas",
+    "vaidenasi", "vaidendavos", "vaidenosi", "valandos", "vandenin", "vandeniu", "vandeny", "vandenį", "varge",
+    "varguos", "vasario", "vasaris", "vasariui", "vasarį", "veidrody", "verdamos", "veriant", "veriančias",
+    "verpti", "verpus", "vertu", "vertus", "viduj", "vidurnakty", "vidurnaktį", "vidurnakčio", "vidurnakčiuos",
+    "vidų", "viena", "vienadienių", "vienas", "vienon", "vienos", "viens", "vienturte", "vienturtis",
+    "vienturtė", "vienturtę", "vienumą", "virpanti", "virpantis", "virpantį", "virpančius", "virtinės",
+    "virtinę", "visa", "visai", "visam", "visas", "visom", "visos", "vystančių", "vėtra", "vėtromis", "vėtros",
+    "vėtrų", "ypatingai", "yra", "ėdalais", "ėdalo", "įmanydami", "įmanė", "įžiebti", "šakom", "šakos",
+    "šalna", "šalta", "šalti", "šaltos", "šaudo", "šaudytų", "šaudė", "šerkšnota", "šiandieną", "šildančiais",
+    "šildau", "šildo", "šildosi", "šildydavo", "šildėsi", "šilumą", "širdim", "širdis", "širdo", "širdžia",
+    "širsdama", "šita", "šitam", "šitie", "šitos", "šitose", "šituo", "šituos", "šitus", "šitą", "šitų",
+    "šlama", "šlamėt", "šmeižtai", "šuoliais", "šuolį", "švendubrė", "švendubrės", "šventosios", "šviesiam",
+    "šviesiom", "šviesios", "šviesų", "šypsnys", "šypso", "šypsodamas", "šypsodamos", "ūkanai", "ūkanas",
+    "ūkanoj", "ūkanoje", "ūkanomis", "ūkanos", "žabali", "žaislinį", "žalia", "žaliom", "žaliosios", "žarijas",
+    "žarijomis", "žarijos", "žarijų", "žarą", "žeme", "žemėn", "žiemius", "žiemių", "žiemos", "žilabarzdis",
+    "žilabarzdį", "žirgus", "žmogui", "žmogų", "žvaigždėm", "žvaigždės", "žvengdavo", "žvengia", "žvengė"
+  ],
+  "not_credited": [
+    {
+      "word": "iš tolo",
+      "book": "tólo",
+      "other": "tõlo",
+      "reason": "The past tense of tolti has both, but every pooled token is the adverbial iš tólo, a different word."
+    },
+    {
+      "word": "paskui",
+      "book": "pãskui",
+      "other": "paskuĩ",
+      "reason": "DŽ enters two words: 1 paskuĩ, later, and 2 pãskui, behind."
+    },
+    {
+      "word": "branginti",
+      "book": "brangìna",
+      "other": "brángina",
+      "reason": "DŽ enters two verbs with different meanings; only the one for asking a price has a variant."
+    },
+    {
+      "word": "raitelis",
+      "book": "raĩtelis",
+      "other": "raitẽlis",
+      "reason": "DŽ enters 2 raitẽlis, rider, as a separate word limited to folk songs."
+    },
+    {
+      "word": "lygiai",
+      "book": "lýgiai",
+      "other": "lỹgiai",
+      "reason": "DŽ abbreviates the adverb so that the stress is not certain; BŽ prints lýgiai only."
+    },
+    {
+      "word": "neverk",
+      "book": "never̃k",
+      "other": "nevérk",
+      "reason": "A form of verkti, which has one stress; vérgti and vérti are other verbs."
+    }
+  ],
+  "entries": [
+    {
+      "lemma": "a",
+      "status": "accepted",
+      "headwords": [{"form": "à", "accent_class": null}, {"form": "ã", "accent_class": null}],
+      "sources": [{"dictionary": "DŽ", "url": "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/?paieska=a"}],
+      "forms": {"a": [["à", "ã"]]},
+      "note": "Interjection."
+    },
+    {
+      "lemma": "aidas",
+      "status": "accepted",
+      "headwords": [{"form": "áidas", "accent_class": "3"}, {"form": "aĩdas", "accent_class": "4"}],
+      "sources": [
+        {"dictionary": "DŽ", "url": "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/?paieska=aidas"},
+        {"dictionary": "BŽ", "url": "https://ekalba.lt/bendrines-lietuviu-kalbos-zodynas/?paieska=aidas"}
+      ],
+      "forms": {"aidas": [["áidas", "aĩdas"]], "aido": [["áido", "aĩdo"]], "aidu": [["áidu", "aidù"]]}
+    },
+    {
+      "lemma": "ankstyvas",
+      "status": "accepted",
+      "headwords": [{"form": "ankstývas", "accent_class": "3"}, {"form": "ankstývas", "accent_class": "1"}],
+      "sources": [
+        {"dictionary": "DŽ", "url": "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/?paieska=ankstyvas"},
+        {"dictionary": "BŽ", "url": "https://ekalba.lt/bendrines-lietuviu-kalbos-zodynas/?paieska=ankstyvas"}
+      ],
+      "forms": {"ankstyvais": [["ankstyvaĩs", "ankstývais"]]}
+    },
+    {
+      "lemma": "apsiaustas",
+      "status": "accepted",
+      "headwords": [{"form": "apsiaũstas", "accent_class": "2"}, {"form": "apsiáustas", "accent_class": "1"}],
+      "sources": [
+        {
+          "dictionary": "DŽ",
+          "url": "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/?paieska=apsiaustas"
+        }
+      ],
+      "forms": {"apsiaustas": [["apsiaũstas", "apsiáustas"]], "apsiaustu": [["apsiaustù", "apsiáustu"]]},
+      "note": "The noun. The participle àpsiaustas has no variant here."
+    },
+    {
+      "lemma": "asla",
+      "status": "accepted",
+      "headwords": [{"form": "aslà", "accent_class": "2"}, {"form": "aslà", "accent_class": "4"}],
+      "sources": [{"dictionary": "DŽ", "url": "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/?paieska=asla"}],
+      "forms": {"asloj": [["ãsloj", "aslõj"]], "aslon": [["ãslon", "aslõn"]]}
+    },
+    {
+      "lemma": "audra",
+      "status": "accepted",
+      "headwords": [{"form": "audrà", "accent_class": "4"}, {"form": "áudra", "accent_class": "1"}],
+      "sources": [{"dictionary": "DŽ", "url": "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/?paieska=audra"}],
+      "forms": {
+        "audra": [["audrà", "áudra"]],
+        "audros": [["audrõs", "áudros"], ["aũdros", "áudros"]],
+        "audrai": [["aũdrai", "áudrai"]],
+        "audrą": [["aũdrą", "áudrą"]],
+        "audras": [["audràs", "áudras"]]
+      }
+    },
+    {
+      "lemma": "gardus",
+      "status": "accepted",
+      "headwords": [{"form": "gardùs", "accent_class": "3"}, {"form": "gardùs", "accent_class": "4"}],
+      "sources": [
+        {"dictionary": "DŽ", "url": "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/?paieska=gardus"},
+        {"dictionary": "BŽ", "url": "https://ekalba.lt/bendrines-lietuviu-kalbos-zodynas/?paieska=gardus"}
+      ],
+      "forms": {
+        "gardų": [["gárdų", "gar̃dų"]],
+        "gardžia": [["gárdžia", "gardžià"]],
+        "gardžią": [["gárdžią", "gar̃džią"]],
+        "gardžios": [["gardžiõs"], ["gárdžios", "gar̃džios"]]
+      }
+    },
+    {
+      "lemma": "kardas",
+      "status": "accepted",
+      "headwords": [{"form": "kar̃das", "accent_class": "4"}, {"form": "kárdas", "accent_class": "3"}],
+      "sources": [
+        {"dictionary": "DŽ", "url": "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/?paieska=kardas"},
+        {"dictionary": "BŽ", "url": "https://ekalba.lt/bendrines-lietuviu-kalbos-zodynas/?paieska=kardas"}
+      ],
+      "forms": {"kardas": [["kar̃das", "kárdas"]], "kardu": [["kardù", "kárdu"]], "kardą": [["kar̃dą", "kárdą"]]}
+    },
+    {
+      "lemma": "kažin",
+      "status": "accepted",
+      "headwords": [{"form": "kažiñ", "accent_class": null}, {"form": "kažìn", "accent_class": null}],
+      "sources": [
+        {
+          "dictionary": "DŽ",
+          "url": "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/?paieska=ka%C5%BEin"
+        },
+        {"dictionary": "BŽ", "url": "https://ekalba.lt/bendrines-lietuviu-kalbos-zodynas/?paieska=ka%C5%BEin"}
+      ],
+      "forms": {"kažin": [["kažiñ", "kažìn"]]}
+    },
+    {
+      "lemma": "konteineris",
+      "status": "accepted",
+      "headwords": [{"form": "kontéineris", "accent_class": "1"}, {"form": "konteĩneris", "accent_class": "1"}],
+      "sources": [
+        {
+          "dictionary": "DŽ",
+          "url": "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/?paieska=konteineris"
+        },
+        {
+          "dictionary": "BŽ",
+          "url": "https://ekalba.lt/bendrines-lietuviu-kalbos-zodynas/?paieska=konteineris"
+        }
+      ],
+      "forms": {
+        "konteineris": [["kontéineris", "konteĩneris"]],
+        "konteinerio": [["kontéinerio", "konteĩnerio"]],
+        "konteinerį": [["kontéinerį", "konteĩnerį"]]
+      }
+    },
+    {
+      "lemma": "kupra",
+      "status": "accepted",
+      "headwords": [{"form": "kuprà", "accent_class": "2"}, {"form": "kuprà", "accent_class": "4"}],
+      "sources": [
+        {"dictionary": "DŽ", "url": "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/?paieska=kupra"},
+        {"dictionary": "BŽ", "url": "https://ekalba.lt/bendrines-lietuviu-kalbos-zodynas/?paieska=kupra"}
+      ],
+      "forms": {"kupron": [["kùpron", "kuprõn"]]}
+    },
+    {
+      "lemma": "kyboti",
+      "status": "accepted",
+      "headwords": [{"form": "kybóti", "accent_class": null}, {"form": "kýboti", "accent_class": null}],
+      "sources": [
+        {"dictionary": "DŽ", "url": "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/?paieska=kyboti"},
+        {"dictionary": "BŽ", "url": "https://ekalba.lt/bendrines-lietuviu-kalbos-zodynas/?paieska=kyboti"}
+      ],
+      "forms": {"kybojo": [["kybójo", "kýbojo"]]},
+      "note": "Past forms as printed: kybójo, kýbojo."
+    },
+    {
+      "lemma": "lieknas",
+      "status": "accepted",
+      "headwords": [{"form": "líeknas", "accent_class": "1"}, {"form": "liẽknas", "accent_class": "2"}],
+      "sources": [{"dictionary": "DŽ", "url": "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/?paieska=lieknas"}],
+      "forms": {
+        "lieknas": [["líeknas", "liẽknas"], ["liẽknas"], ["lieknàs"]],
+        "liekno": [["líekno", "liẽkno"], ["liẽkno"]],
+        "liekną": [["líekną", "liẽkną"], ["liẽkną"]]
+      },
+      "note": "The noun, a swampy meadow. The single-form cells are the adjective liẽknas (4), slim, which has no variant."
+    },
+    {
+      "lemma": "mėlynas",
+      "status": "accepted",
+      "headwords": [{"form": "mė́lynas", "accent_class": "1"}, {"form": "mė́lynas", "accent_class": "3a"}],
+      "sources": [
+        {
+          "dictionary": "DŽ",
+          "url": "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/?paieska=m%C4%97lynas"
+        },
+        {
+          "dictionary": "BŽ",
+          "url": "https://ekalba.lt/bendrines-lietuviu-kalbos-zodynas/?paieska=m%C4%97lynas"
+        }
+      ],
+      "forms": {
+        "mėlyna": [["mėlynà", "mė́lyna"], ["mė́lyna"]],
+        "mėlynose": [["mėlynosè", "mė́lynose"]],
+        "mėlynųjų": [["mėlynų̃jų", "mė́lynųjų"]]
+      }
+    },
+    {
+      "lemma": "narvas",
+      "status": "accepted",
+      "headwords": [{"form": "nar̃vas", "accent_class": "4"}, {"form": "nar̃vas", "accent_class": "2"}],
+      "sources": [
+        {"dictionary": "DŽ", "url": "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/?paieska=narvas"},
+        {"dictionary": "BŽ", "url": "https://ekalba.lt/bendrines-lietuviu-kalbos-zodynas/?paieska=narvas"}
+      ],
+      "forms": {"narvan": [["narvañ", "nar̃van"]]},
+      "note": "DŽ gives class 4, BŽ class 2."
+    },
+    {
+      "lemma": "nutolti",
+      "status": "accepted",
+      "headwords": [{"form": "nutõlti", "accent_class": null}, {"form": "nutólti", "accent_class": null}],
+      "sources": [{"dictionary": "DŽ", "url": "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/?paieska=tolti"}],
+      "forms": {
+        "nutolau": [["nutolaũ", "nutólau"]],
+        "nutolusios": [["nutõlusios", "nutólusios"]],
+        "nutolstančius": [["nutõlstančius", "nutólstančius"]]
+      },
+      "note": "Forms follow the root stress of each infinitive. The third person future is nutõls for both (an acute turns into a circumflex there)."
+    },
+    {
+      "lemma": "oi",
+      "status": "accepted",
+      "headwords": [{"form": "ói", "accent_class": null}, {"form": "òi", "accent_class": null}],
+      "sources": [
+        {"dictionary": "DŽ", "url": "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/?paieska=oi"},
+        {"dictionary": "BŽ", "url": "https://ekalba.lt/bendrines-lietuviu-kalbos-zodynas/?paieska=oi"}
+      ],
+      "forms": {"oi": [["ói", "òi"]]},
+      "note": "Interjection. The systems mark the second letter (oì, oĩ), which neither dictionary lists."
+    },
+    {
+      "lemma": "paberti",
+      "status": "accepted",
+      "headwords": [{"form": "pabérti", "accent_class": null}, {"form": "paber̃ti", "accent_class": null}],
+      "sources": [{"dictionary": "DŽ", "url": "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/?paieska=berti"}],
+      "forms": {"pabėrė": [["pabė́rė", "pàbėrė"]]},
+      "note": "Past forms as printed."
+    },
+    {
+      "lemma": "pakalnė",
+      "status": "accepted",
+      "headwords": [{"form": "pakal̃nė", "accent_class": "2"}, {"form": "pakálnė", "accent_class": "1"}],
+      "sources": [
+        {
+          "dictionary": "DŽ",
+          "url": "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/?paieska=pakaln%C4%97"
+        }
+      ],
+      "forms": {
+        "pakalnės": [["pakal̃nės", "pakálnės"]],
+        "pakalnę": [["pakal̃nę", "pakálnę"]],
+        "pakalnėje": [["pakal̃nėje", "pakálnėje"]],
+        "pakalnėj": [["pakal̃nėj", "pakálnėj"]]
+      }
+    },
+    {
+      "lemma": "pilkšvas",
+      "status": "accepted",
+      "headwords": [{"form": "pìlkšvas", "accent_class": "3"}, {"form": "pil̃kšvas", "accent_class": "4"}],
+      "sources": [
+        {
+          "dictionary": "DŽ",
+          "url": "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/?paieska=pilk%C5%A1vas"
+        }
+      ],
+      "forms": {"pilkšvas": [["pìlkšvas", "pil̃kšvas"], ["pìlkšvas", "pilkšvàs"]]}
+    },
+    {
+      "lemma": "pora",
+      "status": "accepted",
+      "headwords": [{"form": "porà", "accent_class": "3"}, {"form": "porà", "accent_class": "4"}],
+      "sources": [{"dictionary": "DŽ", "url": "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/?paieska=pora"}],
+      "forms": {
+        "pora": [["porà"], ["póra", "porà"]],
+        "porai": [["pórai", "põrai"]],
+        "porą": [["pórą", "põrą"]],
+        "poros": [["porõs"], ["póros", "põros"]]
+      }
+    },
+    {
+      "lemma": "raudonas",
+      "status": "accepted",
+      "headwords": [{"form": "raudónas", "accent_class": "1"}, {"form": "raudónas", "accent_class": "3"}],
+      "sources": [
+        {"dictionary": "DŽ", "url": "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/?paieska=raudonas"},
+        {"dictionary": "BŽ", "url": "https://ekalba.lt/bendrines-lietuviu-kalbos-zodynas/?paieska=raudonas"}
+      ],
+      "forms": {"raudonais": [["raudónais", "raudonaĩs"]], "raudonuosius": [["raudónuosius", "raudonúosius"]]}
+    },
+    {
+      "lemma": "rimtas",
+      "status": "accepted",
+      "headwords": [{"form": "rim̃tas", "accent_class": "4"}, {"form": "rìmtas", "accent_class": "3"}],
+      "sources": [
+        {"dictionary": "DŽ", "url": "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/?paieska=rimtas"},
+        {"dictionary": "BŽ", "url": "https://ekalba.lt/bendrines-lietuviu-kalbos-zodynas/?paieska=rimtas"}
+      ],
+      "forms": {"rimtas": [["rim̃tas", "rìmtas"], ["rimtàs", "rìmtas"]], "rimtai": [["rim̃tai", "rìmtai"], ["rimtaĩ"]]},
+      "note": "rìmtas is also the feminine accusative plural of class 3, where class 4 has rimtàs, so it gets no credit."
+    },
+    {
+      "lemma": "rymoti",
+      "status": "accepted",
+      "headwords": [{"form": "rymóti", "accent_class": null}, {"form": "rýmoti", "accent_class": null}],
+      "sources": [
+        {"dictionary": "DŽ", "url": "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/?paieska=rymoti"},
+        {"dictionary": "BŽ", "url": "https://ekalba.lt/bendrines-lietuviu-kalbos-zodynas/?paieska=rymoti"}
+      ],
+      "forms": {"rymojo": [["rymójo", "rýmojo"]], "rymos": [["rymõs", "rýmos"]]}
+    },
+    {
+      "lemma": "rūstus",
+      "status": "accepted",
+      "headwords": [{"form": "rūstùs", "accent_class": "4"}, {"form": "rūstùs", "accent_class": "3"}],
+      "sources": [
+        {
+          "dictionary": "DŽ",
+          "url": "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/?paieska=r%C5%ABstus"
+        },
+        {
+          "dictionary": "BŽ",
+          "url": "https://ekalba.lt/bendrines-lietuviu-kalbos-zodynas/?paieska=r%C5%ABstus"
+        }
+      ],
+      "forms": {
+        "rūsčiai": [["rū̃sčiai", "rū́sčiai"]],
+        "rūstūs": [["rū̃stūs", "rū́stūs"]],
+        "rūstų": [["rū̃stų", "rū́stų"]]
+      },
+      "note": "The adverbs rū̃sčiai and rū́sčiai are both printed."
+    },
+    {
+      "lemma": "sa",
+      "status": "accepted",
+      "headwords": [{"form": "sà", "accent_class": null}, {"form": "sã", "accent_class": null}],
+      "sources": [
+        {"dictionary": "DŽ", "url": "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/?paieska=sa"},
+        {"dictionary": "BŽ", "url": "https://ekalba.lt/bendrines-lietuviu-kalbos-zodynas/?paieska=sa"}
+      ],
+      "forms": {"sa": [["sà", "sã"]]},
+      "note": "Interjection."
+    },
+    {
+      "lemma": "skliautas",
+      "status": "accepted",
+      "headwords": [{"form": "skliaũtas", "accent_class": "4"}, {"form": "skliaũtas", "accent_class": "2"}],
+      "sources": [{"dictionary": "DŽ", "url": "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/?paieska=skliautas"}],
+      "forms": {"skliautai": [["skliautaĩ", "skliaũtai"]]}
+    },
+    {
+      "lemma": "skrupulas",
+      "status": "accepted",
+      "headwords": [{"form": "skrùpulas", "accent_class": "3b"}, {"form": "skrùpulas", "accent_class": "1"}],
+      "sources": [{"dictionary": "DŽ", "url": "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/?paieska=skrupulas"}],
+      "forms": {"skrupulam": [["skrupulám", "skrùpulam"]]}
+    },
+    {
+      "lemma": "speigas",
+      "status": "accepted",
+      "headwords": [{"form": "speĩgas", "accent_class": "4"}, {"form": "spéigas", "accent_class": "1"}],
+      "sources": [{"dictionary": "DŽ", "url": "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/?paieska=speigas"}],
+      "forms": {
+        "speigas": [["speĩgas", "spéigas"]],
+        "speigo": [["speĩgo", "spéigo"]],
+        "speigą": [["speĩgą", "spéigą"]]
+      }
+    },
+    {
+      "lemma": "stingti",
+      "status": "accepted",
+      "headwords": [{"form": "stìngti", "accent_class": null}, {"form": "stiñgti", "accent_class": null}],
+      "sources": [{"dictionary": "DŽ", "url": "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/?paieska=stingti"}],
+      "forms": {"stingo": [["stìngo", "stiñgo"]]}
+    },
+    {
+      "lemma": "sustingti",
+      "status": "accepted",
+      "headwords": [{"form": "sustìngti", "accent_class": null}, {"form": "sustiñgti", "accent_class": null}],
+      "sources": [{"dictionary": "DŽ", "url": "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/?paieska=stingti"}],
+      "forms": {"sustingsta": [["sustìngsta", "sustiñgsta"]], "sustingdavo": [["sustìngdavo", "sustiñgdavo"]]}
+    },
+    {
+      "lemma": "tolti",
+      "status": "accepted",
+      "headwords": [{"form": "tólti", "accent_class": null}, {"form": "tõlti", "accent_class": null}],
+      "sources": [
+        {"dictionary": "DŽ", "url": "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/?paieska=tolti"},
+        {"dictionary": "BŽ", "url": "https://ekalba.lt/bendrines-lietuviu-kalbos-zodynas/?paieska=tolti"}
+      ],
+      "forms": {"tolstančią": [["tõlstančią", "tólstančią"]], "tolo": [["tólo", "tõlo"], ["tólo"]]},
+      "note": "The single-form cell is the adverbial iš tólo, a different word."
+    },
+    {
+      "lemma": "truputis",
+      "status": "accepted",
+      "headwords": [{"form": "trupùtis", "accent_class": "2"}, {"form": "trùputis", "accent_class": "1"}],
+      "sources": [{"dictionary": "DŽ", "url": "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/?paieska=truputis"}],
+      "forms": {"truputį": [["trupùtį", "trùputį"]]}
+    },
+    {
+      "lemma": "šitas",
+      "status": "accepted",
+      "headwords": [{"form": "šìtas, šità", "accent_class": "4"}, {"form": "šìtas, šìta", "accent_class": "1"}],
+      "sources": [
+        {
+          "dictionary": "DŽ",
+          "url": "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/?paieska=%C5%A1itas"
+        },
+        {"dictionary": "BŽ", "url": "https://ekalba.lt/bendrines-lietuviu-kalbos-zodynas/?paieska=%C5%A1itas"}
+      ],
+      "forms": {
+        "šita": [["šità", "šìta"]],
+        "šitam": [["šitám", "šìtam"]],
+        "šitie": [["šitiẽ", "šìtie"]],
+        "šitos": [["šitõs", "šìtos"], ["šìtos"]],
+        "šitose": [["šitosè", "šìtose"]],
+        "šituo": [["šituõ", "šìtuo"]],
+        "šituos": [["šituõs", "šìtuos"]],
+        "šitus": [["šitùs", "šìtus"]],
+        "šitų": [["šitų̃", "šìtų"]]
+      }
+    },
+    {
+      "lemma": "šmeižtas",
+      "status": "accepted",
+      "headwords": [{"form": "šmeĩžtas", "accent_class": "4"}, {"form": "šmeĩžtas", "accent_class": "2"}],
+      "sources": [
+        {
+          "dictionary": "DŽ",
+          "url": "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/?paieska=%C5%A1mei%C5%BEtas"
+        },
+        {
+          "dictionary": "BŽ",
+          "url": "https://ekalba.lt/bendrines-lietuviu-kalbos-zodynas/?paieska=%C5%A1mei%C5%BEtas"
+        }
+      ],
+      "forms": {"šmeižtai": [["šmeižtaĩ", "šmeĩžtai"]]}
+    },
+    {
+      "lemma": "ūkana",
+      "status": "accepted",
+      "headwords": [{"form": "ū́kana", "accent_class": "1"}, {"form": "ūkanà", "accent_class": "3a"}],
+      "sources": [
+        {
+          "dictionary": "DŽ",
+          "url": "https://ekalba.lt/dabartines-lietuviu-kalbos-zodynas/?paieska=%C5%ABkana"
+        },
+        {"dictionary": "BŽ", "url": "https://ekalba.lt/bendrines-lietuviu-kalbos-zodynas/?paieska=%C5%ABkana"}
+      ],
+      "forms": {
+        "ūkanoje": [["ū́kanoje", "ūkanojè"]],
+        "ūkanoj": [["ū́kanoj", "ūkanõj"]],
+        "ūkanomis": [["ū́kanomis", "ūkanomìs"]],
+        "ūkanos": [["ūkanõs", "ū́kanos"], ["ū́kanos"]]
+      }
+    },
+    {
+      "lemma": "juodas",
+      "status": "attested",
+      "headwords": [{"form": "júodas", "accent_class": "3"}, {"form": "júodas", "accent_class": "1"}],
+      "sources": [{"dictionary": "LKŽ", "url": "https://ekalba.lt/lietuviu-kalbos-zodynas/?paieska=juodas"}],
+      "forms": {"juoda": [["juodà", "júoda"], ["júoda"]], "juodos": [["juodõs", "júodos"], ["júodos"]]}
+    },
+    {
+      "lemma": "kelis",
+      "status": "attested",
+      "headwords": [{"form": "kẽlis", "accent_class": "2"}, {"form": "kelỹs", "accent_class": "4"}],
+      "sources": [{"dictionary": "LKŽ", "url": "https://ekalba.lt/lietuviu-kalbos-zodynas/?paieska=kelis"}],
+      "forms": {
+        "keliai": [["kẽliai", "keliaĩ"], ["keliaĩ"]],
+        "keliais": [["kẽliais", "keliaĩs"], ["keliaĩs"], ["kẽliais"]],
+        "kelių": [["kẽlių", "kelių̃"], ["kelių̃"]],
+        "kely": [["kẽly", "kelỹ"], ["kelỹ"]]
+      },
+      "note": "The knee. The single-form cells are kẽlias (4), road, and kelì (4), how many."
+    },
+    {
+      "lemma": "spindulys",
+      "status": "attested",
+      "headwords": [
+        {"form": "spindulỹs", "accent_class": "3b"},
+        {"form": "spindulỹs", "accent_class": "3a"},
+        {"form": "spindùlis", "accent_class": "2"}
+      ],
+      "sources": [{"dictionary": "LKŽ", "url": "https://ekalba.lt/lietuviu-kalbos-zodynas/?paieska=spindulys"}],
+      "forms": {
+        "spinduliai": [["spinduliaĩ", "spindùliai"]],
+        "spindulio": [["spiñdulio", "spìndulio", "spindùlio"]],
+        "spinduliuose": [["spinduliuosè", "spindùliuose"]],
+        "spindulius": [["spiñdulius", "spìndulius", "spinduliùs"]],
+        "spindulių": [["spindulių̃", "spindùlių"]]
+      }
+    },
+    {
+      "lemma": "tarpas",
+      "status": "attested",
+      "headwords": [
+        {"form": "tárpas", "accent_class": "1"},
+        {"form": "tárpas", "accent_class": "3"},
+        {"form": "tar̃pas", "accent_class": "4"},
+        {"form": "tar̃pas", "accent_class": "2"}
+      ],
+      "sources": [{"dictionary": "LKŽ", "url": "https://ekalba.lt/lietuviu-kalbos-zodynas/?paieska=tarpas"}],
+      "forms": {
+        "tarpu": [["tárpu", "tarpù"]],
+        "tarpo": [["tárpo", "tar̃po"]],
+        "tarpan": [["tárpan", "tarpañ", "tar̃pan"]]
+      }
+    },
+    {
+      "lemma": "tartum",
+      "status": "attested",
+      "headwords": [{"form": "tar̃tum", "accent_class": null}, {"form": "tartum̃", "accent_class": null}],
+      "sources": [{"dictionary": "LKŽ", "url": "https://ekalba.lt/lietuviu-kalbos-zodynas/?paieska=tartum"}],
+      "forms": {"tartum": [["tar̃tum", "tartum̃"]]}
+    },
+    {
+      "lemma": "tolis",
+      "status": "attested",
+      "headwords": [{"form": "tõlis", "accent_class": "2"}, {"form": "tolỹs", "accent_class": "4"}],
+      "sources": [{"dictionary": "LKŽ", "url": "https://ekalba.lt/lietuviu-kalbos-zodynas/?paieska=tolis"}],
+      "forms": {"tolių": [["tõlių", "tolių̃"]], "toly": [["tõly", "tolỹ"]], "tolyje": [["tõlyje", "tolyjè"]]}
+    },
+    {
+      "lemma": "visai",
+      "status": "attested",
+      "headwords": [{"form": "visái", "accent_class": null}, {"form": "visaĩ", "accent_class": null}],
+      "sources": [{"dictionary": "LKŽ", "url": "https://ekalba.lt/lietuviu-kalbos-zodynas/?paieska=visai"}],
+      "forms": {"visai": [["visái", "visaĩ"]]}
+    },
+    {
+      "lemma": "šaltas",
+      "status": "attested",
+      "headwords": [{"form": "šáltas", "accent_class": "3"}, {"form": "šáltas", "accent_class": "1"}],
+      "sources": [{"dictionary": "LKŽ", "url": "https://ekalba.lt/lietuviu-kalbos-zodynas/?paieska=%C5%A1altas"}],
+      "forms": {
+        "šalta": [["šaltà", "šálta"], ["šálta"]],
+        "šaltos": [["šaltõs", "šáltos"], ["šáltos"]],
+        "šalti": [["šaltì", "šálti"], ["šálti"]]
+      },
+      "note": "The single-form cells are the other cases and the infinitive šálti."
+    }
+  ]
+}

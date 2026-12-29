@@ -183,6 +183,46 @@ def suite_3_tables(s3: dict[str, Any]) -> list[str]:
         out.append("| --- | --- | --- | --- | --- | --- | --- |")
         for pr in s3["paired"]:
             out.append(f"| {pr['system']} | {pr['versus']} | {_paired_cells(pr)}")
+    if s3.get("variant_aware"):
+        out += ["", "#### Strict and variant-aware scores", ""] + variant_tables(s3)
+    return out
+
+
+def variant_tables(s3: dict[str, Any]) -> list[str]:
+    """Strict and variant-aware counts side by side. The strict score stays the main one."""
+    va = s3["variant_aware"]
+    out = [
+        f"{va['pool_tokens']:,} of the {s3['tokens_used']:,} tokens ({va['pool_spellings']:,} spellings) are wrong under the strict score in at least one system. "
+        f"{va['looked_up_spellings']:,} of those spellings, holding {va['looked_up_tokens']:,} of the tokens "
+        f"({100 * va['looked_up_tokens'] / max(1, va['pool_tokens']):.1f}%), were looked up; the rest get no credit. The last column estimates the credit if all had been looked up, from a random sample of the less frequent words. "
+        f"The list has {va['accepted_entries']} words with an accepted variant and {va['attested_entries']} attested only in LKŽ.",
+        "",
+        "| System | Strict (main) | 95% CI | Variant-aware | 95% CI | Credited | LKŽ only, not credited | Errors looked up | Whole sentences, strict → variant-aware | Estimated credit with full lookup |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    strict = {y["system"]: y for y in s3["systems"]}
+    for v in va["systems"]:
+        y = strict[v["system"]]
+        est = v.get("estimated_full_credit")
+        estimate = f"{est['tokens']:,} ({est['ci95'][0]:,}–{est['ci95'][1]:,})" if est else "–"
+        out.append(
+            f"| {v['system']} | {_frac(y['token_exact'], y['token_total'])} ({y['token_pct']:.2f}%) | {_ci(y['token_ci95'])} "
+            f"| {_frac(v['token_exact'], v['token_total'])} ({v['token_pct']:.2f}%) | {_ci(v['token_ci95'])} | {v['credited']:,} | {v['attested_not_credited']:,} "
+            f"| {_frac(v['errors_looked_up'], y['token_total'] - y['token_exact'])} "
+            f"| {y['sent_exact']:,} → {v['sent_exact']:,} ({y['sent_pct']:.2f}% → {v['sent_pct']:.2f}%) | {estimate} |"
+        )
+    out += [
+        "",
+        "Paired comparisons under both scores (difference = first minus second; p-values are not adjusted for the number of comparisons):",
+        "",
+        "| System | Versus | Strict: difference (pp) | 95% CI (pp) | McNemar p | Variant-aware: difference (pp) | 95% CI (pp) | McNemar p |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for a, b in zip(s3["paired"], va["paired"], strict=True):
+        cells = " | ".join(
+            f"{pr['diff_pp']:+.2f} | {pr['diff_ci95_pp'][0]:+.2f} to {pr['diff_ci95_pp'][1]:+.2f} | {_p(pr['mcnemar_p'])}" for pr in (a, b)
+        )
+        out.append(f"| {a['system']} | {a['versus']} | {cells} |")
     return out
 
 
