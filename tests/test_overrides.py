@@ -127,6 +127,12 @@ def test_spellings_shared_with_another_noun_are_not_overridden(form: str) -> Non
     assert "aukštumoje" in lex
 
 
+@pytest.mark.parametrize("form", ["slogos", "aukštuma"])
+def test_spellings_with_a_second_stress_in_another_case_are_left_to_grammar(form: str) -> None:
+    # slogõs (gen. sg.) / slõgos (nom. pl.); aukštumà (nom. sg.) / áukštuma (ins. sg.)
+    assert form not in UserLexicon(OVERRIDES_PATH)
+
+
 def test_cli_and_helpers_can_turn_overrides_off(capsys: pytest.CaptureFixture[str]) -> None:
     from kirtis import accentuate, predict
     from kirtis.cli import main
@@ -158,3 +164,49 @@ def test_a_missing_bundled_overrides_file_warns(tmp_path: Path, monkeypatch: pyt
     with pytest.warns(RuntimeWarning, match="overrides.json"):
         eng = _engine(tmp_path)
     assert eng.accentuate("sūrio").tokens[0].source != "curated_override"
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Tą patį vakarą jis grįžo.", "pãtį"),
+        ("Tą pačią dieną ji išvyko.", "pãčią"),
+        ("Man pačiai įdomu.", "pãčiai"),
+    ],
+)
+def test_pats_has_a_circumflex_on_the_stem(tmp_path: Path, text: str, expected: str) -> None:
+    tok = next(t for t in _engine(tmp_path).accentuate(text).tokens if t.key == word_key(expected))
+    assert (tok.kirtis, tok.source) == (expected, "curated_override")
+
+
+def test_pacios_is_left_to_grammar(tmp_path: Path) -> None:
+    # pačiõs (genitive singular) / pãčios (nominative plural)
+    assert _engine(tmp_path).accentuate("pačios").tokens[0].source != "curated_override"
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Sunku prisiminti jo veidą.", "prisimiñti"),
+        ("Prisiminkite šį vardą.", "Prisimiñkite"),
+        ("Noriu jums priminti taisykles.", "primiñti"),
+        ("Močiutė man primindavo pietus.", "primiñdavo"),
+        ("Reikia atsiminti slaptažodį.", "atsimiñti"),
+        ("Lengva įsiminti šį numerį.", "įsimiñti"),
+        ("Nenusiminkite dėl nesėkmės.", "Nenusimiñkite"),
+        ("Atminkite, kad laikas brangus.", "Atmiñkite"),
+        ("Reikia ginti savo teises.", "gìnti"),
+        ("Gink Dieve, pavėluosime.", "Gìnk"),
+        ("Žmogus turi teisę gintis teisme.", "gìntis"),
+        ("Apsiginkite patys.", "Apsigìnkite"),
+    ],
+)
+def test_remember_and_defend_verbs(tmp_path: Path, text: str, expected: str) -> None:
+    tok = next(t for t in _engine(tmp_path).accentuate(text).tokens if t.key == word_key(expected))
+    assert (tok.kirtis, tok.source) == (expected, "curated_override")
+
+
+@pytest.mark.parametrize("word", ["prisimintų", "primintų", "gintų", "apgintų"])
+def test_conditional_that_is_also_a_participle_is_not_overridden(tmp_path: Path, word: str) -> None:
+    # prisimiñtų "would remember" / prisimintų̃ įvykių "of remembered events"
+    assert _engine(tmp_path).accentuate(word).tokens[0].source != "curated_override"
