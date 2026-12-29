@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Kur dingo balsai?</title>
+<style>body{max-width:780px;margin:auto;padding:20px;background:#fcfaf5;color:#182831;font:17px/1.5 system-ui}header{position:sticky;top:0;background:#fcfaf5;padding:10px 0;border-bottom:1px solid #ccc}audio{width:100%}button{cursor:pointer;background:#e2e8ee;border:0;border-radius:6px;padding:7px;margin:2px;font:inherit}.bad{background:#ffdad5}.maybe{background:#ffe7ab}.ok{background:#d6ecd9}section{border-bottom:1px solid #ddd;padding:16px 0}small{color:#546577}p{margin:6px 0}</style>
+<h1>Kur dingo balsai?</h1>
+Click a line or an accented word to replay it. ★ marks a curated contrast. Other targets are Kirtis predictions. Green means detector agreement, amber means uncertain or conflicting prominence, red means the strict gate rejected it. Short words may be unstressed in connected speech.
+<header><audio controls id="player" src="data:audio/wav;base64,AUDIO64"></audio><div id="info">Select a word for details.</div></header>
+CARDS
+<script>
+const player=document.querySelector('audio'),info=document.querySelector('#info');
+let end=Infinity;
+function playAt(a,b){end=b;player.currentTime=Math.max(0,a);player.play()}
+function tick(){if(player.currentTime>=end){player.pause();end=Infinity}requestAnimationFrame(tick)}
+tick()
+</script>

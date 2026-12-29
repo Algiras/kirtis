@@ -26,6 +26,10 @@ python examples/tts_manifest.py my-recordings.jsonl out/my-training.jsonl --supp
 python examples/tts_manifest.py my-text.jsonl out/my-predictions.jsonl --model Algimantas/kirtis-v2
 ```
 
+For a trainable backend, import `kirtis.tts_input.phone_tokens(record)` to retain the Kirtis IPA modifiers and distinguish `<acute>`, `<circumflex>`, `<short>`, and `<syllable>`. The accent token appears immediately before its stressed syllable. `piper_phonemes(record)` encodes those four tokens as U+E100 through U+E103. Give each a distinct ID in a custom Piper phoneme map. Use the same map at training and inference, and expand numbers before encoding. The symbols require acoustic training.
+
+Run `python examples/check_tts_inputs.py out/pairs.jsonl` to verify that the two arms produce different model inputs before synthesis. Add `--output out/model-input-pairs.jsonl` to export accent tokens and Piper encodings for both arms.
+
 Choose the backend that can use the labels:
 
 | Backend capability | Integration |
@@ -35,6 +39,52 @@ Choose the backend that can use the labels:
 | Plain text | Send normalized Lithuanian text to a Lithuanian-capable voice and test whether it honors marked input. Support for Lithuanian sounds and prosody depends on the voice. |
 
 A TTS checkpoint also needs Lithuanian speech recordings or a multilingual voice with suitable coverage. Kirtis provides the text side and links to training recordings. For additional coverage, [CLARIN-LT SING](https://hdl.handle.net/20.500.11821/98) provides 200 hours from 20 speakers with IPA tiers under its own NewGenLTU openRAIL-D license.
+
+## Scale training with LIEPA-3
+
+[LIEPA-3](https://hdl.handle.net/20.500.11821/101) provides about 10,000 hours of native speech under CC BY 4.0. The Hugging Face mirror supplies pinned Parquet shards for prompted reading (`read`), phonetic annotations (`phon`), spontaneous speech (`spon`), and dialect speech (`dial`).
+
+```sh
+python training/liepa3_shards.py inventory --output out/liepa3/shards.json
+python training/liepa3_prepare.py read out/read-00000.parquet read/train-00000.parquet \
+  out/liepa3/read-00000/manifest.jsonl --inventory out/liepa3/shards.json
+python training/liepa3_prepare.py phon out/phon-00000.parquet phon/train-00000-of-00136.parquet \
+  out/liepa3/phon-00000.jsonl --inventory out/liepa3/shards.json
+```
+
+Download the two example shards from the pinned URLs in the inventory. The preparation command verifies the shard checksum and supports exact-text exclusions with repeated `--exclude <manifest.jsonl>`. READ manifests contain resampled native audio, speaker IDs, and predicted Kirtis labels. PHON manifests contain stress decoded from the source phonetic tier, with unknown labels left unmarked. Keep the two label provenances when training.
+
+Use READ speaker IDs in shared acoustic training. PHON supplies aligned supervision for the stress frontend and audio checker. For spontaneous clips, use audio and transcripts for alignment training, and identify individual speakers before adding clips to speaker-conditioned TTS. Retain the dialect label and original transcription for DIAL. Keep a single-speaker adaptation stage for the deployment voice. For a multi-shard run, assign stable speaker IDs globally, exclude the evaluation recording and text groups, and bound the local shard cache.
+
+On Apple Silicon, put each training stage after `python training/mac_training_guard.py --scratch out/liepa3 --`. The guard serializes guarded jobs, lowers CPU priority, caps PyTorch Metal allocations, and checks memory pressure and disk usage. By default it requires a 14 GiB disk reserve and permits up to 4 GiB of additional disk use during one guarded job. Put resumable checkpoints on that filesystem.
+
+With the local LIEPA-3 Piper pilot staged, compare ordinary batching with length bucketing on the same small sample:
+
+```sh
+python3 training/benchmark_mac_piper.py --output out/native-voice/mac-quick-test
+```
+
+The benchmark runs both arms serially under the Mac guard. It writes training throughput, audio padding, and matched held-out WAVs. It uses a temporary feature cache and saves no checkpoints. Use a fresh output directory and add `--bucket-first` to check the effect of run order.
+
+The local Piper trainer also supports `--mac-alignment`. Piper's Cython search still runs on the CPU. The Mac path derives the valid lengths from the padding mask boundaries and copies both length vectors to the CPU together. To check path parity and time the alignment on Metal:
+
+```sh
+p=out/native-voice/piper
+PYTHONPATH="$p/source/src:src:training" "$p/venv/bin/python" training/piper_mac_alignment.py
+```
+
+For a 64-update continuation from the local 650-update voice, choose a fresh output directory:
+
+```sh
+p=out/native-voice/piper
+run=out/native-voice/mac-finetune-rerun
+PYTHONPATH="$p/source/src:src:training" python3 training/mac_training_guard.py \
+  --scratch "$run" --max-growth-gib 2.5 -- "$p/venv/bin/python" -u "$p/fit.py" \
+  --device mps --batch 8 --steps 64 --train-limit 512 --dev-limit 24 \
+  --checkpoint-every 1000 --init-ckpt "$p/expanded/voice.ckpt" \
+  --vocab-manifest out/native-voice/eval/prompts-pairs-all.jsonl \
+  --mac-alignment --length-bucketing --skip-before --output "$run"
+```
 
 ## Listen to the same voice with two frontends
 

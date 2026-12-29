@@ -59,21 +59,37 @@ def render(args: argparse.Namespace) -> None:
     print(f"Rendered {len(outputs) * 2} candidates using source labels and their controlled contrasts")
 
 
+def make_audio_checker(
+    align_model: Path, stress_model: Path, device: str, thresholds_path: Path | None = None,
+) -> Any:
+    from ltstress.alignment import Aligner
+    from ltstress.check import Checker, FrameModel, load_thresholds
+
+    class PortableFrameModel(FrameModel):
+        def _logits(self, model: Any, device: str, x: Any, mask: Any) -> Any:
+            # ltstress converts these posteriors to NumPy.
+            return super()._logits(model, device, x, mask).cpu()
+
+    thresholds, source = load_thresholds(thresholds_path, stress_model)
+    aligner = Aligner(model=str(align_model), device=device)
+    detector = PortableFrameModel(stress_model, device=device)
+    if device.startswith("mps"):
+        # The upstream code otherwise aliases MPS modules as CPU fallbacks.
+        aligner._cpu = None
+        detector._cpu = None
+    return Checker(
+        aligner, detector, thresholds,
+        model_name=str(stress_model), thresholds_path=source,
+    )
+
+
 def check_audio(args: argparse.Namespace) -> None:
     import torch
-    from ltstress.alignment import Aligner
-    from ltstress.check import Checker, FrameModel, load_thresholds, process_record
+    from ltstress.check import process_record
 
     if args.device == "cpu":
         torch.set_num_threads(args.threads)
-    thresholds, threshold_path = load_thresholds(args.thresholds, args.stress_model)
-    checker = Checker(
-        Aligner(model=str(args.align_model), device=args.device),
-        FrameModel(args.stress_model, device=args.device),
-        thresholds,
-        model_name=str(args.stress_model),
-        thresholds_path=threshold_path,
-    )
+    checker = make_audio_checker(args.align_model, args.stress_model, args.device, args.thresholds)
     if args.recordings is not None:
         checks = [process_record(checker, row, None) for row in load_rows(args.recordings)]
         write_jsonl(args.output, checks)

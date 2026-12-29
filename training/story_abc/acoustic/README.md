@@ -1,0 +1,23 @@
+# Acoustic ABC • private experiment
+
+The 34-line clock story uses the same fixed voice, Kirtis phones and initial random seed 307 as the current comparison. Each condition has one take per line. The story is synthesized in order in batches of four. Repeated text keeps separate controls by line index. No Google or LIEPA-3 waveform, pitch or timing is used for training or generation. No Praat resynthesis or post-decoder pitch, duration or energy editing is used. Samples are peak scaled and concatenated with the same fixed gaps as the earlier player.
+
+## Training
+
+The input adapter projects a 12-dimensional sequence into the 1024-dimensional acoustic embedding at target codec frames. It leaves reference frames and unconditional guidance untouched. The last three acoustic transformer blocks update attention Q/K/V/O projections. The output audio heads and new projection also update. The original Kirtis phone encoder, text embeddings, ABC predictor, and codec are frozen. The backbone loads deep.pt before full.pt. Native SING targets are word aligned. Syllable times are approximate. Relative log pitch, energy, pauses, prominence, lexical accent and position produce frame-level control inputs. Duration determines frame allocation. The previously fitted ABC predictor plus the fixed story direction file produces the controls at inference. The total requested duration varies with predictions, so this measures the complete controlled system.
+
+Development loss uses the same 32 excluded native clips and fixed random masks each time. The off condition disables only the new projection in the updated network. Development is used for checkpoint selection. It is not a blind test. The annotation provenance field distinguishes manually specified contrasts from automatic stress estimates. Accent position and pitch accent are separate failures. Automatic scores are not a listening preference test.
+
+## Replay
+
+Run from the existing private fullph/story/acoustic layout. The adjacent story experiment provides abc.pt, native.pt, controller.py, abcnet.py and controls.json. In the story directory run plans.py. The model requires the matching OmniVoice 0.2.1 CUDA environment, full.pt, deep.pt and fixed.wav. Training also needs the private SING segments from send.py, set.json, times.json, plans.pt and rain.json (the clock inputs under the legacy name). For inference run replay.py with the matching acoustic.pt and the same plans.pt. Run align.py, asr.py and ltstress check for inputs.jsonl, then audit.py with Kirtis on PYTHONPATH. Baseline, post and Google comparisons live in the parent folder. Run stats.py, report.py and listen.py for the summary.
+
+## Dataset scope
+
+Private local sample only. Includes the 2400 SING records in the acoustic experiment, 2086 matched LIEPA-3 candidates, 43 Gemini reference recordings, earlier diagnostic variants and the story runs. Excludes assembled comparison playlists and alternate copies of the same references. Two older rain takes share PCM with another take and remain flagged. Use id plus word index and sentence for stress, never a global majority vote. context.csv lists forms with multiple automatic readings and includes the explicitly curated contrasts. Other readings may reflect labeling errors. A peak flag means a sample reached the digital limit. Native review remains pending. Word-level detector scores are available on the story and rain checks. No independent detector pass is claimed on other recordings.
+
+The JSONL stores f0 every 10 ms from pitch_t0 in seconds (0 means unvoiced), 20 ms RMS in dB, automatic labels, phrase cues, split and flags. SING estimated_syllables uses log pitch relative to median voiced pitch, log energy relative to the 75th percentile, capped pauses and heuristic prominence. Gemini and variants are excluded from training. Preserve LIEPA-3 source metadata and original attribution in each record. This local file is not licensed as a public combined dataset.
+
+## Control sweep
+
+Full strength is the first run in this directory. The half directory changes only the projected vector multiplier to 0.5. Both use the checkpoint selected at 1600 examples by full-strength validation loss. The gain sweep used the same development set. Scores on unseen text exclude lines 29 and 30 because a normalized SING transcript also says Labas rytas. The half strength and full strength timelines are identical. Replay from the package root with python replay.py or python half/replay.py in separate copies to avoid reusing output names. The model needs k2-fsa/OmniVoice available on first load. The package includes private text and controls for replay. Do not distribute.

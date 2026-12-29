@@ -1,0 +1,21 @@
+# Lithuanian grammatical and phrase conditioning
+
+This private experiment continues the acoustic ABC checkpoint with the ABC input gain fixed at 0.5. The unchanged current story baseline, the earlier full-strength acoustic ABC voice, the new grammar run and the existing Gemini reference are in the comparison page. No Gemini audio is used in training or to set the directions. The original seed 307, synthetic speaker, duration predictions and 34-line order are retained for the new story. No waveform prosody edits.
+
+## What changed
+
+Stanza Lithuanian alksnis_nocharlm POS with fasttextwiki runs on pretokenized sentences. features.py aligns current and adjacent part-of-speech indicators, inflectional features, dependency on adjacent words, question category, boundary position, syllable position and focus to estimated syllable spans. Phrase boundaries are punctuation-based. refine.py uses the Kirtis morphological lexicon only when the supplied accent selects a unique POS across the matching signatures. It replaces only agreed morphological attributes, discarding features for an incompatible POS. changes.json preserves the affected occurrences. This is conditioned on a supplied accent and is not an independent word-sense classifier. A new 75-to-128-to-1024 projection adds these cues to target audio frames only. The existing ABC projection, last three blocks of Q/K/V/O projections and audio output heads also train. Training blends native controls and predicted controls equally while retaining native alignment. Inference uses predicted timing and the existing story directions.
+
+## Regression contract
+
+select.py chooses one sentence per surface form and observed reading from the previous private context.csv, preferring curated story contrasts and contexts absent from earlier training. cases.json contains 191 cases across 94 forms. The story is synthesized at 32 decoding steps. The extra 171 full-sentence clips use 20 steps as a lower-cost diagnostic, with multiple targets sharing a clip when possible. The ten curated readings are in the story. The remaining targets are provisional. A mismatch can reflect a bad prediction, wrong context, synthesis failure or detector error. The automatic regression measures realization of the supplied pronunciation, not naturalness. Keep native review pending. Normalize case and punctuation before checking overlap. Earlier weights and the frozen ABC predictor may have seen examples removed from this update. Do not describe the 94 forms as an independent gold test.
+
+## Files
+
+Run regression.py against cases.json and allreport.jsonl with the Kirtis src directory on PYTHONPATH. Readings are checked at the original zero-based word index. Open regression.html alongside the named WAV files. The story page listen.html is self-contained. scores.csv also has a 32-line comparison excluding both Labas rytas repetitions. Speaker and transcript reuse mean the development clips are for checkpoint selection only. The loss with grammar disabled is a within-checkpoint ablation. The same model parameters and ABC controls stay active.
+
+The replay folder requires OmniVoice 0.2.1, a CUDA environment and access to k2-fsa/OmniVoice. Run python replay.py from the extracted directory. The private model files include the inputs used by the phone bank. Keep the scripts and original corpus paths local. No original SING or LIEPA audio is distributed.
+
+## Execution notes
+
+The original training process used eight clips per batch. A long batch exceeded T4 memory after the 800-clip checkpoint. resume.py reloaded those weights, reset AdamW state and used two batches of four per update for the remainder. The original 800-clip checkpoint won the enabled-condition model selection and is used in the recordings. The starting half-ABC loss was 4.93320. At 800 clips development loss was 4.94285 with context and 4.93341 with the grammatical and phrase projection disabled. At 1600 it was 4.94393 and 4.93584, at 2256 it was 4.94913 and 4.93598. Lower is better. The model contains 772,926,305 parameters including the codec. The separate frozen ABC predictor has 37,959 parameters. 27,544,448 parameters were trainable. Removing normalized overlaps from this pass does not erase the initialization checkpoint's prior exposure.
