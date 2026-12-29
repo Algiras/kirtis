@@ -27,6 +27,7 @@ def cue_matches(cue: dict[str, Any], tokens: list[str], idx: int) -> bool:
     - `prev_number`: a number written in digits comes right before it ("2,5 metro")
     - `next`: the word right after it, with no punctuation between, matches one of these
     - `near`: one of these is within `NEAR_WINDOW` words on either side
+    - `sentence`: one of these is anywhere in the sentence
     - `not_next_ending`: the word right after it does not end like this
     - `not_next`, `unless`: none of these comes right after it, or anywhere in the sentence
     """
@@ -41,6 +42,8 @@ def cue_matches(cue: dict[str, Any], tokens: list[str], idx: int) -> bool:
     if "next" in cue and not _hit(nxt, cue["next"]):
         return False
     if "near" in cue and not _hit(before[-NEAR_WINDOW:] + after[:NEAR_WINDOW], cue["near"]):
+        return False
+    if "sentence" in cue and not _hit(before + after, cue["sentence"]):
         return False
     if "not_next_ending" in cue and nxt and nxt[0].endswith(tuple(cue["not_next_ending"])):
         return False
