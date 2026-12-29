@@ -91,6 +91,9 @@ def test_homograph_paradigms_added_from_wiktionary_and_lkz():
         ("aukštuma", "NOUN|Case=Nom|Number=Sing", "aukštumà"),
         ("aukštuma", "NOUN|Case=Ins|Number=Sing", "áukštuma"),
         ("aukštuma", "NOUN|Case=Voc|Number=Sing", "áukštuma"),
+        # 1 var̃nas (4) "raven"; várna (1) "crow"
+        ("varnas", "NOUN|Case=Nom|Number=Sing", "var̃nas"),
+        ("varnas", "NOUN|Case=Acc|Number=Plur", "várnas"),
     ],
 )
 def test_case_decides_between_two_stresses_of_one_spelling(word: str, label: str, expected: str) -> None:

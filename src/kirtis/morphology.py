@@ -197,6 +197,12 @@ HOMOGRAPH_PARADIGMS: dict[str, list[ParadigmCandidate]] = {
         ParadigmCandidate("báltų", ("NOUN", "PROPN"), {"Case": ("Gen",), "Number": ("Plur",)}, "daikt. (baltai) dgs. kilm."),
         ParadigmCandidate("baltų̃", ("ADJ",), {"Case": ("Gen",), "Number": ("Plur",)}, "būdv. dgs. kilm."),
     ],
+    # 1 var̃nas "raven" (LKŽ (4)) against várnas, accusative plural of várna "crow" (LKŽ (1)); the models
+    # give nearly always the second. Forms from Wiktionary's tables.
+    "varnas": [
+        ParadigmCandidate("var̃nas", ("NOUN", "PROPN"), {"Case": ("Nom",), "Number": ("Sing",)}, "vns. vard. (varnas)"),
+        ParadigmCandidate("várnas", ("NOUN", "PROPN"), {"Case": ("Acc",), "Number": ("Plur",)}, "dgs. gal. (varna)"),
+    ],
 }
 
 HIGH_IMPACT_FEATS = frozenset({"VerbForm", "Voice", "Case", "Number"})
