@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Kirtis Lithuanian pronunciation record, version 1",
+  "type": "object",
+  "required": ["schema_version", "id", "language", "original_text", "normalized_text", "accented_text", "tokens"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "id": {"type": ["string", "null"]},
+    "language": {"const": "lt-LT"},
+    "original_text": {"type": "string"},
+    "normalized_text": {"type": "string"},
+    "accented_text": {"type": "string"},
+    "group": {"type": "string"},
+    "split": {"enum": ["train", "dev", "test"]},
+    "speaker": {"type": "string"},
+    "audio": {
+      "type": "object",
+      "description": "A local or revision-pinned external recording locator.",
+      "required": ["filename"],
+      "properties": {
+        "filename": {"type": "string"},
+        "dataset": {"type": "string"},
+        "revision": {"type": "string"},
+        "source_split": {"type": "string"},
+        "source_id": {"type": ["integer", "string"]},
+        "license": {"type": "string"}
+      }
+    },
+    "tokens": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["start", "end", "text", "accented", "syllables", "stress_syllable", "stress_nucleus", "nucleus_count", "accent", "ipa", "stress_status", "alternatives", "provenance"],
+        "properties": {
+          "start": {"type": "integer", "minimum": 0},
+          "end": {"type": "integer", "minimum": 1},
+          "text": {"type": "string"},
+          "accented": {"type": "string"},
+          "syllables": {"type": "array", "items": {"type": "string"}},
+          "stress_syllable": {"type": ["integer", "null"], "minimum": 0},
+          "stress_nucleus": {"type": ["integer", "null"], "minimum": 0},
+          "nucleus_count": {"type": "integer", "minimum": 0},
+          "accent": {"enum": ["short", "acute", "circumflex", null]},
+          "stress_status": {"enum": ["marked", "unknown", "unstressed", "not_applicable"]},
+          "ipa": {"type": ["string", "null"]},
+          "alternatives": {
+            "description": "Context-accepted, stressed surface forms supplied by a reviewer.",
+            "type": "array",
+            "uniqueItems": true,
+            "items": {"type": "string"}
+          },
+          "provenance": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  }
+}

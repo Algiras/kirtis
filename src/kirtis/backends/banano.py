@@ -2,9 +2,46 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import Any
 
-from ..phonology import ACC_NAMES, mark_word, stress_of, strip_kirtis, valid_stress_cell
+from ..phonology import (
+    ACC_NAMES,
+    apply_stress,
+    mark_word,
+    match_case,
+    should_skip_stress,
+    stress_of,
+    strip_kirtis,
+    valid_stress_cell,
+)
+
+
+def stress_distribution(word: str, probs: Sequence[float]) -> dict[str, Any]:
+    clean = strip_kirtis(word)
+    cells: dict[tuple[int, str], float] = {}
+    for cls_id in range(1, len(probs)):
+        prob = float(probs[cls_id])
+        if prob < 1e-6:
+            continue
+        syl, acc = divmod(cls_id - 1, len(ACC_NAMES))
+        stress = stress_of(mark_word(clean, syl, ACC_NAMES[acc]))
+        if stress and valid_stress_cell(clean, *stress):
+            cells[stress] = cells.get(stress, 0.0) + prob
+    mass = sum(cells.values())
+    if mass:
+        cells = {cell: prob / mass for cell, prob in cells.items()}
+    return {"no_stress_prob": float(probs[0]), "stress_probs": cells}
+
+
+def decode_word(word: str, distribution: dict[str, Any]) -> tuple[str, float]:
+    clean = strip_kirtis(word)
+    no_stress = float(distribution["no_stress_prob"])
+    cells = distribution["stress_probs"]
+    if should_skip_stress(clean) or no_stress > 0.5 or not cells:
+        return clean, no_stress
+    cell, confidence = max(cells.items(), key=lambda item: item[1])
+    return match_case(clean, apply_stress(clean, *cell)), float(confidence)
 
 
 def _require_torch_transformers() -> tuple[Any, Any, Any]:
@@ -79,22 +116,5 @@ class BananoBackend:
             if sw is None or not tok or not tok[0].isalpha():
                 results.append({"no_stress_prob": 1.0, "stress_probs": {}})
                 continue
-            p_vec = probs_tensor[sw]
-            no_stress_prob = float(p_vec[0])
-            clean = strip_kirtis(tok)
-            stress_probs: dict[tuple[int, str], float] = {}
-            for cls_id in range(1, len(p_vec)):
-                prob = float(p_vec[cls_id])
-                if prob < 1e-6:
-                    continue
-                syl = (cls_id - 1) // 3
-                acc = ACC_NAMES[(cls_id - 1) % 3]
-                marked = mark_word(clean, syl, acc)
-                st = stress_of(marked)
-                if st and valid_stress_cell(clean, st[0], st[1]):
-                    stress_probs[st] = stress_probs.get(st, 0.0) + prob
-            st_sum = sum(stress_probs.values())
-            if st_sum > 0:
-                stress_probs = {k: v / st_sum for k, v in stress_probs.items()}
-            results.append({"no_stress_prob": no_stress_prob, "stress_probs": stress_probs})
+            results.append(stress_distribution(tok, probs_tensor[sw]))
         return results
