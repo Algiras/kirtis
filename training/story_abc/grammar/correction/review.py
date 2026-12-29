@@ -1,17 +1,37 @@
-import json,csv,re
+import collections
+import csv
+import json
+
 from kirtis.morphology import MorphLexicon
 from kirtis.phonology import normalize_kirtis as norm
-lex=MorphLexicon()
-tags={t.lower():ts for t,ts in map(json.loads,open('tags.jsonl'))}
-diff=[r for r in csv.DictReader(open('google-94.csv',encoding='utf-8-sig')) if r['agreement'].startswith('different')]
-for n,r in enumerate(diff):
- t=r['context'];i=int(r['idx']);w=r['form']
- a,b=map(norm,[r['heard'],r['google']]);d=lex.lookup(w) or {}
- v={norm(y['form'].lower()):y['sigs'] for y in d.get('variants',[])}
- p,f=tags[t][i][1:]
- print(n,a,b,r['target'],p,' '.join(''.join(z.split('=')[1][:3] for z in f.split('|') if '=' in z) for _ in [0]),'/'.join(','.join(x[0] for x in v.get(m,[])[:2]) or '-' for m in (a,b)),t)
+
+lex = MorphLexicon()
+tags = {t.lower(): ts for t, ts in map(json.loads, open('tags.jsonl'))}
+diff = [
+    r
+    for r in csv.DictReader(open('google-94.csv', encoding='utf-8-sig'))
+    if r['agreement'].startswith('different')
+]
+for n, r in enumerate(diff):
+    t = r['context']
+    i = int(r['idx'])
+    w = r['form']
+    a, b = map(norm, [r['heard'], r['google']])
+    d = lex.lookup(w) or {}
+    v = {norm(y['form'].lower()): y['sigs'] for y in d.get('variants', [])}
+    p, f = tags[t][i][1:]
+    print(
+        n,
+        a,
+        b,
+        r['target'],
+        p,
+        ' '.join(''.join(z.split('=')[1][:3] for z in f.split('|') if '=' in z) for _ in [0]),
+        '/'.join(','.join(x[0] for x in v.get(m, [])[:2]) or '-' for m in (a, b)),
+        t,
+    )
 # Explicit readings after inspecting each sentence. Blank where context or lexical evidence is inadequate.
-notes="""-|Proper name with no matching entry
+notes = """-|Proper name with no matching entry
 atsitū̃pė|Past tense, third person, one dictionary reading
 atsitū̃pė|Plural subject still takes the same third-person past form
 aũkštą|Ninth floor, accusative noun after į
@@ -70,17 +90,40 @@ vìsas|Masculine singular subject miestelis
 visõs|Genitive singular modifying produkcijos
 šiaulių̃|Place name after iš, genitive plural
 žõlės|Nominative plural coordinated with piktžolės""".splitlines()
-assert len(notes)==len(diff)==59
-for r,note in zip(diff,notes):
- mark,why=note.split('|')
- value=mark.lstrip('~')
- entry=lex.lookup(r['form']) or {}
- choices={norm(v['form'].lower()):v for v in entry.get('variants',[])}
- if value!='-':assert norm(value) in choices,(value,choices)
- decision='review' if mark.startswith('~') or mark=='-' else 'ours' if norm(r['heard'])==norm(value) else 'google' if norm(r['google'])==norm(value) else 'neither'
- r.update(kirtis=value,reason_context=why,decision=decision,lexicon=' / '.join(choices),attestations=choices.get(norm(value),{}).get('count',''))
-import collections
+assert len(notes) == len(diff) == 59
+for r, note in zip(diff, notes, strict=False):
+    mark, why = note.split('|')
+    value = mark.lstrip('~')
+    entry = lex.lookup(r['form']) or {}
+    choices = {norm(v['form'].lower()): v for v in entry.get('variants', [])}
+    if value != '-':
+        assert norm(value) in choices, (value, choices)
+    decision = (
+        'review'
+        if mark.startswith('~') or mark == '-'
+        else 'ours'
+        if norm(r['heard']) == norm(value)
+        else 'google'
+        if norm(r['google']) == norm(value)
+        else 'neither'
+    )
+    r.update(
+        kirtis=value,
+        reason_context=why,
+        decision=decision,
+        lexicon=' / '.join(choices),
+        attestations=choices.get(norm(value), {}).get('count', ''),
+    )
+
 print(collections.Counter(r['decision'] for r in diff))
-print([(r['kirtis'],r['attestations']) for r in diff if r['decision']!='review' and r['attestations']<3])
-with open('correction/review.csv','w',encoding='utf-8-sig') as f:
- w=csv.DictWriter(f,fieldnames=diff[0]);w.writeheader();w.writerows(diff)
+print(
+    [
+        (r['kirtis'], r['attestations'])
+        for r in diff
+        if r['decision'] != 'review' and r['attestations'] < 3
+    ]
+)
+with open('correction/review.csv', 'w', encoding='utf-8-sig') as f:
+    w = csv.DictWriter(f, fieldnames=diff[0])
+    w.writeheader()
+    w.writerows(diff)

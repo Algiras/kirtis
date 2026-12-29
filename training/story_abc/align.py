@@ -1,10 +1,19 @@
-import numpy as np,json,soundfile as sf,torch,re
-from scipy.signal import resample_poly
-from scipy.ndimage import gaussian_filter1d
-from transformers import Wav2Vec2ForCTC
-from huggingface_hub import hf_hub_download
+import json
+import re
 from typing import Any
-def _require_numpy():return np
+
+import numpy as np
+import soundfile as sf
+import torch
+from huggingface_hub import hf_hub_download
+from scipy.signal import resample_poly
+from transformers import Wav2Vec2ForCTC
+
+
+def _require_numpy():
+    return np
+
+
 def _viterbi_ctc_align(
     log_probs: Any, token_ids: list[int], blank_id: int = 0
 ) -> list[tuple[int, int]] | None:
@@ -70,32 +79,61 @@ def _viterbi_ctc_align(
             prev_end = spans[-1][1] if spans else 0
             spans.append((prev_end, min(T, prev_end + 1)))
     return spans
-model='m3hrdadfi/wav2vec2-large-xlsr-lithuanian'
-v=json.load(open(hf_hub_download(model,'vocab.json')))
-m=Wav2Vec2ForCTC.from_pretrained(model).cuda().eval()
-print(v)
-r=24000
-evidence={}
-def align(y,t):
- a=resample_poly(y,2,3);a=(a-a.mean())/a.std()
- with torch.no_grad():lp=m(torch.tensor(a,dtype=torch.float32,device='cuda')[None]).logits[0].log_softmax(-1).cpu().numpy()
- text='|'.join(re.findall(r'\w+',t.lower()))
- seq=[v[c] if c in v else v[c.upper()] for c in text]
- if 'berniukas' in text:
-  def cost(txt):
-   ids=[v[c] if c in v else v[c.upper()] for c in txt]
-   return torch.nn.functional.ctc_loss(torch.tensor(lp)[:,None],torch.tensor(ids),[len(lp)],[len(ids)],blank=m.config.pad_token_id,reduction='sum').item()
-  evidence[name]=cost(text.replace('berniukas','merniukas'))-cost(text)
- spans=_viterbi_ctc_align(lp,seq,m.config.pad_token_id)
- edges=[(spans[j-1][1]+spans[j+1][0])*.5/len(lp) for j,c in enumerate(text) if c=='|']
- return np.array([0,*edges,1])*len(y)/r
-out={}
-for l in open('inputs.jsonl'):
- a=json.loads(l);name=a['id'];x,sr=sf.read(a['audio_path']);assert sr==24000
- t=json.load(open('rain.json'))[int(name[1:])][0]
- samples=np.flatnonzero(abs(x)>abs(x).max()*.01)
- off=max(0,samples[0]-960);y=x[off:samples[-1]+960]
- out[name]=(align(y,t)+off/r).tolist()
-json.dump(out,open('edges.json','w'))
 
-json.dump(evidence,open('onsets.json','w'))
+
+model = 'm3hrdadfi/wav2vec2-large-xlsr-lithuanian'
+v = json.load(open(hf_hub_download(model, 'vocab.json')))
+m = Wav2Vec2ForCTC.from_pretrained(model).cuda().eval()
+print(v)
+r = 24000
+evidence = {}
+
+
+def align(y, t):
+    a = resample_poly(y, 2, 3)
+    a = (a - a.mean()) / a.std()
+    with torch.no_grad():
+        lp = (
+            m(torch.tensor(a, dtype=torch.float32, device='cuda')[None])
+            .logits[0]
+            .log_softmax(-1)
+            .cpu()
+            .numpy()
+        )
+    text = '|'.join(re.findall(r'\w+', t.lower()))
+    seq = [v[c] if c in v else v[c.upper()] for c in text]
+    if 'berniukas' in text:
+
+        def cost(txt):
+            ids = [v[c] if c in v else v[c.upper()] for c in txt]
+            return torch.nn.functional.ctc_loss(
+                torch.tensor(lp)[:, None],
+                torch.tensor(ids),
+                [len(lp)],
+                [len(ids)],
+                blank=m.config.pad_token_id,
+                reduction='sum',
+            ).item()
+
+        evidence[name] = cost(text.replace('berniukas', 'merniukas')) - cost(text)
+    spans = _viterbi_ctc_align(lp, seq, m.config.pad_token_id)
+    edges = [
+        (spans[j - 1][1] + spans[j + 1][0]) * 0.5 / len(lp) for j, c in enumerate(text) if c == '|'
+    ]
+    return np.array([0, *edges, 1]) * len(y) / r
+
+
+out = {}
+for line in open('inputs.jsonl'):
+    a = json.loads(line)
+    name = a['id']
+    x, sr = sf.read(a['audio_path'])
+    assert sr == 24000
+    t = json.load(open('rain.json'))[int(name[1:])][0]
+    samples = np.flatnonzero(abs(x) > abs(x).max() * 0.01)
+    off = max(0, samples[0] - 960)
+    y = x[off : samples[-1] + 960]
+    out[name] = (align(y, t) + off / r).tolist()
+json.dump(out, open('edges.json', 'w'))
+
+json.dump(evidence, open('onsets.json', 'w'))
