@@ -1,5 +1,5 @@
 {
-  "description": "Expanded morphological adversarial minimal-pair & complex morphosyntax suite (64 minimal pairs + complex sentences). Pairs hg_* are stress homographs whose expected forms are cells of the English Wiktionary's inflection tables (CC BY-SA).",
+  "description": "Expanded morphological adversarial minimal-pair & complex morphosyntax suite (65 minimal pairs + complex sentences). Pairs hg_* are stress homographs whose expected forms are cells of the English Wiktionary's inflection tables (CC BY-SA).",
   "minimal_pairs": [
     {
       "pair_id": "part_nuslepti",
@@ -576,6 +576,15 @@
       "expected_a": ["báltų"],
       "sent_b": "Ant stalo stovėjo baltų rožių puokštė.",
       "expected_b": ["baltų̃"]
+    },
+    {
+      "pair_id": "hg_varnas",
+      "category": "noun_nom_acc",
+      "word": "varnas",
+      "sent_a": "Varnas tupėjo ant šakos.",
+      "expected_a": ["Var̃nas"],
+      "sent_b": "Senelis lesino varnas duona.",
+      "expected_b": ["várnas"]
     }
   ],
   "complex_sentences": [
