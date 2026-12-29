@@ -94,7 +94,7 @@ HOMOGRAPH_PARADIGMS: dict[str, list[ParadigmCandidate]] = {
     ],
     "galvos": [
         ParadigmCandidate("galvõs", ("NOUN",), {"Case": ("Gen",), "Number": ("Sing",)}, "vns. kilm."),
-        ParadigmCandidate("gal̃vos", ("NOUN",), {"Case": ("Nom", "Voc"), "Number": ("Plur",)}, "dgs. vard."),
+        ParadigmCandidate("gálvos", ("NOUN",), {"Case": ("Nom", "Voc"), "Number": ("Plur",)}, "dgs. vard."),
     ],
     "gėlė": [
         ParadigmCandidate("gėlė̃", ("NOUN",), {}, "daikt. (gėlė)"),
@@ -130,7 +130,7 @@ HOMOGRAPH_PARADIGMS: dict[str, list[ParadigmCandidate]] = {
         ParadigmCandidate("vaikaĩ", ("NOUN",), {"Case": ("Nom", "Voc"), "Number": ("Plur",)}, "dgs. vard."),
     ],
     "vaišių": [
-        ParadigmCandidate("vaĩšių", ("NOUN",), {"Case": ("Gen",), "Number": ("Plur",)}, "dgs. kilm."),
+        ParadigmCandidate("váišių", ("NOUN",), {"Case": ("Gen",), "Number": ("Plur",)}, "dgs. kilm."),
     ],
     "šventinių": [
         ParadigmCandidate("šveñtinių", ("ADJ",), {"Case": ("Gen",), "Number": ("Plur",)}, "dgs. kilm."),
@@ -162,6 +162,41 @@ HOMOGRAPH_PARADIGMS: dict[str, list[ParadigmCandidate]] = {
         ParadigmCandidate("senõs", ("ADJ",), {"Case": ("Gen",), "Number": ("Sing",)}, "vns. kilm."),
         ParadigmCandidate("sẽnos", ("ADJ",), {"Case": ("Nom", "Voc"), "Number": ("Plur",)}, "dgs. vard."),
     ],
+    # Readings the compiled lexicon lacks or the models lose in context; forms from Wiktionary's
+    # tables, headwords and accent classes from LKŽ
+    "vienos": [
+        ParadigmCandidate("vienõs", ("ADJ", "NUM", "PRON", "DET"), {"Case": ("Gen",), "Number": ("Sing",)}, "vns. kilm."),
+        ParadigmCandidate("víenos", ("ADJ", "NUM", "PRON", "DET"), {"Case": ("Nom", "Voc"), "Number": ("Plur",)}, "dgs. vard."),
+        # Víena (1), the city: https://lt.wikipedia.org/wiki/Viena (cites PVŽ)
+        ParadigmCandidate("víenos", ("PROPN",), {"Case": ("Gen",)}, "Viena (miestas), kilm."),
+    ],
+    "slogos": [
+        ParadigmCandidate("slogõs", ("NOUN",), {"Case": ("Gen",), "Number": ("Sing",)}, "vns. kilm."),
+        ParadigmCandidate("slõgos", ("NOUN",), {"Case": ("Nom", "Voc"), "Number": ("Plur",)}, "dgs. vard."),
+    ],
+    "aukštuma": [
+        ParadigmCandidate("aukštumà", ("NOUN",), {"Case": ("Nom",), "Number": ("Sing",)}, "vns. vard."),
+        ParadigmCandidate("áukštuma", ("NOUN",), {"Case": ("Ins", "Voc"), "Number": ("Sing",)}, "vns. įnag."),
+    ],
+    "valdžios": [
+        ParadigmCandidate("valdžiõs", ("NOUN",), {"Case": ("Gen",), "Number": ("Sing",)}, "vns. kilm."),
+        ParadigmCandidate("val̃džios", ("NOUN",), {"Case": ("Nom", "Voc"), "Number": ("Plur",)}, "dgs. vard."),
+    ],
+    "naudos": [
+        ParadigmCandidate("naudõs", ("NOUN",), {"Case": ("Gen",), "Number": ("Sing",)}, "daikt. vns. kilm."),
+        ParadigmCandidate("náudos", ("NOUN",), {"Case": ("Nom", "Voc"), "Number": ("Plur",)}, "daikt. dgs. vard."),
+        ParadigmCandidate("naudõs", ("VERB",), {}, "veiksm. (naudoti, būs. l.)"),
+    ],
+    "tikras": [
+        ParadigmCandidate("tìkras", ("ADJ",), {"Case": ("Nom", "Voc"), "Number": ("Sing",)}, "vyr. g. vns. vard."),
+        ParadigmCandidate("tikràs", ("ADJ",), {"Case": ("Acc",), "Number": ("Plur",)}, "mot. g. dgs. gal."),
+    ],
+    # báltai "Balts" (LKŽ: sm. pl. (1) DŽ) against the adjective báltas, -à (3).
+    # Known limit: "white" used as a noun (chess: `baltų pranašumas`) is tagged NOUN and gets báltų.
+    "baltų": [
+        ParadigmCandidate("báltų", ("NOUN", "PROPN"), {"Case": ("Gen",), "Number": ("Plur",)}, "daikt. (baltai) dgs. kilm."),
+        ParadigmCandidate("baltų̃", ("ADJ",), {"Case": ("Gen",), "Number": ("Plur",)}, "būdv. dgs. kilm."),
+    ],
 }
 
 HIGH_IMPACT_FEATS = frozenset({"VerbForm", "Voice", "Case", "Number"})
@@ -175,7 +210,7 @@ REFLEXIVE_VERB_PREFIXES = ("apsi", "pasi", "nusi", "atsi", "susi", "prisi", "už
 
 
 def _upos_compatible(u1: str, u2: str) -> bool:
-    return any(u1 in grp and u2 in grp for grp in COMPAT_UPOS_GROUPS)
+    return u1 == u2 or any(u1 in grp and u2 in grp for grp in COMPAT_UPOS_GROUPS)
 
 
 def reading_in_lexicon(variants: list[dict[str, Any]], upos: str, feats: dict[str, Any]) -> bool:
