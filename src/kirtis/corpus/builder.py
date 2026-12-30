@@ -27,6 +27,7 @@ from ..phonology import (
     validate_kirtis,
     word_key,
 )
+from .endings import store_ending_rules
 
 KAIKKI_URL = "https://kaikki.org/dictionary/Lithuanian/kaikki.org-dictionary-Lithuanian.jsonl"
 TRAIN_ROW_LIMIT = 100_000
@@ -657,6 +658,7 @@ def build_lexicon(
     ]
     conn.executemany("INSERT INTO meta (key, value) VALUES (?, ?)", meta_pairs)
     conn.commit()
+    ending_stats = store_ending_rules(conn)
     conn.execute("VACUUM")
     conn.close()
     tmp_db.replace(target_db)
@@ -671,6 +673,7 @@ def build_lexicon(
         "db_path": str(target_db),
         "db_mb": round(target_db.stat().st_size / (1024 * 1024), 2),
         "elapsed_s": elapsed,
+        "ending_rules": ending_stats["ending_rules"],
         **kaikki_stats,
         **g2p_stats,
     }

@@ -736,7 +736,7 @@ class KirtisEngine:
                 else:
                     accented = match_case(clean, apply_stress(clean, best_cell[0], best_cell[1]))
                     if not use_ensemble:
-                        source = "lexicon" if dict_cell is not None else "lexicon_heuristic"
+                        source = "lexicon" if dict_cell is not None else str(b_res.get("stress_source") or "lexicon_heuristic")
                     elif morph_source in ("curated_morph", "sqlite_morph") and morph_top >= 0.55:
                         source = morph_source
                     elif morph_source == "oov_morph_rule":

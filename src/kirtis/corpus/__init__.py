@@ -11,6 +11,7 @@ from .builder import (
     parse_feats,
     parse_kaikki_entry,
 )
+from .endings import learn_ending_rules, write_ending_rules
 
 __all__ = [
     "KAIKKI_URL",
@@ -20,6 +21,8 @@ __all__ = [
     "ensure_kaikki_jsonl",
     "ingest_g2p_lexicon",
     "ingest_kaikki",
+    "learn_ending_rules",
     "parse_feats",
     "parse_kaikki_entry",
+    "write_ending_rules",
 ]

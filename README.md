@@ -526,6 +526,29 @@ Suite 1 is 204 tokens in 15 adversarial sentences with 13 minimal pairs; Suite 5
 - **Suite 5 misses.** All three ensembles fail the same three pairs: `hg_mes`, `hg_jo` and `hg_seniai`. In each, the first sentence is right and the second gets the first sentence's reading: the tagger is certain of the common part of speech there (*mes* as a pronoun in *Jis tikrai mes rūkyti*). `hg_kelių` and `hg_keliais` failed until the [context step](#architecture) was added (59 of 64 before, [report](benchmarks/results/2026-12-25-curated.json)). Its cues were written with those two sentences known, so the two extra pairs are not evidence that it generalises.
 - **Against the 2026-12-03 run.** That run scored Suite 5 on its first 29 pairs (ensembles `29/29`; Banano and the fine-tuned models alone `28/29`); the other 35 pairs were added later, so the two Suite 5 columns are not comparable. Suite 1 pairs for the single models went from 10 to 11 of 13 after an expected tone in the suite was corrected (*gálvos*). Suite 6 for the ensemble with `kirtis-v1` went from 58 to 59 of 61: *minčių̃* now comes from the override layer.
 
+### Words outside the lexicon in lexicon-only mode
+
+Without the neural models, a word that is not in the lexicon used to get its stress from a fixed guess (the second-to-last syllable). It now takes it from the longest known ending. The rules are learned from the 321,904 lexicon words with a single stress and stored in the lexicon file (`source: "ending_rule"`). The ensemble does not use them. Report: [`2026-12-31-ending-rules.json`](benchmarks/results/2026-12-31-ending-rules.json).
+
+Lexicon words held out of learning the rules ([`training/eval_ending_rules.py`](training/eval_ending_rules.py)), stress position and accent both right:
+
+| Held out by | Words | Guess | Ending rules | 95% CI |
+| --- | --- | --- | --- | --- |
+| Lemma | 31,070 | `7,810` (25.14%) | `23,539` (75.76%) | 75.28–76.23 |
+| First five letters | 33,313 | `8,007` (24.04%) | `24,718` (74.2%) | 73.73–74.67 |
+
+Lexicon-only mode on running text, same lexicon without and with the rules:
+
+| Suite | Tokens, guess | Tokens, ending rules | 95% CI | Gained / lost | Words outside the lexicon | Whole sentences |
+| --- | --- | --- | --- | --- | --- | --- |
+| 3 (accuracy) | `39,152/42,793` (91.49%) | `40,689/42,793` (95.08%) | 94.87–95.28 | 1,782 / 245 | 31.98% → 69.87% of 4,056 | 1,667 → 2,226 of 3,619 |
+| 7 (agreement) | `19,846/21,187` (93.67%) | `20,428/21,187` (96.42%) | 96.16–96.66 | 625 / 43 | 21.51% → 67.38% of 1,269 | 3,960 → 4,423 of 5,118 |
+
+- The smallest number of words an ending needs (1) was chosen on separate held-out dev words, before Suites 3 and 7 were run.
+- The held-out reference is the lexicon's own, mostly automatic, stress. A verb and its prefixed forms can fall on both sides of either split.
+- About three in ten words outside the lexicon are still wrong, and some that the old guess got right are now wrong. Suite 2 was not rerun.
+- The Lexicon-Only rows in the other tables predate the rules.
+
 ### What is not measured
 
 - **Accuracy outside literary text.** Suite 3 is the only hand-verified measurement, and it covers poetry and prose stressed by one editor. There is no hand-verified figure for news, parliamentary speech, technical text or names, no second annotator, and only [partial credit](#strict-and-variant-aware-scores) for accepted stress variants.
@@ -664,6 +687,8 @@ kirtis validate plỹtų pĺytų nãmàs
 
 # Build the 328k morphological SQLite lexicon locally (caches under ~/.cache/kirtis)
 kirtis corpus-build --download
+# Add the word-ending stress rules to a lexicon built before they existed (a few seconds, no download)
+kirtis corpus-rules
 kirtis lookup namo
 kirtis paradigm namas
 
