@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 from .engine import KirtisEngine, serve_stdio
-from .morphology import MorphLexicon
+from .morphology import MorphLexicon, resolve_lexicon_db
 from .phonology import syllabify, text_to_ipa, validate_kirtis
 
 
@@ -84,6 +85,10 @@ def main(argv: list[str] | None = None) -> int:
     p_cb.add_argument("--no-g2p", action="store_true")
     p_cb.add_argument("--max-rows", type=int, default=100_000)
 
+    p_cr = sub.add_parser("corpus-rules", help="Add word-ending stress rules to an existing SQLite lexicon")
+    p_cr.add_argument("--lexicon-db", type=Path)
+    p_cr.add_argument("--min-words", type=int, help="Fewest words an ending needs to become a rule (default: the tuned value)")
+
     p_srv = sub.add_parser("serve", help="Run persistent JSON-lines stdio IPC server")
     p_srv.add_argument("--mode", choices=("auto", "ensemble", "lexicon"), default="auto")
     p_srv.add_argument("--model", type=str, default=None, help="Backbone HF model ID or local path (e.g. Algimantas/kirtis-v1)")
@@ -143,6 +148,18 @@ def main(argv: list[str] | None = None) -> int:
             use_g2p=not args.no_g2p,
             download_sources=args.download,
         )
+        print(json.dumps(stats, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.cmd == "corpus-rules":
+        from .corpus import write_ending_rules
+        from .corpus.endings import MIN_WORDS
+
+        try:
+            stats = write_ending_rules(resolve_lexicon_db(args.lexicon_db), min_words=args.min_words or MIN_WORDS)
+        except FileNotFoundError as exc:
+            print(exc, file=sys.stderr)
+            return 1
         print(json.dumps(stats, ensure_ascii=False, indent=2))
         return 0
 

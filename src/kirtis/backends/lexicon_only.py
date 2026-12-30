@@ -69,6 +69,7 @@ class LexiconBackend:
             cells = sorted(valid_stress_cells(clean))
             stress_probs: dict[tuple[int, str], float] = {c: 0.02 for c in cells}
 
+            stress_source = "lexicon_heuristic"
             entry = self.morph_lexicon.lookup(clean)
             if entry:
                 total = max(1, int(entry.get("total_count") or 1))
@@ -81,6 +82,10 @@ class LexiconBackend:
                 st = stress_of(c0.form)
                 if st and valid_stress_cell(clean, st[0], st[1]):
                     stress_probs[st] = 0.85
+            elif (by_ending := self.morph_lexicon.ending_stress(clean)) is not None:
+                # The rule decides, so its cell stays on top even when few words agree with it
+                stress_probs[by_ending[0]] = max(by_ending[1], 0.03)
+                stress_source = "ending_rule"
             else:
                 heur = self._heuristic_cell(clean)
                 if heur:
@@ -96,6 +101,7 @@ class LexiconBackend:
                     "pos_probs": [],
                     "no_stress_prob": 0.05,
                     "stress_probs": stress_probs,
+                    "stress_source": stress_source,
                 }
             )
         return results

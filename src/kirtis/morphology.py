@@ -500,6 +500,7 @@ class MorphLexicon:
         self._lock = threading.Lock()
         self._conns: list[sqlite3.Connection] = []
         self._cache: dict[str, dict[str, Any] | None] = {}
+        self._has_ending_rules: bool | None = None
 
     @property
     def available(self) -> bool:
@@ -567,6 +568,31 @@ class MorphLexicon:
             if len(self._cache) < 50_000:
                 self._cache[key] = res
         return res
+
+    def ending_stress(self, word: str) -> tuple[tuple[int, str], float] | None:
+        """Stress of an unknown word by its longest known ending that is legal for it, with the share
+        of lexicon words that agree. None when the lexicon has no `ending_rules` table."""
+        key = word_key(word)
+        conn = self._ensure_conn()
+        if not key or conn is None:
+            return None
+        if self._has_ending_rules is None:
+            self._has_ending_rules = (
+                conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'ending_rules'").fetchone() is not None
+            )
+        if not self._has_ending_rules:
+            return None
+        endings = [key[i:] for i in range(len(key) + 1)][-32:]
+        rows = conn.execute(
+            "SELECT from_end, mark, share FROM ending_rules "
+            f"WHERE ending IN ({','.join('?' * len(endings))}) ORDER BY length(ending) DESC",
+            endings,
+        )
+        for from_end, mark, share in rows:
+            pos = len(key) - int(from_end)
+            if pos >= 0 and valid_stress_cell(key, pos, mark):
+                return (pos, str(mark)), float(share)
+        return None
 
     def homographs(self, *, limit: int = 50) -> list[dict[str, Any]]:
         """List sample attested stress-homographs stored in the SQLite lexicon."""
